@@ -16,6 +16,8 @@ import android.provider.Settings;
 public final class Notifier {
     public static final String CH_REMIND = "recordatorios";
     public static final String CH_ALARM = "alarma_derrota";
+    public static final String CH_ALARM_SOFT = "alarma_suave";
+    public static final String CH_ALARM_VIB = "alarma_vibrar";
     public static final int ID_REMIND = 10;
     public static final int ID_ALARM = 20;
 
@@ -43,6 +45,26 @@ public final class Notifier {
         a.setBypassDnd(true);
         a.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(a);
+
+        NotificationChannel soft = new NotificationChannel(CH_ALARM_SOFT, "Alarma de mediodía (suave)",
+                NotificationManager.IMPORTANCE_HIGH);
+        soft.setDescription("Alarma con un tono tranquilo");
+        soft.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        soft.enableVibration(true);
+        soft.setVibrationPattern(new long[]{0, 500, 300, 500});
+        soft.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(soft);
+
+        NotificationChannel vib = new NotificationChannel(CH_ALARM_VIB, "Alarma de mediodía (solo vibración)",
+                NotificationManager.IMPORTANCE_HIGH);
+        vib.setDescription("Alarma sin sonido, solo vibración");
+        vib.setSound(null, null);
+        vib.enableVibration(true);
+        vib.setVibrationPattern(new long[]{0, 600, 300, 600, 300, 600});
+        vib.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(vib);
     }
 
     private static PendingIntent openApp(Context c) {
@@ -87,7 +109,9 @@ public final class Notifier {
 
         String title = "ALERTA: se acerca una derrota y un gran dolor";
         String text = "Es mediodía y no has cumplido ninguno de tus objetivos. Levántate y empieza ahora.";
-        Notification.Builder b = builder(c, CH_ALARM)
+        String mode = Store.alarmMode(c);
+        String ch = "fuerte".equals(mode) ? CH_ALARM : "suave".equals(mode) ? CH_ALARM_SOFT : CH_ALARM_VIB;
+        Notification.Builder b = builder(c, ch)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -98,7 +122,8 @@ public final class Notifier {
                 .setAutoCancel(true)
                 .setColor(0xFFFF4D5E);
         if (Build.VERSION.SDK_INT < 26) {
-            b.setPriority(Notification.PRIORITY_MAX).setDefaults(Notification.DEFAULT_ALL);
+            b.setPriority(Notification.PRIORITY_MAX)
+                    .setDefaults("vibrar".equals(mode) ? Notification.DEFAULT_VIBRATE : Notification.DEFAULT_ALL);
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         try { nm.notify(ID_ALARM, b.build()); } catch (SecurityException ignored) {}

@@ -76,6 +76,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getTimes() { return Store.times(a); }
         @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
+        @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
+        @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
 
         @JavascriptInterface public String status() {
             JSONObject o = new JSONObject();

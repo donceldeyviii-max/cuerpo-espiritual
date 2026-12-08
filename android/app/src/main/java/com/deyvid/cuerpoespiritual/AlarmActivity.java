@@ -162,15 +162,18 @@ public class AlarmActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void startSound() {
-        try {
-            Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        String mode = Store.alarmMode(this);
+        if (!"vibrar".equals(mode)) try {
+            boolean strong = "fuerte".equals(mode);
+            Uri uri = RingtoneManager.getDefaultUri(strong ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);
             if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setUsage(strong ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             player.setDataSource(this, uri);
             player.setLooping(true);
+            if (!strong) player.setVolume(0.35f, 0.35f);
             player.prepare();
             player.start();
         } catch (Exception e) {
@@ -178,7 +181,7 @@ public class AlarmActivity extends Activity {
         }
         try {
             vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            long[] pattern = {0, 900, 500, 900, 500};
+            long[] pattern = "vibrar".equals(Store.alarmMode(this)) ? new long[]{0, 700, 400, 700, 1600} : new long[]{0, 900, 500, 900, 500};
             if (vibrator != null) {
                 if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
                 else vibrator.vibrate(pattern, 0);

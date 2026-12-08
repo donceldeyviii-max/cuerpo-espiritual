@@ -77,6 +77,18 @@ public final class Store {
         return o.toString();
     }
 
+    /** Tipo de alarma: "vibrar" (por defecto), "suave" o "fuerte". */
+    public static String alarmMode(Context c) {
+        String m = prefs(c).getString("alarmMode", "vibrar");
+        return "suave".equals(m) || "fuerte".equals(m) ? m : "vibrar";
+    }
+
+    public static void setAlarmMode(Context c, String m) {
+        if ("vibrar".equals(m) || "suave".equals(m) || "fuerte".equals(m)) {
+            prefs(c).edit().putString("alarmMode", m).apply();
+        }
+    }
+
     public static String times(Context c) {
         String t = prefs(c).getString("times", DEFAULT_TIMES);
         if (t == null) return DEFAULT_TIMES;
