@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi cuerpo espiritual</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
+
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Semi Condensed';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Semi Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/saira-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Semi Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/orbitron-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/orbitron-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/orbitron-latin-800-normal.woff2) format('woff2')}
+/* VOICE: app móvil serena y honesta; el escáner avisa sin gritar hasta que hace falta.
+   IDEA: escáner holográfico de cuerpo completo, malla de triángulos con etiquetas por zona.
+   PICTURE: cuerpo de malla cian que se llena de luz desde los pies; escudo al 100 %, alarma si no.
+   COLOUR and TYPE: petróleo-noche, malla cian, luz dorada/ámbar/roja según estado; Saira Semi Condensed + Inter.
+   LAYOUT: marco de app (barra superior, contenido con scroll, barra de pestañas inferior). */
+:root{color-scheme:dark;--bg:#030a12;--app:#06131f;--card:#0a1b2b;--line:#16324a;--ink:#e9f4ff;--mute:#86a2bd;--cyan:#7fe3ff;--gold:#ffd36b;--lvl:#ff4d5e;--glow:#7fe3ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(60% 50% at 50% 30%,#0b2a3c 0%,var(--bg) 70%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center}
+.num,.ttl,h2,.chip{font-family:"Saira Semi Condensed",Inter,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.app{position:relative;width:100%;height:100dvh;background:var(--app);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+@media(min-width:560px){body{padding:20px}.app{width:420px;height:min(900px,calc(100dvh - 40px));border-radius:40px;border:1px solid #1c3a55;box-shadow:0 0 0 8px #0b1622,0 0 0 9px #1c3a55,0 40px 80px #000a,0 0 120px #0e4a6a55}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 10px}
+.hi{color:var(--mute);font-size:13px;margin:0}
+.ttl{margin:0;font-size:24px;font-weight:700;line-height:1.1}
+.dn{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib:disabled{opacity:.3;cursor:default}
+.scroll{overflow-y:auto;overflow-x:hidden;padding:0 14px 18px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.view[hidden]{display:none}
+.hero{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:
+ linear-gradient(#7fe3ff0a 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#7fe3ff0a 1px,transparent 1px) 0 0/22px 22px,
+ radial-gradient(70% 55% at 45% 45%,#0f3a52 0%,#071827 70%)}
+.bw{min-width:0}.bw>svg{display:block;width:100%;height:clamp(420px,58dvh,520px)}
+.ov{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px 0}
+.num{font-size:46px;line-height:.95;font-weight:700;color:var(--lvl);text-shadow:0 0 24px color-mix(in srgb,var(--lvl) 50%,transparent)}
+.num small{font-size:.42em;margin-left:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;color:var(--lvl);background:color-mix(in srgb,var(--lvl) 14%,#06131f);border:1px solid color-mix(in srgb,var(--lvl) 50%,transparent)}
+.sub{font-size:12.5px;color:var(--mute)}
+.alert{margin-top:12px;border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;border:1px solid color-mix(in srgb,var(--lvl) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--lvl) 16%,var(--card)),var(--card))}
+.alert .ai{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#06131f;background:var(--lvl)}
+.alert h3{margin:0;font-size:16px;color:var(--lvl)}
+.alert p{margin:2px 0 0;font-size:14px}
+.alert .m{color:var(--mute);font-size:13px;margin-top:6px}
+.alert .m b{color:var(--ink);font-weight:600}
+.alert.alarm{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--lvl) 20%,transparent),0 0 30px color-mix(in srgb,var(--lvl) 35%,transparent)}}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 10px}
+h2{margin:0;font-size:19px;font-weight:600}
+.sec span{color:var(--mute);font-size:13px}
+.goals{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.goal{width:100%;display:grid;grid-template-columns:44px 1fr 30px;gap:12px;align-items:center;text-align:left;padding:10px 12px;min-height:62px;border-radius:18px;border:1px solid var(--line);background:var(--card);transition:background .25s,border-color .25s}
+.goal .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#0f2a40;color:var(--cyan)}
+.emo{font-size:24px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.goal .t{font-weight:600;font-size:15.5px;display:block}
+.goal .d{color:var(--mute);font-size:13px;display:block}
+.goal .ck{width:30px;height:30px;border-radius:50%;border:2px solid #2d4f6e;display:grid;place-items:center;transition:.25s}
+.goal .ck svg{opacity:0;transform:scale(.4);transition:.25s}
+.goal[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 9%,var(--card));border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.goal[aria-pressed=true] .ic{background:color-mix(in srgb,var(--gold) 20%,#0f2a40);color:var(--gold)}
+.goal[aria-pressed=true] .ck{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.goal[aria-pressed=true] .ck svg{opacity:1;transform:none}
+.goal:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.stat b{display:block;font-family:"Saira Semi Condensed",sans-serif;font-size:30px;line-height:1.1;color:var(--gold)}
+.stat span{color:var(--mute);font-size:12.5px}
+.days{display:grid;gap:8px}
+.day{width:100%;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:56px}
+.day .dd{font-size:13px;color:var(--mute);line-height:1.15;text-transform:capitalize}
+.day .dd b{display:block;color:var(--ink);font-size:18px;font-family:"Saira Semi Condensed",sans-serif}
+.day .tr{height:8px;border-radius:4px;background:#12283d;overflow:hidden}
+.day .tr i{display:block;height:100%;border-radius:4px}
+.day .st{font-size:13px;font-weight:600;white-space:nowrap}
+.sync{color:var(--mute);font-size:12.5px;text-align:center;margin:16px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:#06131fee;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.tab{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px;min-height:52px;color:var(--mute);font-size:12.5px;font-weight:600;border-radius:14px}
+.tab[aria-selected=true]{color:var(--cyan)}
+.tab[aria-selected=true] svg{filter:drop-shadow(0 0 6px #7fe3ff99)}
+.hb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}
+.hb.compact{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+.hb.compact #labels path,.hb.compact #labels text{display:none}
+.cp{display:flex;flex-direction:column;gap:10px;padding:12px 16px 16px 4px;min-height:0}
+.hb.compact .cp{padding:10px 10px 14px 0;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:#081726;border:1px solid var(--line)}
+.sg{border:0;background:none;color:var(--mute);font-weight:600;font-size:13.5px;min-height:36px;border-radius:10px;padding:0 4px}
+.sg[aria-pressed=true]{background:#123049;color:var(--cyan);box-shadow:inset 0 0 0 1px #2a5a80}
+.sg .sh{display:none}.hb.compact .sg .lg{display:none}.hb.compact .sg .sh{display:inline}
+.ct b{display:block;font-family:"Saira Semi Condensed",Inter,sans-serif;font-size:17px;font-weight:600;line-height:1.15}
+.ct span{display:block;color:var(--mute);font-size:13px}
+.hb.compact .ct b{font-size:15px}
+.cfig{position:relative;flex:1;min-height:200px;border-radius:16px;background:linear-gradient(180deg,#0a2236cc,#071827cc);border:1px solid var(--line)}
+.cfig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cs div{background:#0a1b2bcc;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.cs span{display:block;color:var(--mute);font-size:12.5px;line-height:1.2}
+.cs b{display:block;font-family:"Saira Semi Condensed",Inter,sans-serif;font-size:19px;line-height:1.2;white-space:nowrap}
+.hb.compact .cs{grid-template-columns:1fr}
+.hb.compact .cs div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:6px 9px}
+.hb.compact .cs b{font-size:16px}
+.cp .hit{cursor:pointer}
+@media(min-width:900px){.app{width:880px}}
+.wave{animation:wave 4s linear infinite}.wave2{animation:wave 6.5s linear infinite reverse}
+@keyframes wave{to{transform:translateX(-80px)}}
+#shield{transform-origin:100px 150px;transform-box:view-box;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .4s;opacity:0;transform:scale(.3)}
+#shield.on{opacity:1;transform:scale(1)}
+#outline.alarm{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.lb{cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== HUD futurista ===== */
+:root{--bg:#01060c;--app:#030d17;--card:#061827;--line:#123553;--cyan:#6ff0ff;--neon:#00e5ff}
+body{background:radial-gradient(50% 40% at 50% 18%,#06314a 0%,transparent 70%),radial-gradient(40% 35% at 85% 90%,#2a0b3a55 0%,transparent 70%),var(--bg)}
+.app{background:linear-gradient(180deg,#041422 0%,#020b14 100%)}
+.app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,#6ff0ff06 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+@media(min-width:560px){.app{border-color:#1d5f86;box-shadow:0 0 0 8px #04111d,0 0 0 9px #1d5f86,0 0 40px #00e5ff33,0 40px 80px #000c}}
+.num,.clock,.gnum{font-family:Orbitron,"Saira Semi Condensed",sans-serif}
+.hud{position:relative}
+.hud::after,.hero>.br{content:"";position:absolute;inset:0;pointer-events:none;--c:#6ff0ffaa;--k:14px;background:
+ linear-gradient(var(--c),var(--c)) 0 0/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px var(--k) no-repeat,
+ linear-gradient(var(--c),var(--c)) 100% 0/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--k) no-repeat,
+ linear-gradient(var(--c),var(--c)) 0 100%/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--k) no-repeat,
+ linear-gradient(var(--c),var(--c)) 100% 100%/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--k) no-repeat}
+.hero>.br{inset:6px;--k:22px;z-index:2}
+/* cabecera */
+.bar{padding:16px 18px 10px;align-items:flex-start}
+.sys{margin:0 0 4px;display:flex;align-items:center;gap:7px;color:#6ff0ffcc;font:600 12.5px "Saira Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.live{width:8px;height:8px;border-radius:50%;background:#3dffa8;box-shadow:0 0 8px #3dffa8;animation:live 1.6s ease-in-out infinite}
+@keyframes live{50%{opacity:.35}}
+.ttl{font-size:25px;letter-spacing:.01em;text-shadow:0 0 18px #00e5ff44}
+.hi{margin-top:2px}
+.hdr{display:grid;justify-items:end;gap:8px}
+.clock{font-size:20px;font-weight:700;color:var(--cyan);text-shadow:0 0 12px #00e5ff88;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ib{border-radius:10px;border-color:#1b4a6e;background:linear-gradient(180deg,#0a2236,#061827);box-shadow:inset 0 0 0 1px #00e5ff14}
+/* panel principal */
+.hero{border-radius:14px;border-color:#1b4a6e;box-shadow:0 0 0 1px #00e5ff10,0 0 30px #00e5ff14 inset;background:
+ linear-gradient(#6ff0ff0b 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#6ff0ff0b 1px,transparent 1px) 0 0/22px 22px,
+ radial-gradient(70% 55% at 35% 45%,#0b3d57 0%,#04121f 72%)}
+.ov{gap:10px 14px;padding:14px 16px 2px;position:relative;z-index:3}
+.gauge{position:relative;width:96px;height:96px;flex:none}
+.gauge svg{width:100%;height:100%;display:block;overflow:visible}
+.gnum{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.gnum b{font-size:25px;font-weight:800;color:var(--lvl);text-shadow:0 0 14px color-mix(in srgb,var(--lvl) 60%,transparent)}
+.gnum b small{font-size:.5em;margin-left:1px}
+.gnum span{display:block;font:600 12px "Saira Semi Condensed",sans-serif;color:var(--mute);margin-top:4px;letter-spacing:.06em}
+.ovr{display:grid;gap:6px;justify-items:start;min-width:0}
+.chip{border-radius:6px;letter-spacing:.02em;box-shadow:0 0 14px color-mix(in srgb,var(--lvl) 25%,transparent)}
+.noon{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font:600 13.5px "Saira Semi Condensed",sans-serif;color:#ffb86b;background:#ff9d2e14;border:1px solid #ff9d2e66}
+.noon.urg{color:#ff6b7a;background:#ff4d5e18;border-color:#ff4d5e88;animation:live 1.2s ease-in-out infinite}
+.noon[hidden]{display:none}
+.bw{position:relative}
+.scan{position:absolute;left:6%;right:6%;height:2px;top:8%;pointer-events:none;background:linear-gradient(90deg,transparent,#6ff0ff,transparent);box-shadow:0 0 14px 2px #00e5ff88;opacity:.6;animation:scan 4.5s ease-in-out infinite alternate}
+@keyframes scan{to{top:90%}}
+.cfig{border-radius:8px;border-color:#1b4a6e;background:linear-gradient(180deg,#061f33cc,#03121fcc)}
+.seg{border-radius:8px;border-color:#1b4a6e;background:#03101c}
+.sg{border-radius:6px}
+.sg[aria-pressed=true]{background:linear-gradient(180deg,#0e3a57,#0a2a42);color:#bff8ff;box-shadow:inset 0 0 0 1px #2d86b4,0 0 12px #00e5ff33}
+.cs div{border-radius:6px;border-color:#1b4a6e;background:#04182acc}
+/* alerta */
+.alert{border-radius:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--lvl) 14%,#061827),#04121f);box-shadow:0 0 24px color-mix(in srgb,var(--lvl) 18%,transparent)}
+.alert::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,var(--lvl) 0 6px,transparent 6px 11px)}
+.alert{position:relative;padding-left:20px}
+.alert .ai{border-radius:8px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);width:44px;height:40px}
+/* objetivos */
+.sec h2{letter-spacing:.02em}
+.goal{border-radius:8px;border-color:#17405f;background:linear-gradient(90deg,#071d30,#05141f);position:relative;overflow:hidden}
+.goal::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#1d4a6b;transition:.25s}
+.goal[aria-pressed=true]::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.goal .ic{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(180deg,#0f3b58,#0a2740)}
+.goal .ck{border-radius:4px;transform:rotate(45deg);width:24px;height:24px;margin-right:4px}
+.goal .ck svg{transform:rotate(-45deg) scale(.4)}
+.goal[aria-pressed=true] .ck svg{transform:rotate(-45deg)}
+.goal[aria-pressed=true]{background:linear-gradient(90deg,#2a2410,#0a1520);border-color:#ffd36b66;box-shadow:0 0 16px #ffd36b1f}
+.stat,.day,.perm,.time,.note{border-radius:8px}
+/* pestañas */
+.tabs{grid-template-columns:repeat(3,1fr);background:linear-gradient(180deg,#041422f2,#020b14f2);border-top:0;box-shadow:0 -1px 0 #1b4a6e,0 -8px 24px #00e5ff0d;position:relative;z-index:6}
+.tab{position:relative;border-radius:8px}
+.tab[aria-selected=true]::before{content:"";position:absolute;top:-6px;left:28%;right:28%;height:2px;background:var(--neon);box-shadow:0 0 10px var(--neon);border-radius:2px}
+/* alertas: ajustes */
+.note{position:relative;background:linear-gradient(135deg,#ff4d5e14,#061827);border:1px solid #ff4d5e55;padding:14px 16px;font-size:14.5px}
+.note b{color:#ff9aa4}
+.perms,.times{display:grid;gap:8px}
+.perm,.time{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid #17405f;background:linear-gradient(90deg,#071d30,#05141f);min-height:60px}
+.perm b,.time b{display:block;font-size:15px;font-weight:600}
+.perm span,.time span{display:block;color:var(--mute);font-size:13px}
+.perm .act{height:40px;padding:0 14px;border-radius:6px;border:0;background:linear-gradient(180deg,#6ff0ff,#2bc4e6);color:#03121f;font-weight:700;box-shadow:0 0 14px #00e5ff55}
+.perm .ok{color:#3dffa8;font-weight:700;font-size:14px;white-space:nowrap;display:inline}
+.perm .no{color:var(--mute);font-size:13px;white-space:nowrap;display:inline}
+.sw{width:52px;height:30px;border-radius:15px;border:1px solid #2d6a92;background:#0a2236;position:relative;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#5c7c98;transition:.2s}
+.sw[aria-pressed=true]{background:#0b4a5e;border-color:var(--neon);box-shadow:0 0 10px #00e5ff55}
+.sw[aria-pressed=true]::after{left:25px;background:var(--neon)}
+.time input{font:700 16px Orbitron,"Saira Semi Condensed",sans-serif;color:var(--ink);background:#0a2236;border:1px solid #1b4a6e;border-radius:6px;height:44px;padding:0 10px;color-scheme:dark}
+.time.alarm{border-color:#ff4d5e88}.time.warn{border-color:#ff9d2e88}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.test{min-height:54px;border-radius:8px;border:1px solid #ff4d5e;background:linear-gradient(180deg,#3a0c16,#1d0710);color:#ffd5da;font-weight:700;font-size:14.5px;box-shadow:0 0 14px #ff4d5e33;padding:6px 10px}
+.test.alt{border-color:#ff9d2e;background:linear-gradient(180deg,#3a250c,#1d1207);color:#ffe2bf;box-shadow:0 0 14px #ff9d2e33}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:8px 0 0}
+.ov{flex-wrap:nowrap;align-items:center}
+.noon{font-size:13px;line-height:1.25}
+@media(max-width:480px){.gauge{width:84px;height:84px}.gnum b{font-size:21px}.ov{padding:12px 12px 0}}
+/* aviso flotante */
+.toast{position:absolute;left:14px;right:14px;bottom:86px;z-index:20;padding:12px 14px;border-radius:8px;border:1px solid #2d86b4;background:linear-gradient(135deg,#0a2a42f2,#061827f2);box-shadow:0 0 24px #00e5ff33;font-size:14.5px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.3s}
+.toast.on{transform:none;opacity:1}
+/* alarma a pantalla completa */
+.alarmov{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:radial-gradient(70% 60% at 50% 40%,#5a0b1af2,#14030af7 70%);--ac:#ff4d5e}
+.alarmov.warn{background:radial-gradient(70% 60% at 50% 40%,#5a330bf2,#140b03f7 70%);--ac:#ff9d2e}
+.alarmov[hidden]{display:none}
+.alarmov::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px);pointer-events:none}
+.alin{position:relative;max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
+.alring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--ac);box-shadow:0 0 0 10px color-mix(in srgb,var(--ac) 18%,transparent),0 0 60px var(--ac);animation:ring 1s ease-in-out infinite}
+.alring span{font:800 64px Orbitron,sans-serif;color:var(--ac);text-shadow:0 0 20px var(--ac)}
+@keyframes ring{50%{box-shadow:0 0 0 22px color-mix(in srgb,var(--ac) 6%,transparent),0 0 90px var(--ac)}}
+.alk{margin:6px 0 0;font:700 13px "Saira Semi Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ac) 70%,#fff)}
+.alin h2{margin:0;font:800 clamp(26px,6vw,34px)/1.1 "Saira Semi Condensed",sans-serif;color:#fff;text-wrap:balance;text-shadow:0 0 24px color-mix(in srgb,var(--ac) 60%,transparent)}
+.alin p{margin:0;color:#ffd9dd;font-size:16px}
+.alin button{width:100%;min-height:56px;border-radius:8px;font-weight:700;font-size:17px}
+#alGo{border:0;background:var(--ac);color:#140306;box-shadow:0 0 24px var(--ac);margin-top:10px}
+#alMute{border:1px solid var(--ac);background:transparent;color:#ffd9dd}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div>
+      <p class="sys"><i class="live"></i>Sistema espiritual · en línea</p>
+      <h1 class="ttl">Mi cuerpo espiritual</h1>
+      <p class="hi" id="hi"></p>
+    </div>
+    <div class="hdr">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="dn">
+      <button class="ib" id="prev" aria-label="Día anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" id="next" aria-label="Día siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="scroll" id="scroll">
+    <section class="view" id="vHoy">
+      <div class="hero">
+        <i class="br"></i>
+        <div class="ov">
+          <div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><g id="gTicks"></g><circle cx="60" cy="60" r="44" fill="none" stroke="#0f2f49" stroke-width="7"/><circle id="gArc" cx="60" cy="60" r="44" fill="none" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 5px currentColor);transition:stroke-dashoffset .9s ease,stroke .4s"/></svg>
+            <div class="gnum"><b id="pct">0<small>%</small></b><span id="cnt">0/5</span></div></div>
+          <div class="ovr">
+            <div class="chip" id="chip"></div>
+            <div class="noon" id="noon" hidden></div>
+            <div class="sub" id="cnt2"></div>
+          </div>
+        </div>
+        <div class="hb" id="hb">
+        <div class="bw"><div class="scan" aria-hidden="true"></div><svg id="body" viewBox="-24 0 370 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cuerpo de malla que se llena según tus objetivos">
+          <defs>
+            <clipPath id="bodyClip"><polygon id="clipPoly"/></clipPath>
+            <clipPath id="litClip"><rect id="litRect" x="-40" y="600" width="300" height="700"/></clipPath>
+            <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="lq1" stop-color="#fff1c2" stop-opacity=".8"/><stop offset="1" id="lq2" stop-color="#ffb02e" stop-opacity=".82"/></linearGradient>
+            <radialGradient id="plat" cx=".5" cy=".5" r=".5"><stop offset="0" id="pl1" stop-color="#7fe3ff" stop-opacity=".6"/><stop offset="1" id="pl2" stop-color="#7fe3ff" stop-opacity="0"/></radialGradient>
+            <filter id="glow" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f3c5c" stop-opacity=".9"/><stop offset="1" stop-color="#06203a" stop-opacity=".85"/></linearGradient>
+            <filter id="soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <ellipse cx="100" cy="484" rx="96" ry="12" fill="url(#plat)"/>
+          <ellipse cx="100" cy="484" rx="70" ry="7" fill="none" id="ring1" stroke="#7fe3ff" stroke-opacity=".55"/>
+          <ellipse cx="100" cy="484" rx="104" ry="12" fill="none" id="ring2" stroke="#7fe3ff" stroke-opacity=".22" stroke-dasharray="3 6"/>
+          <polygon id="aura" fill="#7fe3ff" opacity=".16" filter="url(#soft)"/>
+          <polygon id="base" fill="url(#bodyGrad)"/>
+          <g id="faces" fill="#8fe6ff"></g>
+          <g clip-path="url(#bodyClip)">
+            <g id="liquid" transform="translate(0 600)">
+              <path class="wave2" d="M-200 6q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V12.6H-200Z" id="w2" fill="#fff1c2" opacity=".35"/>
+              <path class="wave" d="M-200 8q20-9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V12.6H-200Z" fill="url(#liq)"/>
+              <rect x="-60" y="12" width="320" height="520" fill="url(#liq)"/>
+            </g>
+          </g>
+          <path id="mesh" fill="none" stroke="#8fe8ff" stroke-opacity=".55" stroke-width=".42" stroke-linejoin="round"/>
+          <path id="meshLit" fill="none" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".45" clip-path="url(#litClip)"/>
+          <g id="halos" fill="#9fefff" opacity=".22"></g>
+          <g id="dots" fill="#dcf8ff"></g>
+          <polygon id="outline" fill="none" stroke="#7fe3ff" stroke-width=".9" stroke-linejoin="round" filter="url(#glow)"/>
+          <g id="labels"></g>
+          <g id="shield">
+            <circle cx="100" cy="150" r="40" fill="#ffd36b" opacity=".2"/>
+            <path d="M100 116L127 125.5V149C127 168 116 179 100 187C84 179 73 168 73 149V125.5Z" fill="#0b2034" stroke="#ffd36b" stroke-width="2.6"/>
+            <path d="M88 150l9 9l17-19" fill="none" stroke="#ffd36b" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="65" y="194" width="70" height="20" rx="10" fill="#0b2034" stroke="#ffd36b" stroke-width="1.3"/>
+            <text x="100" y="208.5" text-anchor="middle" font-family="Saira Semi Condensed,sans-serif" font-weight="700" font-size="13" fill="#ffd36b">SEGURO</text>
+          </g>
+        </svg></div>
+        <aside class="cp" aria-label="Gráfica de avance">
+          <div class="seg" id="seg">
+            <button class="sg" data-v="sem" aria-pressed="true"><span class="lg">Semana</span><span class="sh">Sem</span></button>
+            <button class="sg" data-v="mes" aria-pressed="false">Mes</button>
+            <button class="sg" data-v="ano" aria-pressed="false">Año</button>
+          </div>
+          <div class="ct"><b id="cTitle"></b><span id="cSub"></span></div>
+          <div class="cfig" id="cfig"><svg id="chart" role="img" aria-label="Gráfica de picos del avance"></svg></div>
+          <div class="cs">
+            <div><span>Promedio</span><b id="cAvg">0%</b></div>
+            <div><span id="cBestL">Mejor</span><b id="cBest">—</b></div>
+            <div><span id="cPrevL">vs anterior</span><b id="cTrend">—</b></div>
+          </div>
+        </aside>
+        </div>
+      </div>
+
+      <div class="alert hud" id="alert">
+        <div class="ai" id="aIcon"></div>
+        <div><h3 id="aTitle"></h3><p id="aMsg"></p><div class="m" id="aMore"></div></div>
+      </div>
+
+      <div class="sec"><h2>Objetivos del día</h2><span id="dlabel"></span></div>
+      <ul class="goals" id="goals"></ul>
+    </section>
+
+    <section class="view" id="vSem" hidden>
+      <div class="sec" style="margin-top:4px"><h2>Tu semana</h2><span>Últimos 7 días</span></div>
+      <div class="stats">
+        <div class="stat"><b id="sStreak">0</b><span>Racha de días seguros</span></div>
+        <div class="stat"><b id="sSafe">0</b><span>Días seguros</span></div>
+        <div class="stat"><b id="sAvg">0%</b><span>Promedio</span></div>
+      </div>
+      <div class="sec"><h2>Día por día</h2><span>Toca un día para verlo</span></div>
+      <div class="days" id="days"></div>
+    </section>
+    <section class="view" id="vAj" hidden>
+      <div class="sec" style="margin-top:4px"><h2>Alarma y recordatorios</h2></div>
+      <div class="note hud">A las <b id="ajAntes">11:00</b>, si aún no has cumplido ningún objetivo, te aviso. Al mediodía, si sigues sin cumplir ninguno, suena la alarma: <b>“Se acerca una derrota y un gran dolor”</b>.</div>
+      <div class="sec"><h2>Notificaciones</h2><span id="ajWhere"></span></div>
+      <div class="perms" id="perms"></div>
+      <div class="sec" id="svSec"><h2>Sonido y voz</h2></div>
+      <div class="perms" id="sv"></div>
+      <div class="sec"><h2>Horarios</h2><span>Toca la hora para cambiarla</span></div>
+      <div class="times" id="times"></div>
+      <div class="tests"><button class="test" id="test">Probar alarma de mediodía</button><button class="test alt" id="test2">Probar aviso de antes del mediodía</button></div>
+      <p class="hint" id="testMsg" hidden></p>
+    </section>
+    <p class="sync" id="sync">Guardando en este dispositivo.</p>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tHoy" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 10.5l4-1.5 4 1.5M10 21l2-6 2 6"/></svg>Hoy</button>
+    <button class="tab" role="tab" id="tSem" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V13M10 20V8M15 20v-5M20 20V5"/></svg>Semana</button>
+    <button class="tab" role="tab" id="tAj" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas</button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="alarmov" id="alarmov" hidden role="alertdialog" aria-modal="true" aria-labelledby="alT">
+    <div class="alin">
+      <div class="alring"><span>!</span></div>
+      <p class="alk" id="alK">Alerta de mediodía</p>
+      <h2 id="alT">Se acerca una derrota y un gran dolor</h2>
+      <p id="alM">Es mediodía y no has cumplido ninguno de tus objetivos.</p>
+      <button id="alGo">Empezar ahora</button>
+      <button id="alMute">Silenciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Ícono de manos orando: Phosphor Icons (hands-praying), licencia MIT, phosphoricons.com */
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const GOALS=[
+  {id:'iglesia',t:'Ir a la iglesia',d:'Congregarme',lb:'Iglesia',a:[138,465],ly:446,ic:'<path d="M12 2v5M10 4h4M5 21V11l7-4 7 4v10zM10 21v-5h4v5"/>'},
+  {id:'coros',t:'Escuchar coros',d:'Alabanza',lb:'Coros',a:[126,300],ly:338,ic:'<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>'},
+  {id:'meditacion',t:'Meditación',d:'Quietud y reflexión',lb:'Meditación',a:[104,200],ly:232,ic:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3"/>'},
+  {id:'orar',t:'Orar',d:'Hablar con Dios',lb:'Oración',a:[122,118],ly:120,ic:'<g transform="scale(.09375)" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,23.46A21.76,21.76,0,0,0,128,12.93,21.76,21.76,0,0,0,93.38,23.46L56.92,143.76,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-122.22A5.78,5.78,0,0,1,120,29.78Zm23,17a23.85,23.85,0,0,1-7-17v-129a5.78,5.78,0,0,1,11.31-1.68l37,122.22a8,8,0,0,0,2,3.34l14.49,14.49-33.4,32ZM191.32,224l-12.56-12.57,33.39-32L224,191.32Z"/></g>'},
+  {id:'biblia',t:'Leer la Biblia',d:'Palabra del día',lb:'Biblia',a:[106,36],ly:34,ic:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M11.5 6.5v6M9 9h5"/>'}
+];
+const N=GOALS.length;
+
+/* ---------- cuerpo de malla (contorno simétrico + malla precalculada) ---------- */
+const GEO={"O":[[100.0,9.3],[101.4,9.4],[102.8,9.6],[104.2,9.8],[105.5,10.0],[106.9,10.3],[108.3,10.7],[109.5,11.4],[110.6,12.2],[111.7,13.1],[112.7,14.0],[113.8,14.9],[114.9,15.9],[115.9,16.8],[116.8,17.8],[117.6,19.0],[118.1,20.3],[118.6,21.6],[119.0,23.0],[119.5,24.3],[119.9,25.6],[120.4,26.9],[120.6,28.3],[120.7,29.7],[120.7,31.1],[120.7,32.5],[120.7,33.9],[120.7,35.3],[120.7,36.7],[120.8,38.1],[121.1,39.5],[121.5,40.8],[121.9,42.1],[122.2,43.5],[122.3,44.9],[122.1,46.3],[121.8,47.7],[121.4,49.0],[120.9,50.3],[120.3,51.6],[119.5,52.8],[118.8,53.9],[118.1,55.2],[117.6,56.5],[117.3,57.8],[117.2,59.2],[117.1,60.6],[116.9,62.0],[116.7,63.4],[116.5,64.8],[116.2,66.2],[116.1,67.6],[116.1,69.0],[116.1,70.4],[116.1,71.8],[116.3,73.1],[116.5,74.5],[116.7,75.9],[117.0,77.3],[117.6,78.6],[118.4,79.7],[119.3,80.7],[120.4,81.7],[121.5,82.5],[122.7,83.3],[123.9,84.0],[125.1,84.6],[126.4,85.3],[127.6,85.8],[128.9,86.4],[130.2,86.9],[131.5,87.4],[132.9,87.9],[134.2,88.3],[135.5,88.8],[136.8,89.3],[138.1,89.7],[139.5,90.2],[140.8,90.6],[142.1,91.0],[143.5,91.3],[144.9,91.7],[146.2,92.1],[147.5,92.6],[148.7,93.2],[149.9,94.0],[151.0,94.8],[152.2,95.6],[153.4,96.4],[154.5,97.2],[155.6,98.0],[156.7,98.9],[157.7,99.9],[158.6,101.0],[159.2,102.2],[159.8,103.5],[160.4,104.8],[161.0,106.0],[161.6,107.3],[162.1,108.6],[162.3,110.0],[162.5,111.4],[162.6,112.8],[162.8,114.2],[163.0,115.6],[163.2,116.9],[163.4,118.3],[163.7,119.7],[163.9,121.1],[164.1,122.5],[164.4,123.8],[164.6,125.2],[165.0,126.6],[165.3,127.9],[165.7,129.3],[166.1,130.6],[166.5,132.0],[166.8,133.3],[167.1,134.7],[167.5,136.0],[167.9,137.4],[168.2,138.7],[168.6,140.1],[169.0,141.4],[169.5,142.8],[169.9,144.1],[170.3,145.4],[170.7,146.8],[171.2,148.1],[171.7,149.4],[172.2,150.7],[172.7,152.0],[173.2,153.3],[173.8,154.6],[174.4,155.8],[175.1,157.0],[175.9,158.2],[176.5,159.4],[177.2,160.7],[177.9,161.9],[178.6,163.1],[179.3,164.3],[180.1,165.5],[180.8,166.7],[181.5,167.9],[182.0,169.2],[182.3,170.6],[182.7,171.9],[183.0,173.3],[183.4,174.6],[183.8,176.0],[184.2,177.3],[184.6,178.7],[185.0,180.0],[185.3,181.4],[185.7,182.7],[186.1,184.0],[186.5,185.4],[186.9,186.7],[187.3,188.1],[187.7,189.4],[188.1,190.7],[188.5,192.1],[188.9,193.4],[189.3,194.8],[189.7,196.1],[190.1,197.5],[190.5,198.8],[190.9,200.1],[191.3,201.5],[191.7,202.8],[192.1,204.2],[192.5,205.5],[192.8,206.9],[193.2,208.2],[193.6,209.6],[194.1,210.9],[194.6,212.2],[195.3,213.4],[196.2,214.5],[197.2,215.5],[198.2,216.4],[199.3,217.3],[200.4,218.1],[201.6,218.9],[202.8,219.7],[204.0,220.4],[205.1,221.2],[206.3,221.9],[207.4,222.8],[208.5,223.7],[209.5,224.6],[210.6,225.5],[211.7,226.4],[212.8,227.3],[213.9,228.2],[215.0,229.0],[216.0,230.0],[216.8,231.1],[217.0,232.5],[216.3,233.6],[215.1,234.2],[213.7,234.3],[212.3,234.3],[210.9,234.6],[209.7,235.3],[209.0,236.5],[208.8,237.8],[209.0,239.2],[209.4,240.6],[209.8,241.9],[210.2,243.3],[210.6,244.6],[211.0,245.9],[211.3,247.3],[211.4,248.7],[211.5,250.1],[211.5,251.5],[211.6,252.9],[211.7,254.3],[211.7,255.7],[211.6,257.1],[211.0,258.3],[210.0,259.3],[209.0,260.3],[208.1,261.4],[207.5,262.6],[206.6,263.7],[205.4,264.2],[204.0,264.1],[202.6,263.9],[201.2,263.7],[199.9,263.4],[198.7,262.6],[197.8,261.5],[196.8,260.5],[195.7,259.7],[194.5,259.0],[193.4,258.1],[192.6,256.9],[192.0,255.7],[191.5,254.4],[191.1,253.0],[190.6,251.7],[190.2,250.4],[189.7,249.1],[189.2,247.8],[188.7,246.5],[188.1,245.2],[187.6,243.9],[187.2,242.5],[186.8,241.2],[186.4,239.8],[186.1,238.5],[185.8,237.1],[185.5,235.7],[185.1,234.4],[184.7,233.1],[184.2,231.7],[183.8,230.4],[183.6,229.0],[183.5,227.6],[183.5,226.2],[183.5,224.8],[183.4,223.4],[183.2,222.0],[183.0,220.6],[182.8,219.3],[182.4,217.9],[181.9,216.6],[181.3,215.3],[180.7,214.1],[180.0,212.9],[179.3,211.6],[178.6,210.4],[178.0,209.2],[177.4,207.9],[176.8,206.6],[176.3,205.3],[175.8,204.0],[175.3,202.7],[174.7,201.4],[174.1,200.2],[173.3,199.0],[172.4,198.0],[171.5,196.9],[170.5,195.9],[169.6,194.8],[168.7,193.7],[167.9,192.6],[167.0,191.5],[166.3,190.3],[165.6,189.1],[165.1,187.8],[164.6,186.5],[164.1,185.2],[163.6,183.9],[163.0,182.6],[162.4,181.3],[161.7,180.1],[161.0,178.9],[160.2,177.7],[159.5,176.6],[158.8,175.3],[158.4,174.0],[158.4,172.6],[158.4,171.2],[158.4,169.8],[158.2,168.4],[157.9,167.0],[157.5,165.7],[157.0,164.4],[156.5,163.1],[156.0,161.8],[155.5,160.5],[155.0,159.1],[154.6,157.8],[154.1,156.5],[153.7,155.2],[153.3,153.8],[152.8,152.5],[152.3,151.2],[151.7,150.0],[151.0,148.7],[150.3,147.5],[149.6,146.3],[148.9,145.1],[148.2,143.9],[147.3,142.8],[146.1,142.2],[144.7,142.3],[143.5,143.0],[142.7,144.1],[142.0,145.4],[141.5,146.6],[140.9,147.9],[140.4,149.2],[139.9,150.5],[139.4,151.8],[138.9,153.2],[138.5,154.5],[138.2,155.9],[137.9,157.2],[137.5,158.6],[137.2,159.9],[136.9,161.3],[136.7,162.7],[136.5,164.1],[136.4,165.5],[136.2,166.9],[136.0,168.3],[135.9,169.7],[135.8,171.1],[135.8,172.5],[135.8,173.9],[135.7,175.2],[135.6,176.6],[135.6,178.0],[135.6,179.4],[135.7,180.8],[135.7,182.2],[135.8,183.6],[135.8,185.0],[135.9,186.4],[136.1,187.8],[136.3,189.2],[136.5,190.6],[136.7,192.0],[136.8,193.4],[136.8,194.8],[136.7,196.2],[136.7,197.6],[136.8,199.0],[136.9,200.4],[137.0,201.8],[137.2,203.2],[137.4,204.5],[137.7,205.9],[137.9,207.3],[138.2,208.7],[138.5,210.0],[138.8,211.4],[139.1,212.8],[139.4,214.1],[139.5,215.5],[139.6,216.9],[139.8,218.3],[139.9,219.7],[140.1,221.1],[140.3,222.5],[140.4,223.9],[140.6,225.3],[140.8,226.7],[140.9,228.0],[141.1,229.4],[141.3,230.8],[141.5,232.2],[141.7,233.6],[142.0,235.0],[142.2,236.3],[142.4,237.7],[142.6,239.1],[142.7,240.5],[142.9,241.9],[143.0,243.3],[143.2,244.7],[143.3,246.1],[143.4,247.5],[143.6,248.9],[143.7,250.3],[143.9,251.7],[144.1,253.0],[144.2,254.4],[144.4,255.8],[144.5,257.2],[144.6,258.6],[144.7,260.0],[144.9,261.4],[145.0,262.8],[145.2,264.2],[145.4,265.6],[145.5,267.0],[145.7,268.3],[145.9,269.7],[145.9,271.1],[145.9,272.5],[145.8,273.9],[145.7,275.3],[145.6,276.7],[145.5,278.1],[145.4,279.5],[145.3,280.9],[145.2,282.3],[145.1,283.7],[145.1,285.1],[145.0,286.5],[144.9,287.9],[144.8,289.3],[144.8,290.7],[144.8,292.1],[144.7,293.5],[144.5,294.9],[144.2,296.3],[143.8,297.6],[143.5,299.0],[143.2,300.3],[142.9,301.7],[142.7,303.1],[142.4,304.5],[142.1,305.8],[141.8,307.2],[141.5,308.6],[141.2,309.9],[141.0,311.3],[140.7,312.7],[140.5,314.1],[140.3,315.5],[140.3,316.9],[140.3,318.3],[140.4,319.7],[140.4,321.1],[140.5,322.5],[140.6,323.9],[140.7,325.2],[140.7,326.6],[140.6,328.0],[140.3,329.4],[139.9,330.8],[139.6,332.1],[139.4,333.5],[139.1,334.9],[139.0,336.3],[138.8,337.7],[138.7,339.1],[138.6,340.5],[138.5,341.9],[138.6,343.3],[138.7,344.7],[138.8,346.0],[138.9,347.4],[138.9,348.8],[139.0,350.2],[139.1,351.6],[139.2,353.0],[139.3,354.4],[139.4,355.8],[139.5,357.2],[139.6,358.6],[139.8,360.0],[140.0,361.4],[140.2,362.8],[140.4,364.2],[140.5,365.6],[140.5,367.0],[140.4,368.3],[140.3,369.7],[140.2,371.1],[140.0,372.5],[139.9,373.9],[139.8,375.3],[139.7,376.7],[139.6,378.1],[139.4,379.5],[139.4,380.9],[139.3,382.3],[139.2,383.7],[139.1,385.1],[139.1,386.5],[139.1,387.9],[139.1,389.3],[138.9,390.7],[138.7,392.1],[138.4,393.4],[138.2,394.8],[137.9,396.2],[137.8,397.6],[137.7,399.0],[137.6,400.4],[137.6,401.8],[137.5,403.2],[137.4,404.6],[137.3,406.0],[137.2,407.4],[137.0,408.8],[136.9,410.2],[136.8,411.6],[136.7,412.9],[136.7,414.3],[136.6,415.7],[136.5,417.1],[136.4,418.5],[136.4,419.9],[136.3,421.3],[136.3,422.7],[136.2,424.1],[136.1,425.5],[136.0,426.9],[135.9,428.3],[135.7,429.7],[135.7,431.1],[135.8,432.5],[135.9,433.9],[135.9,435.3],[136.1,436.7],[136.2,438.1],[136.4,439.5],[136.6,440.9],[136.9,442.2],[137.2,443.6],[137.6,444.9],[138.1,446.3],[138.6,447.6],[139.1,448.8],[139.8,450.1],[140.5,451.3],[141.3,452.4],[142.2,453.5],[143.1,454.6],[144.0,455.6],[145.0,456.6],[146.0,457.6],[146.9,458.7],[147.9,459.7],[148.7,460.8],[149.5,462.0],[150.3,463.1],[151.0,464.3],[151.8,465.5],[152.6,466.6],[153.3,467.9],[153.8,469.2],[154.0,470.5],[153.6,471.9],[152.8,473.0],[151.6,473.8],[150.4,474.5],[149.1,475.1],[147.9,475.6],[146.6,476.2],[145.3,476.7],[143.9,477.0],[142.5,477.2],[141.1,477.3],[139.7,477.3],[138.3,477.2],[136.9,477.0],[135.6,476.6],[134.3,476.2],[133.0,475.6],[131.8,474.9],[130.7,474.0],[130.0,472.8],[129.5,471.5],[129.0,470.2],[128.5,468.9],[128.0,467.6],[127.5,466.3],[127.0,465.0],[126.7,463.6],[126.3,462.3],[125.9,460.9],[125.4,459.6],[124.8,458.4],[124.2,457.1],[123.5,455.9],[122.8,454.7],[122.1,453.4],[121.4,452.2],[120.7,451.0],[119.9,449.9],[119.1,448.7],[118.5,447.5],[118.4,446.1],[118.4,444.7],[118.4,443.3],[118.5,441.9],[118.7,440.5],[118.9,439.1],[119.2,437.7],[119.4,436.3],[119.6,435.0],[119.8,433.6],[119.9,432.2],[120.0,430.8],[119.9,429.4],[119.9,428.0],[119.7,426.6],[119.6,425.2],[119.5,423.8],[119.4,422.4],[119.3,421.0],[119.2,419.6],[119.0,418.2],[118.9,416.8],[118.7,415.4],[118.5,414.0],[118.3,412.7],[118.1,411.3],[118.0,409.9],[118.1,408.5],[118.6,407.2],[119.3,406.0],[120.0,404.8],[120.2,403.4],[120.1,402.0],[119.8,400.7],[119.4,399.3],[119.0,398.0],[118.5,396.7],[117.9,395.4],[117.3,394.2],[116.7,392.9],[116.1,391.6],[115.7,390.3],[115.3,388.9],[114.9,387.6],[114.5,386.2],[114.1,384.9],[113.7,383.5],[113.4,382.2],[113.2,380.8],[113.1,379.4],[113.0,378.0],[112.8,376.6],[112.7,375.2],[112.5,373.8],[112.3,372.4],[112.1,371.1],[112.1,369.7],[112.2,368.3],[112.4,366.9],[112.6,365.5],[112.8,364.1],[113.0,362.7],[113.2,361.3],[113.4,360.0],[113.6,358.6],[113.8,357.2],[114.0,355.8],[114.1,354.4],[114.2,353.0],[114.3,351.6],[114.4,350.2],[114.4,348.8],[114.5,347.4],[114.6,346.0],[114.8,344.6],[115.0,343.2],[115.2,341.9],[115.3,340.5],[115.3,339.1],[115.2,337.7],[114.9,336.3],[114.6,334.9],[114.3,333.6],[114.1,332.2],[113.8,330.8],[113.4,329.5],[113.1,328.1],[112.8,326.7],[112.5,325.4],[112.2,324.0],[111.8,322.6],[111.4,321.3],[111.0,320.0],[110.7,318.6],[110.6,317.2],[110.5,315.8],[110.4,314.4],[110.2,313.0],[110.0,311.6],[109.8,310.2],[109.7,308.9],[109.6,307.5],[109.5,306.1],[109.4,304.7],[109.2,303.3],[109.0,301.9],[108.8,300.5],[108.6,299.1],[108.4,297.7],[108.3,296.3],[108.1,295.0],[107.9,293.6],[107.7,292.2],[107.4,290.8],[107.2,289.4],[107.0,288.0],[106.8,286.7],[106.5,285.3],[106.3,283.9],[106.0,282.5],[105.8,281.2],[105.5,279.8],[105.2,278.4],[105.0,277.0],[104.8,275.6],[104.5,274.3],[104.2,272.9],[104.0,271.5],[103.8,270.1],[103.8,268.7],[104.0,267.3],[104.2,265.9],[104.3,264.6],[104.4,263.2],[104.4,261.8],[104.4,260.4],[104.3,259.0],[104.1,257.6],[103.6,256.3],[102.7,255.2],[101.5,254.6],[100.1,254.5],[98.7,254.6],[97.4,255.0],[96.3,256.0],[95.7,257.2],[95.5,258.6],[95.4,260.0],[95.4,261.4],[95.4,262.8],[95.5,264.2],[95.6,265.6],[95.8,267.0],[95.9,268.4],[96.0,269.8],[95.9,271.2],[95.6,272.5],[95.4,273.9],[95.1,275.3],[94.9,276.7],[94.6,278.0],[94.4,279.4],[94.1,280.8],[93.8,282.2],[93.6,283.5],[93.3,284.9],[93.1,286.3],[92.8,287.7],[92.6,289.1],[92.4,290.4],[92.2,291.8],[91.9,293.2],[91.8,294.6],[91.6,296.0],[91.4,297.4],[91.2,298.8],[91.0,300.1],[90.9,301.5],[90.7,302.9],[90.5,304.3],[90.3,305.7],[90.2,307.1],[90.1,308.5],[90.0,309.9],[89.8,311.3],[89.6,312.7],[89.4,314.0],[89.3,315.4],[89.2,316.8],[89.1,318.2],[88.9,319.6],[88.5,321.0],[88.1,322.3],[87.7,323.6],[87.4,325.0],[87.1,326.4],[86.8,327.7],[86.4,329.1],[86.1,330.5],[85.8,331.8],[85.5,333.2],[85.2,334.6],[84.9,335.9],[84.7,337.3],[84.5,338.7],[84.4,340.1],[84.5,341.5],[84.7,342.9],[84.9,344.3],[85.1,345.7],[85.2,347.0],[85.3,348.4],[85.4,349.8],[85.5,351.2],[85.5,352.6],[85.6,354.0],[85.8,355.4],[86.0,356.8],[86.2,358.2],[86.3,359.6],[86.5,361.0],[86.7,362.4],[86.9,363.8],[87.1,365.1],[87.3,366.5],[87.5,367.9],[87.7,369.3],[87.7,370.7],[87.5,372.1],[87.4,373.5],[87.1,374.9],[87.0,376.2],[86.8,377.6],[86.7,379.0],[86.6,380.4],[86.4,381.8],[86.1,383.2],[85.8,384.6],[85.4,385.9],[85.0,387.2],[84.6,388.6],[84.2,389.9],[83.8,391.3],[83.3,392.6],[82.7,393.8],[82.0,395.1],[81.5,396.3],[81.0,397.6],[80.5,399.0],[80.1,400.3],[79.7,401.7],[79.5,403.0],[79.7,404.4],[80.3,405.7],[81.0,406.9],[81.6,408.1],[81.8,409.5],[81.7,410.9],[81.5,412.3],[81.3,413.7],[81.1,415.1],[81.0,416.5],[80.8,417.9],[80.6,419.2],[80.5,420.6],[80.4,422.0],[80.3,423.4],[80.2,424.8],[80.1,426.2],[80.0,427.6],[79.8,429.0],[79.8,430.4],[79.8,431.8],[80.0,433.2],[80.1,434.6],[80.3,436.0],[80.6,437.4],[80.8,438.7],[81.1,440.1],[81.2,441.5],[81.3,442.9],[81.4,444.3],[81.4,445.7],[81.3,447.1],[80.9,448.4],[80.1,449.6],[79.3,450.7],[78.6,451.9],[77.9,453.1],[77.2,454.4],[76.5,455.6],[75.8,456.8],[75.1,458.0],[74.5,459.3],[74.0,460.6],[73.6,461.9],[73.2,463.3],[72.8,464.6],[72.4,466.0],[71.9,467.3],[71.4,468.6],[70.9,469.8],[70.4,471.2],[69.9,472.5],[69.3,473.7],[68.3,474.7],[67.1,475.5],[65.8,476.0],[64.5,476.5],[63.2,476.9],[61.8,477.2],[60.4,477.3],[59.0,477.3],[57.6,477.3],[56.2,477.1],[54.9,476.8],[53.6,476.3],[52.3,475.8],[51.0,475.2],[49.7,474.6],[48.5,474.0],[47.3,473.2],[46.3,472.2],[45.8,470.9],[45.9,469.5],[46.3,468.2],[47.0,467.0],[47.8,465.8],[48.5,464.6],[49.3,463.5],[50.1,462.3],[50.8,461.1],[51.7,460.0],[52.6,458.9],[53.5,457.9],[54.5,456.9],[55.5,455.9],[56.5,454.9],[57.4,453.8],[58.3,452.7],[59.1,451.6],[59.8,450.4],[60.5,449.2],[61.1,447.9],[61.6,446.6],[62.1,445.3],[62.5,444.0],[62.8,442.6],[63.1,441.2],[63.3,439.8],[63.5,438.5],[63.7,437.1],[63.8,435.7],[63.9,434.3],[64.0,432.9],[64.0,431.5],[64.1,430.1],[64.0,428.7],[63.8,427.3],[63.7,425.9],[63.6,424.5],[63.5,423.1],[63.5,421.7],[63.4,420.3],[63.4,418.9],[63.3,417.5],[63.2,416.1],[63.1,414.7],[63.1,413.3],[63.0,411.9],[62.9,410.5],[62.8,409.1],[62.6,407.7],[62.5,406.3],[62.4,404.9],[62.3,403.5],[62.2,402.1],[62.2,400.7],[62.1,399.3],[62.0,398.0],[61.9,396.6],[61.7,395.2],[61.4,393.8],[61.1,392.4],[60.9,391.1],[60.7,389.7],[60.7,388.3],[60.7,386.9],[60.6,385.5],[60.6,384.1],[60.5,382.7],[60.4,381.3],[60.4,379.9],[60.3,378.5],[60.1,377.1],[60.0,375.7],[59.9,374.3],[59.8,372.9],[59.7,371.5],[59.5,370.1],[59.4,368.7],[59.3,367.3],[59.2,365.9],[59.3,364.5],[59.5,363.1],[59.8,361.8],[60.0,360.4],[60.1,359.0],[60.3,357.6],[60.4,356.2],[60.5,354.8],[60.6,353.4],[60.7,352.0],[60.7,350.6],[60.8,349.2],[60.9,347.8],[61.0,346.4],[61.1,345.0],[61.2,343.6],[61.2,342.2],[61.2,340.8],[61.1,339.4],[61.0,338.0],[60.9,336.6],[60.7,335.2],[60.5,333.9],[60.2,332.5],[59.9,331.1],[59.6,329.8],[59.3,328.4],[59.1,327.0],[59.1,325.6],[59.2,324.2],[59.3,322.8],[59.3,321.4],[59.4,320.0],[59.4,318.6],[59.5,317.2],[59.5,315.8],[59.3,314.4],[59.1,313.0],[58.9,311.7],[58.6,310.3],[58.4,308.9],[58.1,307.5],[57.8,306.2],[57.5,304.8],[57.2,303.4],[56.9,302.1],[56.7,300.7],[56.4,299.3],[56.0,298.0],[55.7,296.6],[55.4,295.2],[55.1,293.9],[55.0,292.5],[55.0,291.1],[54.9,289.7],[54.9,288.3],[54.8,286.9],[54.8,285.5],[54.7,284.1],[54.6,282.7],[54.5,281.3],[54.4,279.9],[54.3,278.5],[54.2,277.1],[54.1,275.7],[54.0,274.3],[53.9,272.9],[53.9,271.5],[53.9,270.1],[54.0,268.7],[54.2,267.3],[54.4,265.9],[54.5,264.5],[54.7,263.2],[54.9,261.8],[55.0,260.4],[55.2,259.0],[55.3,257.6],[55.4,256.2],[55.5,254.8],[55.7,253.4],[55.8,252.0],[56.0,250.6],[56.2,249.2],[56.3,247.8],[56.5,246.5],[56.6,245.1],[56.7,243.7],[56.9,242.3],[57.0,240.9],[57.2,239.5],[57.3,238.1],[57.5,236.7],[57.8,235.3],[58.0,234.0],[58.2,232.6],[58.4,231.2],[58.6,229.8],[58.8,228.4],[59.0,227.0],[59.1,225.6],[59.3,224.2],[59.5,222.8],[59.6,221.5],[59.8,220.1],[60.0,218.7],[60.1,217.3],[60.2,215.9],[60.4,214.5],[60.6,213.1],[60.9,211.7],[61.2,210.4],[61.5,209.0],[61.8,207.6],[62.0,206.3],[62.3,204.9],[62.5,203.5],[62.7,202.1],[62.9,200.7],[63.0,199.3],[63.1,197.9],[63.1,196.5],[63.0,195.1],[63.0,193.7],[63.0,192.3],[63.2,191.0],[63.4,189.6],[63.7,188.2],[63.8,186.8],[63.9,185.4],[64.0,184.0],[64.0,182.6],[64.1,181.2],[64.2,179.8],[64.2,178.4],[64.1,177.0],[64.1,175.6],[64.0,174.2],[64.0,172.8],[63.9,171.4],[63.9,170.0],[63.8,168.6],[63.6,167.2],[63.4,165.8],[63.3,164.5],[63.1,163.1],[62.9,161.7],[62.6,160.3],[62.3,158.9],[62.0,157.6],[61.7,156.2],[61.3,154.9],[60.9,153.5],[60.5,152.2],[60.1,150.9],[59.5,149.6],[59.0,148.3],[58.5,147.0],[57.9,145.7],[57.3,144.4],[56.5,143.3],[55.4,142.4],[54.1,142.1],[52.8,142.6],[51.8,143.6],[51.0,144.7],[50.4,146.0],[49.7,147.2],[49.0,148.4],[48.3,149.6],[47.7,150.9],[47.1,152.2],[46.7,153.5],[46.2,154.8],[45.8,156.1],[45.3,157.5],[44.9,158.8],[44.4,160.1],[43.9,161.4],[43.4,162.7],[42.9,164.0],[42.4,165.4],[42.0,166.7],[41.7,168.0],[41.4,169.4],[41.4,170.8],[41.4,172.2],[41.4,173.6],[41.1,175.0],[40.5,176.3],[39.8,177.4],[39.0,178.6],[38.2,179.8],[37.5,181.0],[36.9,182.3],[36.3,183.5],[35.8,184.8],[35.3,186.1],[34.8,187.4],[34.3,188.7],[33.7,190.0],[33.0,191.2],[32.1,192.3],[31.3,193.4],[30.4,194.5],[29.5,195.6],[28.6,196.6],[27.6,197.7],[26.7,198.8],[25.9,199.9],[25.2,201.1],[24.6,202.4],[24.1,203.7],[23.6,205.0],[23.1,206.3],[22.6,207.6],[22.0,208.8],[21.3,210.1],[20.6,211.3],[20.0,212.5],[19.3,213.8],[18.6,215.0],[18.0,216.3],[17.5,217.6],[17.1,218.9],[16.8,220.3],[16.6,221.7],[16.4,223.1],[16.3,224.5],[16.3,225.8],[16.3,227.2],[16.2,228.6],[16.0,230.0],[15.7,231.4],[15.2,232.7],[14.8,234.0],[14.4,235.4],[14.1,236.8],[13.8,238.1],[13.4,239.5],[13.1,240.8],[12.7,242.2],[12.3,243.5],[11.8,244.8],[11.3,246.1],[10.7,247.4],[10.2,248.7],[9.7,250.0],[9.3,251.4],[8.8,252.7],[8.4,254.0],[7.9,255.3],[7.4,256.6],[6.6,257.8],[5.6,258.8],[4.4,259.5],[3.3,260.3],[2.3,261.3],[1.3,262.3],[0.3,263.2],[-1.1,263.7],[-2.4,263.8],[-3.8,264.0],[-5.2,264.2],[-6.6,263.9],[-7.5,262.9],[-8.2,261.7],[-8.9,260.5],[-10.0,259.6],[-11.0,258.6],[-11.7,257.4],[-11.9,256.1],[-11.9,254.7],[-11.9,253.3],[-11.8,251.9],[-11.7,250.5],[-11.6,249.1],[-11.5,247.7],[-11.3,246.3],[-10.9,244.9],[-10.5,243.6],[-10.1,242.3],[-9.7,240.9],[-9.4,239.6],[-9.1,238.2],[-9.1,236.8],[-9.7,235.5],[-10.8,234.7],[-12.1,234.3],[-13.5,234.3],[-14.9,234.3],[-16.3,233.8],[-17.2,232.8],[-17.2,231.4],[-16.5,230.3],[-15.5,229.3],[-14.4,228.4],[-13.3,227.5],[-12.2,226.7],[-11.1,225.8],[-10.0,224.9],[-9.0,223.9],[-7.9,223.0],[-6.8,222.2],[-5.7,221.4],[-4.5,220.6],[-3.3,219.9],[-2.1,219.1],[-1.0,218.3],[0.2,217.5],[1.3,216.7],[2.3,215.7],[3.3,214.7],[4.2,213.7],[5.0,212.5],[5.6,211.2],[6.1,209.9],[6.5,208.6],[6.8,207.2],[7.2,205.9],[7.6,204.5],[8.0,203.2],[8.4,201.8],[8.8,200.5],[9.2,199.2],[9.6,197.8],[10.0,196.5],[10.4,195.1],[10.8,193.8],[11.1,192.4],[11.5,191.1],[12.0,189.8],[12.4,188.4],[12.8,187.1],[13.2,185.7],[13.6,184.4],[14.0,183.1],[14.3,181.7],[14.7,180.4],[15.1,179.0],[15.5,177.7],[15.9,176.3],[16.3,175.0],[16.6,173.6],[17.0,172.3],[17.4,170.9],[17.7,169.6],[18.2,168.2],[18.8,167.0],[19.5,165.8],[20.3,164.6],[21.0,163.4],[21.7,162.2],[22.4,161.0],[23.1,159.8],[23.7,158.5],[24.5,157.3],[25.2,156.1],[25.9,154.9],[26.4,153.6],[27.0,152.3],[27.5,151.0],[28.0,149.7],[28.5,148.4],[28.9,147.1],[29.4,145.8],[29.8,144.4],[30.2,143.1],[30.6,141.8],[31.0,140.4],[31.4,139.1],[31.8,137.7],[32.2,136.4],[32.5,135.0],[32.9,133.7],[33.2,132.3],[33.6,131.0],[34.0,129.6],[34.4,128.3],[34.7,126.9],[35.1,125.6],[35.3,124.2],[35.6,122.8],[35.8,121.4],[36.0,120.1],[36.3,118.7],[36.5,117.3],[36.7,115.9],[36.9,114.5],[37.1,113.1],[37.2,111.7],[37.4,110.4],[37.6,109.0],[38.1,107.6],[38.6,106.4],[39.2,105.1],[39.8,103.8],[40.4,102.5],[41.0,101.3],[41.8,100.1],[42.8,99.1],[43.8,98.2],[45.0,97.4],[46.1,96.6],[47.3,95.8],[48.4,95.0],[49.6,94.2],[50.7,93.4],[51.9,92.7],[53.2,92.2],[54.6,91.8],[55.9,91.4],[57.3,91.1],[58.6,90.7],[60.0,90.3],[61.3,89.9],[62.6,89.4],[63.9,88.9],[65.3,88.5],[66.6,88.0],[67.9,87.5],[69.2,87.0],[70.5,86.5],[71.8,86.0],[73.1,85.4],[74.3,84.8],[75.6,84.1],[76.8,83.5],[78.0,82.7],[79.1,81.9],[80.2,81.0],[81.2,80.0],[82.0,78.9],[82.6,77.6],[83.0,76.3],[83.2,74.9],[83.4,73.5],[83.6,72.1],[83.7,70.7],[83.7,69.3],[83.7,67.9],[83.6,66.5],[83.4,65.1],[83.1,63.8],[82.9,62.4],[82.7,61.0],[82.6,59.6],[82.5,58.2],[82.3,56.8],[81.8,55.5],[81.2,54.3],[80.5,53.1],[79.7,51.9],[79.0,50.7],[78.5,49.4],[78.1,48.0],[77.8,46.7],[77.6,45.3],[77.5,43.9],[77.7,42.5],[78.2,41.2],[78.6,39.8],[78.9,38.5],[79.1,37.1],[79.1,35.7],[79.1,34.3],[79.1,32.9],[79.1,31.5],[79.1,30.1],[79.1,28.7],[79.3,27.3],[79.7,26.0],[80.2,24.6],[80.6,23.3],[81.1,22.0],[81.5,20.7],[82.1,19.4],[82.8,18.1],[83.6,17.1],[84.6,16.1],[85.7,15.2],[86.8,14.3],[87.8,13.4],[88.9,12.5],[90.0,11.6],[91.2,10.8],[92.5,10.4],[93.9,10.1],[95.3,9.9],[96.6,9.7],[98.0,9.4]],"V":[[100.0,9.3],[103.6,9.7],[107.1,10.3],[110.3,12.0],[113.0,14.3],[115.7,16.7],[117.8,19.6],[119.0,23.0],[120.2,26.4],[120.7,29.9],[120.7,33.5],[120.7,37.1],[121.4,40.6],[122.3,44.1],[121.8,47.7],[120.5,51.0],[118.7,54.1],[117.4,57.4],[117.0,61.0],[116.5,64.6],[116.1,68.2],[116.1,71.8],[116.6,75.3],[117.7,78.7],[121.6,82.6],[126.5,85.3],[131.7,87.5],[137.0,89.3],[142.3,91.0],[147.7,92.7],[152.4,95.7],[156.9,99.0],[159.9,103.7],[162.1,108.8],[162.8,114.4],[163.5,118.9],[164.3,123.4],[165.3,127.9],[166.6,132.4],[167.7,136.8],[169.0,141.2],[170.4,145.6],[171.9,150.0],[173.6,154.2],[175.9,158.2],[178.1,162.3],[180.5,166.2],[182.3,170.4],[183.5,174.8],[184.7,179.2],[186.0,183.7],[186.7,186.0],[187.3,188.3],[188.1,190.6],[188.8,192.9],[189.4,195.2],[190.1,197.5],[190.8,199.8],[191.5,202.1],[192.1,204.4],[192.8,206.7],[193.4,209.0],[194.2,211.3],[195.3,213.4],[196.9,215.2],[198.7,216.8],[200.6,218.2],[202.6,219.6],[204.6,220.8],[206.6,222.2],[208.5,223.7],[210.3,225.3],[212.1,226.8],[214.0,228.3],[215.9,229.8],[217.1,231.9],[216.0,233.9],[213.7,234.3],[211.3,234.4],[209.3,235.7],[208.8,238.0],[209.4,240.4],[210.0,242.7],[210.7,245.0],[211.3,247.3],[211.4,249.7],[211.6,252.1],[211.7,254.5],[211.6,256.9],[210.5,258.9],[208.7,260.5],[207.5,262.6],[205.8,264.2],[203.4,264.0],[201.0,263.7],[198.9,262.7],[197.2,260.9],[195.3,259.5],[193.4,258.1],[192.2,256.0],[191.3,253.8],[190.6,251.5],[189.8,249.3],[188.9,247.0],[188.0,244.8],[187.2,242.5],[186.6,240.2],[186.0,237.9],[185.4,235.5],[184.8,233.2],[184.0,231.0],[183.6,228.6],[183.5,226.2],[183.4,223.8],[183.2,221.4],[182.7,219.1],[182.0,216.8],[180.9,214.6],[179.8,212.5],[178.6,210.4],[177.5,208.3],[175.8,204.0],[173.9,199.9],[170.9,196.3],[168.0,192.8],[165.5,188.9],[163.9,184.6],[161.9,180.5],[159.0,175.7],[158.4,170.2],[157.1,164.8],[155.2,159.5],[153.4,154.2],[151.2,149.1],[148.4,144.2],[143.8,142.7],[141.1,147.6],[139.1,152.8],[137.6,158.2],[136.6,163.7],[135.9,169.3],[135.7,174.8],[135.6,180.4],[135.9,186.0],[136.7,191.6],[136.7,197.2],[137.1,202.8],[138.1,208.3],[139.3,213.7],[139.9,219.3],[140.6,224.9],[141.2,230.4],[142.1,236.0],[142.8,241.5],[143.4,247.1],[144.0,252.6],[144.5,258.2],[145.1,263.8],[145.8,269.3],[145.7,274.9],[145.4,280.5],[145.0,286.1],[144.8,291.7],[143.9,297.2],[142.7,302.7],[141.6,308.2],[140.6,313.7],[140.4,319.3],[140.7,324.8],[140.0,330.4],[139.0,335.9],[138.6,341.5],[138.9,347.0],[139.1,352.6],[139.6,358.2],[140.3,363.8],[140.4,368.5],[140.0,373.3],[139.6,378.1],[139.3,382.9],[139.1,387.7],[138.6,392.5],[137.8,397.2],[137.6,402.0],[137.2,406.8],[136.8,411.6],[136.6,416.3],[136.3,421.1],[136.1,425.9],[135.7,430.7],[136.0,435.5],[136.5,440.3],[137.6,444.9],[138.7,447.7],[140.0,450.4],[141.7,452.9],[143.6,455.2],[145.7,457.3],[147.7,459.6],[149.5,462.0],[151.1,464.5],[152.8,467.0],[153.9,469.8],[153.2,472.6],[150.7,474.3],[148.0,475.6],[145.3,476.7],[142.3,477.3],[139.3,477.3],[136.4,476.9],[133.5,475.9],[131.0,474.3],[129.5,471.7],[128.5,468.9],[127.4,466.1],[126.6,463.2],[125.7,460.4],[124.4,457.6],[123.0,455.0],[121.5,452.4],[119.9,449.9],[118.5,447.3],[118.4,444.3],[118.6,441.3],[119.4,436.5],[119.9,431.8],[119.8,427.0],[119.4,422.2],[118.9,417.4],[118.3,412.7],[118.2,407.9],[120.2,403.6],[119.3,398.9],[117.4,394.5],[115.6,390.1],[114.2,385.5],[113.2,380.8],[112.8,376.0],[112.1,371.3],[112.4,366.5],[113.2,361.7],[113.8,357.0],[114.3,351.4],[114.7,345.8],[115.3,340.3],[114.6,334.7],[113.4,329.3],[112.1,323.8],[110.7,318.4],[110.2,312.8],[109.6,307.3],[109.0,301.7],[108.2,296.1],[107.4,290.6],[106.5,285.1],[105.4,279.6],[104.5,274.1],[103.9,268.5],[104.4,263.0],[104.1,257.4],[95.7,257.4],[95.4,263.0],[95.9,268.6],[95.3,274.1],[94.3,279.6],[93.3,285.1],[92.4,290.6],[91.5,296.2],[90.8,301.7],[90.2,307.3],[89.6,312.9],[89.1,318.4],[87.6,323.8],[86.4,329.3],[85.2,334.8],[84.4,340.3],[85.1,345.9],[85.5,351.4],[86.0,357.0],[86.7,362.6],[87.5,367.3],[87.5,372.1],[86.9,376.8],[86.4,381.6],[85.3,386.3],[83.9,390.9],[82.0,395.3],[80.2,399.7],[79.7,404.4],[81.8,408.7],[81.3,413.5],[80.7,418.2],[80.4,423.0],[79.9,427.8],[79.9,432.6],[80.6,437.4],[81.3,442.1],[81.4,445.1],[81.0,448.1],[79.4,450.6],[77.9,453.1],[76.4,455.7],[75.0,458.4],[73.8,461.1],[73.0,464.0],[72.1,466.9],[70.9,469.7],[69.9,472.5],[68.2,474.8],[65.5,476.2],[62.6,477.1],[59.6,477.3],[56.6,477.2],[53.7,476.4],[51.0,475.2],[48.3,473.9],[46.1,471.9],[46.1,468.9],[47.4,466.3],[49.1,463.8],[50.7,461.3],[52.6,458.9],[54.7,456.7],[56.7,454.6],[58.6,452.3],[60.2,449.7],[61.4,447.0],[62.4,444.1],[63.1,441.2],[63.7,436.5],[64.0,431.7],[63.8,426.9],[63.5,422.1],[63.3,417.3],[63.0,412.5],[62.6,407.7],[62.3,402.9],[62.1,398.2],[61.3,393.4],[60.7,388.7],[60.6,383.9],[60.3,379.1],[59.9,374.3],[59.5,369.5],[59.3,364.7],[60.0,360.0],[60.5,354.4],[60.8,348.8],[61.2,343.2],[61.0,337.6],[60.2,332.1],[59.1,326.6],[59.3,321.0],[59.4,315.4],[58.6,309.9],[57.4,304.4],[56.3,298.9],[55.1,293.5],[54.9,287.9],[54.5,282.3],[54.2,276.7],[53.8,271.1],[54.4,265.5],[55.1,260.0],[55.5,254.4],[56.2,248.8],[56.8,243.3],[57.4,237.7],[58.3,232.2],[59.0,226.6],[59.7,221.1],[60.3,215.5],[61.3,210.0],[62.4,204.5],[63.0,198.9],[63.0,193.3],[63.7,187.8],[64.0,182.2],[64.1,176.6],[63.9,171.0],[63.4,165.4],[62.6,159.9],[61.2,154.5],[59.4,149.2],[57.1,144.1],[52.4,142.8],[49.5,147.5],[47.0,152.5],[45.2,157.8],[43.3,163.1],[41.6,168.4],[41.3,174.0],[38.8,178.9],[36.2,183.9],[34.5,188.2],[32.3,192.2],[29.4,195.7],[26.4,199.2],[24.3,203.3],[22.6,207.6],[20.5,211.7],[19.3,213.8],[18.2,215.9],[17.3,218.1],[16.8,220.5],[16.4,222.9],[16.3,225.2],[16.3,227.6],[16.0,230.0],[15.3,232.3],[14.6,234.6],[14.0,236.9],[13.5,239.3],[12.9,241.6],[12.1,243.9],[11.3,246.1],[10.4,248.4],[9.5,250.6],[8.7,252.9],[8.0,255.1],[7.0,257.3],[5.3,259.0],[3.3,260.3],[1.6,262.0],[-0.3,263.5],[-2.6,263.9],[-5.0,264.2],[-7.2,263.4],[-8.4,261.3],[-10.0,259.6],[-11.6,257.8],[-11.9,255.5],[-11.9,253.1],[-11.7,250.7],[-11.6,248.3],[-11.2,245.9],[-10.5,243.6],[-9.8,241.3],[-9.2,239.0],[-9.2,236.6],[-10.6,234.8],[-12.9,234.3],[-15.3,234.2],[-17.2,232.8],[-16.7,230.6],[-15.0,228.9],[-13.1,227.4],[-11.2,225.9],[-9.4,224.3],[-7.6,222.8],[-5.7,221.4],[-3.6,220.1],[-1.6,218.8],[0.3,217.4],[2.2,215.9],[3.8,214.1],[5.2,212.1],[6.1,209.9],[6.7,207.6],[7.4,205.3],[8.0,203.0],[8.7,200.7],[9.4,198.4],[10.1,196.1],[10.8,193.8],[11.4,191.5],[12.2,189.2],[12.9,186.9],[13.5,184.6],[14.2,182.3],[14.8,180.0],[16.1,175.6],[17.3,171.1],[18.9,166.8],[21.3,162.9],[23.5,158.9],[25.9,154.9],[27.6,150.7],[29.2,146.4],[30.6,142.0],[31.9,137.6],[33.0,133.1],[34.3,128.7],[35.3,124.2],[36.1,119.7],[36.9,115.1],[37.4,110.6],[38.7,106.2],[41.1,101.1],[45.1,97.3],[49.7,94.1],[54.8,91.7],[60.2,90.2],[65.4,88.4],[70.7,86.4],[75.8,84.1],[80.3,80.9],[83.0,76.1],[83.6,72.5],[83.7,68.9],[83.4,65.3],[82.8,61.8],[82.5,58.2],[81.5,54.8],[79.6,51.7],[78.2,48.4],[77.5,44.9],[78.1,41.4],[79.0,37.9],[79.1,34.3],[79.1,30.7],[79.4,27.1],[80.5,23.7],[81.7,20.3],[83.5,17.2],[86.2,14.8],[88.9,12.5],[91.9,10.5],[95.5,9.9],[117.7,241.6],[109.2,68.4],[130.0,389.9],[154.9,138.2],[107.3,19.7],[112.0,86.5],[125.8,156.9],[130.1,406.0],[115.4,305.6],[111.9,218.2],[121.2,226.7],[114.5,189.0],[128.9,303.2],[110.5,162.1],[194.8,219.5],[116.0,204.0],[126.3,346.7],[162.8,142.4],[128.8,417.2],[191.1,213.2],[120.9,179.0],[115.3,279.0],[179.5,183.9],[123.9,145.4],[153.6,106.9],[180.5,200.0],[138.3,285.0],[134.4,327.1],[123.0,91.6],[123.4,256.8],[132.5,127.4],[186.5,218.3],[133.0,397.4],[119.6,111.9],[111.7,141.5],[124.9,443.6],[132.9,233.7],[111.8,53.3],[132.7,447.4],[122.2,383.7],[111.2,102.1],[114.9,293.8],[111.0,265.0],[165.8,169.3],[135.6,460.8],[114.7,28.9],[173.8,190.0],[197.8,243.6],[127.0,213.7],[127.3,184.1],[107.5,36.6],[134.7,266.8],[108.2,231.0],[110.0,116.6],[127.4,288.9],[188.6,207.7],[158.3,127.6],[181.9,208.7],[129.7,457.9],[122.2,134.3],[141.0,101.3],[184.4,203.8],[133.4,94.0],[152.2,119.1],[131.9,246.2],[116.5,39.4],[192.9,227.0],[134.6,363.1],[163.2,152.0],[193.5,232.6],[130.5,203.3],[118.9,315.2],[104.1,73.7],[174.6,171.0],[134.8,139.8],[208.6,230.5],[107.6,45.8],[171.4,183.8],[124.3,397.1],[195.2,252.7],[143.6,463.8],[126.3,102.7],[202.2,254.0],[189.0,202.7],[133.1,222.0],[202.9,239.1],[132.3,381.4],[128.2,193.8],[117.5,368.2],[128.3,435.7],[117.1,48.0],[185.0,194.4],[166.9,160.5],[202.1,229.2],[133.6,372.5],[124.0,168.9],[109.8,176.2],[134.0,469.0],[127.0,336.1],[204.6,244.5],[197.0,229.8],[110.2,60.3],[167.7,177.6],[122.7,268.9],[145.6,132.4],[123.1,358.5],[132.4,316.2],[183.0,188.9],[201.8,222.7],[162.6,134.1],[127.6,426.9],[133.7,150.0],[141.0,457.2],[195.5,238.1],[187.0,224.4],[109.3,129.4],[131.6,114.4],[199.6,248.7],[122.5,411.0],[184.4,213.2],[208.3,252.0],[148.7,470.8],[188.8,236.3],[177.7,177.4],[187.8,230.4],[140.3,473.4],[208.0,256.9],[122.5,375.7],[126.2,367.5],[140.6,121.1],[180.0,204.9],[173.6,164.6],[132.5,441.9],[114.4,151.2],[193.2,247.9],[199.3,234.0],[121.8,448.3],[203.0,260.7],[143.3,112.6],[177.9,194.9],[110.8,76.4],[129.7,463.7],[120.6,390.0],[204.6,249.3],[129.5,277.3],[120.7,122.5],[137.6,294.8],[109.3,252.6],[190.8,242.6],[121.8,326.2],[114.6,20.5],[197.0,257.4],[208.7,247.2],[126.8,451.9],[138.0,256.0],[187.0,199.0],[213.5,231.2],[205.1,234.6],[206.2,225.7],[138.4,241.0],[129.8,176.0],[105.9,29.2],[135.8,453.3],[197.6,225.7],[160.7,164.9],[139.7,275.6],[82.3,241.6],[90.8,68.4],[70.0,389.9],[45.1,138.2],[92.7,19.7],[88.0,86.5],[74.2,156.9],[69.9,406.0],[84.6,305.6],[88.1,218.2],[78.8,226.7],[85.5,189.0],[71.1,303.2],[89.5,162.1],[5.2,219.5],[84.0,204.0],[73.7,346.7],[37.2,142.4],[71.2,417.2],[8.9,213.2],[79.1,179.0],[84.7,279.0],[20.5,183.9],[76.1,145.4],[46.4,106.9],[19.5,200.0],[61.7,285.0],[65.6,327.1],[77.0,91.6],[76.6,256.8],[67.5,127.4],[13.5,218.3],[67.0,397.4],[80.4,111.9],[88.3,141.5],[75.1,443.6],[67.1,233.7],[88.2,53.3],[67.3,447.4],[77.8,383.7],[88.8,102.1],[85.1,293.8],[89.0,265.0],[34.2,169.3],[64.4,460.8],[85.3,28.9],[26.2,190.0],[2.2,243.6],[73.0,213.7],[72.7,184.1],[92.5,36.6],[65.3,266.8],[91.8,231.0],[90.0,116.6],[72.6,288.9],[11.4,207.7],[41.7,127.6],[18.1,208.7],[70.3,457.9],[77.8,134.3],[59.0,101.3],[15.6,203.8],[66.6,94.0],[47.8,119.1],[68.1,246.2],[83.5,39.4],[7.1,227.0],[65.4,363.1],[36.8,152.0],[6.5,232.6],[69.5,203.3],[81.1,315.2],[95.9,73.7],[25.4,171.0],[65.2,139.8],[-8.6,230.5],[92.4,45.8],[28.6,183.8],[75.7,397.1],[4.8,252.7],[56.4,463.8],[73.7,102.7],[-2.2,254.0],[11.0,202.7],[66.9,222.0],[-2.9,239.1],[67.7,381.4],[71.8,193.8],[82.5,368.2],[71.7,435.7],[82.9,48.0],[15.0,194.4],[33.1,160.5],[-2.1,229.2],[66.4,372.5],[76.0,168.9],[90.2,176.2],[66.0,469.0],[73.0,336.1],[-4.6,244.5],[3.0,229.8],[89.8,60.3],[32.3,177.6],[77.3,268.9],[54.4,132.4],[76.9,358.5],[67.6,316.2],[17.0,188.9],[-1.8,222.7],[37.4,134.1],[72.4,426.9],[66.3,150.0],[59.0,457.2],[4.5,238.1],[13.0,224.4],[90.7,129.4],[68.4,114.4],[0.4,248.7],[77.5,411.0],[15.6,213.2],[-8.3,252.0],[51.3,470.8],[11.2,236.3],[22.3,177.4],[12.2,230.4],[59.7,473.4],[-8.0,256.9],[77.5,375.7],[73.8,367.5],[59.4,121.1],[20.0,204.9],[26.4,164.6],[67.5,441.9],[85.6,151.2],[6.8,247.9],[0.7,234.0],[78.2,448.3],[-3.0,260.7],[56.7,112.6],[22.1,194.9],[89.2,76.4],[70.3,463.7],[79.4,390.0],[-4.6,249.3],[70.5,277.3],[79.3,122.5],[62.4,294.8],[90.7,252.6],[9.2,242.6],[78.2,326.2],[85.4,20.5],[3.0,257.4],[-8.7,247.2],[73.2,451.9],[62.0,256.0],[13.0,199.0],[-13.5,231.2],[-5.1,234.6],[-6.2,225.7],[61.6,241.0],[70.2,176.0],[94.1,29.2],[64.2,453.3],[2.4,225.7],[39.3,164.9],[60.3,275.6],[100.0,14.2],[100.0,20.2],[100.0,25.7],[100.0,33.4],[100.0,41.2],[100.0,47.0],[100.0,53.8],[100.0,63.3],[100.0,70.0],[100.0,74.3],[100.0,80.2],[100.0,93.4],[100.0,102.2],[100.0,110.5],[100.0,122.3],[100.0,130.0],[100.0,137.5],[100.0,151.0],[100.0,161.1],[100.0,169.4],[100.0,177.4],[100.0,185.1],[100.0,197.6],[100.0,210.9],[100.0,223.7],[100.0,232.4],[100.0,242.2],[100.0,252.8]],"T":[543,32,33,1,851,0,851,1,2,429,428,427,352,791,712,791,352,353,314,806,313,806,314,315,644,206,207,316,806,315,835,513,514,851,518,0,543,31,32,245,617,244,472,473,758,472,808,471,808,472,758,753,388,777,810,312,313,806,810,313,810,806,765,312,810,311,810,310,311,206,640,205,644,640,206,640,204,205,204,640,203,640,202,203,210,616,644,322,323,797,765,322,797,321,322,765,320,321,765,275,783,274,783,834,274,834,783,712,791,834,712,165,625,531,163,665,162,639,85,86,4,523,3,523,2,3,523,851,2,518,689,517,689,518,851,30,31,543,385,688,789,688,385,386,759,789,715,759,384,789,789,814,715,814,801,715,801,814,823,709,486,487,617,170,171,795,703,292,703,291,292,354,791,353,464,465,776,688,741,789,480,702,479,702,688,386,473,816,758,702,478,479,478,702,753,477,753,777,476,477,777,477,478,753,387,388,753,387,702,386,702,387,753,816,728,758,728,816,777,208,644,207,325,324,326,323,324,797,330,331,795,703,332,333,331,332,795,332,703,795,273,834,272,834,273,274,338,717,337,351,352,712,235,236,558,661,235,558,521,661,558,813,752,790,546,168,169,170,546,169,546,170,617,89,645,88,87,639,86,645,87,88,87,645,639,163,164,665,164,165,531,665,164,531,167,546,625,546,167,168,831,355,356,869,532,870,652,532,868,532,869,868,873,534,874,592,46,47,77,675,76,675,74,75,76,675,75,675,73,74,675,77,78,73,675,72,515,835,514,515,689,835,523,852,851,852,689,851,582,657,543,525,532,652,447,446,448,447,760,446,835,512,513,818,719,868,745,801,823,709,745,823,692,717,763,803,291,703,692,803,703,551,182,183,551,521,181,182,551,181,646,236,237,236,646,558,535,242,243,617,535,244,535,243,244,535,617,171,773,813,790,421,836,420,792,824,776,824,792,731,748,814,789,741,748,789,814,748,823,484,748,741,748,709,823,709,748,486,794,480,481,794,702,480,702,794,688,794,741,688,474,816,473,475,476,777,816,475,777,474,475,816,475,474,473,849,728,777,728,787,758,787,808,758,808,787,762,787,393,762,393,787,392,392,787,391,787,728,391,463,464,776,840,463,776,462,463,840,700,873,874,785,754,820,778,785,820,785,778,848,751,785,848,785,751,754,599,640,644,616,599,644,599,200,640,200,599,199,228,229,637,629,537,187,537,228,637,188,629,187,209,210,644,208,209,644,608,190,651,810,309,310,821,720,297,821,838,720,293,795,292,293,294,795,225,608,224,629,225,226,608,225,629,316,317,806,317,318,806,806,319,765,318,319,806,319,320,765,717,336,337,692,336,717,701,275,276,275,701,783,661,234,235,597,661,521,551,597,521,284,285,827,288,692,763,803,288,289,288,803,692,827,286,763,285,286,827,834,756,272,756,271,272,756,834,791,546,668,625,668,546,617,668,245,246,668,617,245,90,645,89,166,625,165,166,167,625,831,697,355,354,697,791,697,354,355,697,756,791,796,691,381,382,796,381,615,871,870,532,615,870,875,694,874,694,700,874,694,737,695,737,694,875,534,606,589,606,145,589,229,230,637,526,551,183,526,537,637,537,526,185,526,597,551,537,186,187,186,537,185,621,642,596,642,621,592,642,592,47,132,133,587,689,516,517,515,516,689,575,623,582,657,579,543,579,30,543,30,579,29,623,648,582,648,657,582,648,623,549,525,138,139,542,525,652,798,770,820,754,798,820,807,798,754,842,778,820,778,842,760,770,842,820,439,842,770,778,793,848,793,450,451,843,778,760,843,447,448,447,843,760,449,843,448,843,793,778,450,843,449,793,843,450,842,440,760,440,842,439,438,439,770,730,512,835,512,730,511,730,510,511,689,730,835,493,494,747,690,862,725,494,713,747,713,690,725,669,5,6,5,669,4,669,523,4,7,669,6,708,719,818,708,796,759,691,708,818,796,708,691,801,830,715,718,830,801,738,725,864,738,718,725,830,738,800,738,830,718,488,709,487,488,489,709,490,745,709,489,490,709,745,490,491,338,687,717,717,687,763,687,827,763,341,771,340,343,779,342,779,341,342,341,779,771,752,779,343,779,752,813,284,724,283,724,284,827,687,724,827,724,687,771,290,803,289,803,290,291,605,521,558,646,605,558,175,176,586,174,175,586,172,535,171,173,174,586,172,173,535,242,624,241,535,624,242,624,240,241,647,624,586,624,173,586,173,624,535,277,278,790,277,701,276,701,277,790,773,279,280,279,773,790,278,279,790,836,422,423,421,422,836,710,840,776,824,710,776,465,466,776,466,792,776,731,707,762,792,707,731,707,808,762,483,484,741,485,484,486,748,485,486,485,748,484,393,394,762,731,394,395,394,731,762,388,389,777,389,849,777,728,390,391,849,390,728,389,390,849,397,710,824,615,872,871,691,380,381,780,380,691,699,751,848,793,699,848,807,410,411,563,599,616,640,201,202,200,201,640,193,194,681,227,629,226,227,537,629,537,227,228,188,189,629,189,608,629,608,189,190,817,328,329,192,557,651,557,193,681,557,192,193,554,608,651,608,554,224,557,554,651,729,765,797,782,309,810,309,782,308,782,729,826,782,810,765,729,782,765,743,838,301,729,743,826,723,817,720,838,723,720,720,296,297,295,296,720,295,774,294,294,774,795,817,774,720,774,295,720,774,817,329,330,774,329,774,330,795,335,336,692,783,350,712,349,350,783,350,351,712,701,348,783,348,349,783,348,701,347,233,234,661,233,597,232,597,233,661,286,287,763,345,346,752,701,346,347,752,346,790,346,701,790,344,752,343,344,345,752,247,668,246,527,249,250,590,247,248,247,590,668,249,590,248,590,249,527,668,590,625,625,590,531,590,527,531,412,807,411,415,416,819,836,764,420,764,419,420,419,764,418,383,796,382,759,383,384,796,383,759,525,614,532,614,615,532,614,525,139,140,614,139,126,621,596,876,875,571,876,737,875,154,155,673,583,154,673,573,665,531,548,583,673,153,678,152,678,154,583,154,678,153,714,839,749,184,526,183,526,184,185,230,231,637,231,526,637,597,231,232,526,231,597,131,132,587,611,131,587,592,650,46,621,562,592,562,650,592,650,562,611,562,621,128,48,642,47,48,49,642,133,536,587,536,41,587,34,543,33,34,582,543,43,611,587,604,80,81,82,618,81,618,604,81,654,604,632,623,593,549,135,593,623,593,578,549,578,593,542,833,798,807,412,833,807,833,415,819,833,414,415,798,732,770,732,833,819,833,732,798,837,435,436,435,837,434,837,433,434,433,805,432,432,805,431,837,805,433,805,837,828,461,462,840,444,841,443,445,841,444,440,841,760,446,841,445,760,841,446,492,493,747,745,492,747,492,745,491,713,766,747,766,718,801,718,766,725,766,713,725,766,745,747,745,766,801,495,713,494,499,500,686,786,500,501,500,786,686,553,652,868,578,553,634,553,542,652,553,578,542,867,719,800,866,867,800,719,867,868,867,553,868,867,866,634,553,867,634,866,865,634,865,738,864,865,866,800,738,865,800,635,579,657,648,635,657,635,648,549,725,863,864,862,863,725,708,744,719,719,744,800,744,830,800,830,744,715,744,759,715,744,708,759,730,509,510,735,854,855,771,339,340,687,339,771,339,687,338,341,339,342,339,341,340,521,180,181,605,180,521,240,607,239,607,647,646,624,607,240,607,624,647,607,238,239,607,646,237,238,607,237,176,613,586,613,647,586,613,605,646,647,613,646,281,773,280,773,812,813,281,812,773,812,281,282,724,812,283,812,282,283,812,724,771,812,779,813,779,812,771,710,746,840,794,482,741,482,483,741,482,794,481,483,482,484,396,731,395,396,824,731,396,397,824,397,398,710,370,769,369,809,407,408,409,809,408,751,809,754,809,807,754,410,809,409,809,410,807,700,696,873,696,872,873,530,872,615,530,606,534,530,534,873,872,530,873,698,691,818,698,780,691,698,818,868,869,698,868,698,869,870,379,780,845,379,380,780,804,401,402,401,804,400,453,699,793,844,366,367,599,198,199,197,198,599,563,577,681,563,631,599,197,631,196,631,197,599,631,563,681,190,191,651,191,192,651,672,554,557,672,557,681,577,672,681,655,672,219,672,655,554,210,211,616,211,212,616,298,821,297,298,299,821,838,300,301,300,838,821,299,300,821,327,328,817,723,327,817,328,327,326,327,723,326,743,847,838,847,723,838,847,325,326,723,847,326,324,847,797,847,324,325,847,729,797,847,743,729,554,223,224,334,703,333,334,692,703,334,335,692,756,270,271,416,417,819,417,764,819,764,417,418,767,764,836,767,805,828,357,831,356,357,358,831,358,711,831,621,127,128,126,127,621,144,606,143,606,144,145,125,126,596,565,125,596,125,565,124,145,146,589,146,147,589,714,832,727,527,560,531,560,573,531,160,684,159,684,158,159,548,519,583,529,519,571,603,567,148,147,567,589,567,147,148,567,534,589,567,603,529,714,736,839,674,57,602,57,58,602,674,580,544,580,674,602,149,603,148,603,149,150,565,123,124,555,678,583,603,555,529,678,555,152,555,151,152,519,555,583,555,519,529,555,603,150,151,555,150,129,562,128,562,683,611,131,683,130,683,131,611,683,129,130,129,683,562,522,133,134,522,536,133,536,522,628,623,522,134,522,575,628,575,522,623,34,35,582,35,575,582,575,35,36,41,42,587,42,43,587,44,650,611,43,44,611,575,37,628,37,38,628,37,575,36,35,37,36,536,40,41,671,82,83,671,618,82,671,83,84,85,671,84,671,85,639,604,566,632,618,566,604,654,676,604,80,676,79,676,80,604,71,677,70,588,654,632,93,656,92,656,91,92,656,90,91,90,656,645,673,156,157,155,156,673,15,609,14,761,735,855,853,852,523,852,853,689,564,8,9,669,564,523,7,564,669,8,564,7,853,680,854,680,853,523,564,680,523,136,593,135,593,630,542,542,630,525,630,136,137,136,630,593,138,630,137,630,138,525,635,600,579,600,635,552,664,578,634,578,664,549,664,635,549,635,664,552,833,413,414,413,833,412,732,784,770,837,784,828,784,438,770,784,437,438,784,837,436,437,784,436,802,767,828,767,802,764,784,802,828,802,784,732,764,802,819,802,732,819,431,811,430,805,811,431,811,429,430,767,811,805,429,811,428,841,442,443,505,775,504,503,775,722,775,503,504,775,761,722,775,505,506,507,775,506,502,786,501,502,503,722,786,502,722,857,786,722,761,857,722,498,499,686,713,496,690,495,496,713,613,178,605,815,746,710,815,398,399,398,815,710,768,461,840,746,768,840,461,768,460,768,746,740,768,459,460,459,768,740,466,467,792,468,707,792,468,469,707,467,468,792,469,470,707,808,470,471,707,470,808,371,769,370,799,406,407,809,799,407,799,809,751,799,405,406,699,799,751,368,721,367,721,844,367,721,769,695,844,721,749,769,721,369,721,368,369,734,377,845,614,539,615,539,530,615,871,781,870,781,698,870,698,781,780,872,781,871,696,781,872,377,378,845,378,379,845,403,402,404,716,403,404,716,804,402,403,716,402,716,799,699,405,716,404,799,716,405,452,793,451,452,453,793,194,195,681,195,631,681,631,195,196,195,194,193,220,655,219,655,220,221,782,307,308,306,307,782,304,305,826,305,782,826,305,306,782,743,303,826,303,304,826,222,223,554,655,222,554,222,655,221,693,270,756,697,693,756,726,693,697,693,726,268,839,363,364,736,363,839,363,736,362,359,711,358,739,697,831,739,726,697,711,739,831,739,711,829,726,267,268,706,739,829,739,706,726,737,685,695,685,714,749,685,832,714,685,721,695,721,685,749,560,540,573,540,663,573,663,540,622,256,540,255,251,527,250,251,560,527,161,545,160,545,684,160,684,545,663,663,545,573,573,545,665,665,545,162,545,161,162,158,570,157,684,570,158,570,673,157,570,548,673,548,570,622,570,663,622,570,684,663,876,877,737,877,876,571,519,877,571,877,685,737,685,877,832,561,548,622,540,561,622,561,540,256,567,528,534,528,567,529,534,528,874,528,875,874,875,528,571,528,529,571,736,788,829,788,736,714,788,714,727,706,788,727,788,706,829,850,736,829,711,850,829,850,359,360,359,850,711,626,52,53,52,626,51,51,626,50,58,59,602,56,674,55,56,57,674,649,121,544,580,649,544,649,580,576,580,574,576,574,580,602,574,60,61,538,574,61,59,574,602,574,59,60,550,115,116,121,122,544,650,45,46,45,44,46,44,45,650,38,39,628,39,536,628,39,40,536,662,671,639,671,662,618,79,594,78,676,594,79,675,594,72,594,675,78,594,71,72,594,677,71,677,69,70,641,588,632,627,69,677,94,656,93,94,95,656,609,556,595,556,857,595,846,730,689,853,846,689,846,735,730,735,846,854,846,853,854,584,609,595,579,28,29,27,581,26,600,581,579,581,28,579,28,581,27,559,863,862,524,559,862,559,600,552,863,559,864,547,524,24,581,547,26,547,581,600,547,559,524,559,547,600,664,572,552,572,865,864,865,572,634,572,664,634,559,572,864,572,559,552,365,839,364,839,365,749,365,844,749,365,366,844,811,822,428,822,425,426,822,811,767,428,822,427,822,426,427,822,424,425,822,423,424,822,836,423,822,767,836,441,841,440,441,442,841,761,750,735,775,750,761,750,508,509,750,775,507,508,750,507,750,509,730,735,750,730,786,858,686,857,858,786,595,856,855,857,856,595,856,761,855,856,857,761,861,860,591,659,861,591,861,659,524,861,524,862,690,861,862,179,180,605,178,179,605,177,613,176,177,178,613,742,399,400,742,815,399,804,742,400,815,742,746,746,742,740,742,804,740,755,373,374,755,372,373,734,376,377,780,705,845,705,734,845,781,705,780,734,705,696,705,781,696,530,568,606,539,568,530,606,568,143,568,142,143,458,459,740,704,716,699,455,704,699,704,455,456,716,704,804,804,704,740,672,218,219,216,217,577,217,672,577,217,218,672,660,577,563,660,216,577,660,563,616,269,693,268,693,269,270,263,706,727,263,264,706,540,254,255,254,540,560,736,361,362,850,361,736,361,850,360,626,658,565,122,658,544,658,123,565,658,122,123,54,610,53,610,626,53,610,658,626,674,610,55,610,54,55,610,674,544,658,610,544,626,541,50,541,49,50,49,541,642,642,541,596,541,565,596,541,626,565,649,120,121,119,120,576,120,649,576,574,638,576,638,574,538,550,638,538,638,550,116,117,638,116,62,538,61,62,63,538,113,633,112,633,111,112,118,119,576,638,118,576,118,638,117,550,114,115,115,114,116,633,114,550,114,633,113,653,667,566,566,667,632,105,667,104,667,641,632,641,667,106,667,105,106,641,107,108,107,641,106,109,641,108,97,98,670,598,99,100,98,99,670,99,598,670,16,609,15,16,556,609,16,17,556,569,584,595,569,595,855,569,680,564,584,569,564,854,569,855,680,569,854,10,564,9,10,584,564,609,13,14,584,13,609,25,547,24,547,25,26,520,659,591,659,520,21,556,620,857,620,858,857,620,520,858,620,17,18,17,620,556,860,859,591,859,520,591,520,859,858,858,859,686,524,23,24,659,23,524,825,861,690,498,825,497,825,498,686,496,825,690,376,772,375,772,376,734,375,772,374,772,755,374,772,734,696,772,696,700,755,772,700,733,372,755,733,755,700,371,733,769,372,733,371,694,733,700,733,694,695,769,733,695,679,568,539,679,539,614,679,141,142,568,679,142,679,614,140,141,679,140,453,454,699,454,455,699,457,458,740,704,457,740,457,704,456,455,457,456,303,302,304,302,743,301,302,303,743,212,213,616,213,660,616,213,214,660,660,215,216,214,215,660,215,217,216,266,267,726,877,878,832,258,259,561,643,109,110,111,643,110,633,643,111,641,643,588,109,643,641,102,103,653,667,103,104,103,667,653,101,102,653,101,598,100,598,101,653,598,601,670,601,656,670,656,601,645,645,601,639,601,662,639,636,653,566,636,598,653,636,566,618,662,636,618,601,636,662,636,601,598,627,68,69,67,68,627,66,67,627,588,619,654,533,633,550,533,550,538,533,64,65,63,533,538,64,533,63,66,533,65,682,533,627,533,66,627,96,97,670,97,96,95,656,96,670,95,96,656,12,13,584,520,20,21,22,659,21,22,23,659,861,757,860,825,757,861,757,825,686,859,757,686,757,859,860,264,265,706,706,265,726,265,266,726,251,252,560,832,260,727,878,260,832,878,666,259,666,519,548,666,877,519,666,878,877,561,666,548,259,666,561,257,561,256,257,258,561,585,643,633,533,585,633,585,533,682,619,585,682,643,585,588,585,619,588,612,619,682,612,627,677,612,682,627,619,612,654,612,676,654,612,594,676,594,612,677,10,11,584,11,12,584,19,620,18,620,19,520,19,20,520,253,254,560,252,253,560,260,261,727,262,263,727,261,262,727],"F":[128,156,144,252,155,243,248,207,238,214,199,242,201,176,221,260,196,152,272,250,176,227,256,223,124,189,200,140,195,262,172,187,218,189,208,140,186,148,217,162,197,199,141,236,163,199,189,191,139,218,102,112,78,174,105,132,203,232,287,168,187,192,216,238,227,160,239,187,183,238,123,138,185,214,226,221,177,187,199,217,217,206,196,268,163,153,147,98,138,136,110,224,173,166,186,205,96,160,163,224,193,25,45,28,107,202,231,155,171,248,165,175,288,154,148,125,45,118,319,192,255,80,98,104,178,234,113,223,164,162,142,115,107,87,192,151,149,291,211,114,165,98,94,217,179,177,237,247,144,136,229,218,164,259,284,211,107,121,112,236,214,266,159,270,190,292,87,116,177,140,100,109,111,59,147,225,181,88,136,120,149,163,104,278,165,150,260,229,173,157,175,276,224,183,192,251,210,178,179,123,234,150,57,283,205,191,171,208,205,211,185,102,136,71,163,101,231,140,126,204,165,183,176,161,259,66,80,100,130,78,143,116,146,141,102,123,92,149,189,125,54,54,123,129,243,246,125,130,76,108,113,64,78,162,121,167,184,163,146,216,186,171,212,274,162,221,238,202,143,226,184,237,271,236,244,214,273,138,229,169,202,96,151,191,110,181,167,182,84,184,99,160,165,78,117,98,196,175,175,219,186,230,108,193,215,233,256,155,180,191,199,188,129,125,281,197,128,59,176,160,156,140,182,171,128,119,133,77,58,185,177,211,206,143,226,254,276,212,202,276,170,141,200,175,180,261,203,200,262,213,160,180,235,229,252,236,156,43,154,175,116,142,209,140,188,180,204,149,158,131,128,162,215,270,144,127,201,141,97,146,125,174,272,170,111,105,257,141,162,150,219,222,259,178,200,149,169,229,223,177,218,236,207,156,227,238,226,165,119,250,208,237,203,102,272,251,170,141,135,156,163,177,47,120,48,232,292,178,242,249,212,229,156,72,111,67,173,174,107,97,171,169,58,41,159,95,159,116,171,183,213,101,184,99,152,86,104,53,147,140,158,147,178,136,93,121,112,151,156,226,193,53,89,120,42,50,160,221,182,289,188,211,187,212,232,288,237,281,231,225,282,275,208,202,240,204,188,218,201,163,83,127,150,178,159,181,244,210,206,113,74,46,83,162,85,165,33,88,33,51,77,149,113,55,47,60,124,92,86,125,111,166,157,170,189,164,235,134,201,262,316,192,86,152,138,180,72,153,90,225,141,63,140,49,196,104,197,189,167,251,173,100,156,182,243,195,200,303,184,235,265,226,268,210,204,179,206,234,199,139,96,109,90,32,74,114,173,122,83,135,171,160,238,222,249,233,214,208,105,93,238,156,88,208,163,79,124,85,216,162,141,158,250,252,216,252,230,253,227,267,278,130,204,266,248,235,271,128,200,211,184,228,195,207,204,246,220,213,125,179,205,215,215,151,125,142,129,173,136,142,138,179,68,104,216,160,119,100,88,80,129,47,72,106,165,198,106,186,184,128,135,77,86,151,122,47,45,169,195,123,160,161,145,211,154,208,68,96,104,83,131,167,153,165,204,205,116,205,194,172,134,174,222,238,143,160,169,147,49,81,156,162,124,186,138,163,205,228,191,210,214,215,83,70,93,217,75,181,200,33,111,113,210,134,48,227,177,223,167,90,28,101,99,45,29,241,285,180,162,188,204,173,209,183,122,133,135,184,135,239,243,266,172,258,282,195,198,234,142,239,252,210,182,234,187,178,225,227,200,101,209,201,172,191,233,297,210,288,192,275,159,250,284,266,253,220,247,273,267,181,206,201,243,234,183,117,162,244,221,46,119,156,76,129,156,137,188,209,237,220,269,294,177,203,271,221,254,175,145,218,237,167,215,276,254,281,196,243,268,223,201,118,239,233,96,137,155,218,145,158,180,131,105,101,141,182,151,181,78,170,87,89,144,43,104,104,115,173,187,189,102,100,64,130,96,163,121,157,88,105,31,75,94,128,117,105,138,184,89,114,152,32,41,49,25,37,72,126,91,112,182,141,122,129,196,219,177,148,156,162,153,161,180,80,100,139,116,153,132,160,225,150,148,232,220,212,230,154,201,152,133,236,126,167,208,232,144,243,70,155,166,218,151,46,118,178,112,85,171,120,185,165,86,101,141,62,49,95,116,135,160,138,48,54,26,53,75,55,69,107,182,202,147,283,177,266,171,275,278,204,276,232,181,273,238,187,123,222,189,213,249,180,140,108,86,33,156,129,55,58,54,124,86,132,218,133,147,211,268,266,210,140,198,182,254,235,179,186,140,161,87,87,125,89,190,281,167,227,204,134,154,214,179,201,144,159,150,83,277,189,217,232,113,168,219,215,184,91,186,100,172,150,121,83,125,198,128,69,128,223,186,120,143,138,213,190,193,148,143,114,140,174,165,158,245,231,155,214,206,236,196,138,236,171,91,244,173,135,231,159,232,229,237,214,220,139,156,179,213,54,92,78,120,36,120,217,199,227,137,164,217,84,120,51,71,51,201,137,111,45,54,94,207,172,186,275,189,148,249,198,212,139,138,90,182,201,117,142,240,147,159,107,55,80,173,130,116,136,202,195,283,172,262,300,227,236,275,208,201,160,247,196,180,214,186,135,239,237,128,176,136,231,237,131,240,218,129,154,168,152,100,88,78,86,142,62,135,95,180,227,244,44,85,163,235,211,153,154,151,131,190,226,218,232,166,137,163,139,103,111,112,162,153,179,146,252,138,157,191,226,41,112,170,113,172,192,152,81,98,144,50,67,124,89,176,78,118,65,166,138,237,218,196,174,133,159,131,265,188,273],"crotch":254.46236773241148};
+const P=GEO.O,VV=GEO.V,TT=GEO.T,FF=GEO.F;
+const polyStr=P.map(p=>p[0]+','+p[1]).join(' ');
+['clipPoly','base','outline','aura'].forEach(id=>$(id).setAttribute('points',polyStr));
+const TOP=9,BOT=478;
+let fh='',mp='';const ed=new Set(),deg=new Array(VV.length).fill(0);
+for(let i=0;i<TT.length;i+=3){const a=VV[TT[i]],b=VV[TT[i+1]],c=VV[TT[i+2]];
+  fh+='<path d="M'+a+'L'+b+'L'+c+'Z" fill-opacity="'+(FF[i/3]/1000)+'"/>';
+  for(const[u,v]of[[TT[i],TT[i+1]],[TT[i+1],TT[i+2]],[TT[i+2],TT[i]]]){const k=u<v?u+'_'+v:v+'_'+u;if(!ed.has(k)){ed.add(k);deg[u]++;deg[v]++;mp+='M'+VV[u]+'L'+VV[v]}}}
+$('faces').innerHTML=fh;$('mesh').setAttribute('d',mp);$('meshLit').setAttribute('d',mp);
+let dh='',hh='';VV.forEach((p,i)=>{const big=deg[i]>=7;dh+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(big?1:.48)+'" opacity="'+(big?.95:.5)+'"/>';if(big&&i%3===0)hh+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>'});
+$('dots').innerHTML=dh;$('halos').innerHTML=hh;
+
+/* etiquetas con línea guía */
+$('labels').innerHTML=GOALS.map(g=>{const[x,y]=g.a,ly=g.ly,ex=238;
+  return '<g class="lb" data-id="'+g.id+'"><path d="M'+x+' '+y+'L'+ex+' '+ly+'H342" fill="none" stroke-width=".8"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="none" stroke-width="1" class="rg"/><circle cx="'+x+'" cy="'+y+'" r="2.2" class="dt"/><text x="342" y="'+(ly-6)+'" text-anchor="end" font-size="13" font-family="Inter,sans-serif" font-weight="600"></text><text x="342" y="'+(ly+14)+'" text-anchor="end" font-size="10.5" font-family="Inter,sans-serif" class="s2"></text><rect x="'+(Math.min(x,196)-8)+'" y="'+(Math.min(y,ly)-24)+'" width="'+(306-Math.min(x,196))+'" height="'+(Math.abs(y-ly)+44)+'" fill="transparent"/></g>'}).join('');
+document.querySelectorAll('.lb').forEach(g=>{{const G=GOALS.find(x=>x.id===g.dataset.id);g.querySelector('text').textContent=(G.em?G.em+' ':'')+G.lb}});
+
+/* ---------- datos ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const todayKey=()=>keyOf(new Date());
+const LS='cuerpo-espiritual-v1';
+let days={};try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}
+let sel=todayKey(),tab='hoy';
+const valid=a=>Array.isArray(a)?a.filter(x=>GOALS.some(g=>g.id===x)):[];
+const doneOf=k=>valid(days[k]);
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}};
+const fLong=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long'});
+const fWd=new Intl.DateTimeFormat('es',{weekday:'short'});
+const LV=c=>c===N?{n:'Seguro',col:'#ffd36b',t:'#fff1c2',b:'#ffb02e'}:c>=3?{n:'Estado débil',col:'#ffa23f',t:'#ffd08a',b:'#ff7a1f'}:{n:'Posible fracaso',col:'#ff4d5e',t:'#ff9aa4',b:'#e0253a'};
+const I_AL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5" stroke-linecap="round"/></svg>';
+const I_SH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg>';
+
+/* nivel animado */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,target=0,raf=null;
+function applyLevel(f){const y=(BOT+10)-(BOT-TOP+26)*f;$('liquid').setAttribute('transform','translate(0 '+y.toFixed(2)+')');$('litRect').setAttribute('y',(y+7).toFixed(2))}
+function step(){cur+=(target-cur)*.07;if(Math.abs(target-cur)<.002)cur=target;applyLevel(cur);raf=cur===target?null:requestAnimationFrame(step)}
+function setLevel(f){target=f;if(reduce){cur=f;applyLevel(f);return}if(!raf)raf=requestAnimationFrame(step)}
+
+function render(){
+  const done=doneOf(sel),c=done.length,p=Math.round(c/N*100),L=LV(c),isToday=sel===todayKey(),rs=document.documentElement.style;
+  rs.setProperty('--lvl',L.col);
+  const glow=c===0?'#7fe3ff':L.col;
+  $('outline').setAttribute('stroke',glow);['ring1','ring2'].forEach(i=>$(i).setAttribute('stroke',glow));['pl1','pl2'].forEach(i=>$(i).setAttribute('stop-color',glow));$('aura').setAttribute('fill',glow);
+  $('lq1').setAttribute('stop-color',L.t);$('lq2').setAttribute('stop-color',L.b);$('w2').setAttribute('fill',L.t);
+  setLevel(c/N);
+  $('shield').classList.toggle('on',c===N);
+  $('outline').classList.toggle('alarm',c<N&&isToday&&new Date().getHours()>=20);
+  $('pct').innerHTML=p+'<small>%</small>';$('gArc').setAttribute('stroke-dashoffset',(276.46*(1-c/N)).toFixed(2));$('gArc').setAttribute('stroke',L.col);$('gArc').style.color=L.col;
+  $('chip').innerHTML=(c===N?I_SH:I_AL).replace(/22/g,'15')+'<span></span>';$('chip').querySelector('span').textContent=L.n;
+  $('cnt').textContent=c+'/'+N;$('cnt2').textContent=c+' de '+N+' objetivos';if(typeof updateNoon==='function')updateNoon();if(typeof updateTray==='function')updateTray(p,c);
+  document.querySelectorAll('.lb').forEach(g=>{const on=done.includes(g.dataset.id),col=on?'#ffd36b':'#7fe3ff';
+    g.querySelector('path').setAttribute('stroke',col);g.querySelector('path').setAttribute('stroke-opacity',on?.9:.5);
+    g.querySelector('.rg').setAttribute('stroke',col);g.querySelector('.dt').setAttribute('fill',col);
+    const ts=g.querySelectorAll('text');ts[0].setAttribute('fill',on?'#ffe7a6':'#d7f3ff');ts[1].setAttribute('fill',on?'#ffd36b':'#86a2bd');ts[1].textContent=on?'Cumplido':'Pendiente'});
+  $('aIcon').innerHTML=c===N?I_SH:I_AL;
+  $('aTitle').textContent=c===N?'Escudo activado':'Alerta: '+L.n.toLowerCase();
+  $('aMsg').textContent=c===N?'Cumpliste todo. Tu cuerpo está lleno y protegido.':c>=3?'Vas bien, pero aún no estás protegido. Te falta poco.':c>0?'Tu cuerpo está débil. Riesgo de posible fracaso si no completas tus objetivos.':'Cuerpo vacío. Empieza por un objetivo y deja que la luz suba.';
+  const more=$('aMore');more.textContent='';
+  if(c<N){more.append('Te falta: ');const b=document.createElement('b');b.textContent=GOALS.filter(g=>!done.includes(g.id)).map(g=>g.lb.toLowerCase()).join(', ');more.append(b);
+    if(isToday){const nw=new Date(),m=new Date(nw);m.setHours(24,0,0,0);const mi=Math.max(0,Math.round((m-nw)/60000));more.append(' · Quedan '+Math.floor(mi/60)+' h '+mi%60+' min del día.')}}
+  else more.textContent='5 de 5 objetivos cumplidos.';
+  $('alert').classList.toggle('alarm',c<3);
+  {const f=fLong.format(parse(sel));$('hi').textContent=(isToday?'Hoy · ':'')+f.charAt(0).toUpperCase()+f.slice(1)}
+  $('dlabel').textContent=c+'/'+N;
+  $('next').disabled=sel>=todayKey();
+  document.querySelectorAll('.goal').forEach(b=>b.setAttribute('aria-pressed',done.includes(b.dataset.id)));
+  renderWeek();
+  if(typeof drawChart==='function')drawChart();
+}
+
+$('goals').innerHTML=GOALS.slice().reverse().map(g=>'<li><button class="goal" data-id="'+g.id+'" aria-pressed="false"><span class="ic">'+(g.em?'<span class="emo" aria-hidden="true">'+g.em+'</span>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+g.ic+'</svg>')+'</span><span><span class="t">'+g.t+'</span><span class="d">'+g.d+'</span></span><span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button></li>').join('');
+
+function renderWeek(){
+  const t=todayKey();let h='',safe=0,sum=0;
+  for(let i=0;i<7;i++){const k=addDays(t,-i),c=doneOf(k).length,L=LV(c),d=parse(k);if(c===N)safe++;sum+=c;
+    h+='<button class="day" data-k="'+k+'"><span class="dd"><b>'+d.getDate()+'</b>'+(i===0?'hoy':fWd.format(d).replace('.',''))+'</span><span class="tr"><i style="width:'+(c/N*100)+'%;background:'+L.col+'"></i></span><span class="st" style="color:'+(c?L.col:'#86a2bd')+'">'+(c===N?'Seguro':c+'/'+N)+'</span></button>'}
+  $('days').innerHTML=h;
+  let s=0,k=t;if(doneOf(k).length<N)k=addDays(k,-1);while(doneOf(k).length===N){s++;k=addDays(k,-1)}
+  $('sStreak').textContent=s;$('sSafe').textContent=safe+'/7';$('sAvg').textContent=Math.round(sum/(7*N)*100)+'%';
+}
+
+/* ---------- guardado en la cuenta ---------- */
+let col=null;const chains={};
+function persist(k){saveLocal();if(!col)return;const body={date:k,done:doneOf(k),updated:Date.now()};
+  chains[k]=(chains[k]||Promise.resolve()).then(()=>col.doc('d'+k).set(body)).catch(()=>{$('sync').textContent='No se pudo guardar en tu cuenta; quedó en este dispositivo.'})}
+function toggle(id){if(sel>todayKey())return;const cur=doneOf(sel);days[sel]=cur.includes(id)?cur.filter(x=>x!==id):cur.concat(id);render();persist(sel)}
+
+$('goals').addEventListener('click',e=>{const b=e.target.closest('.goal');if(b)toggle(b.dataset.id)});
+$('labels').addEventListener('click',e=>{const g=e.target.closest('.lb');if(g)toggle(g.dataset.id)});
+function show(t){tab=t;$('vHoy').hidden=t!=='hoy';$('vSem').hidden=t!=='sem';$('vAj').hidden=t!=='aj';$('tHoy').setAttribute('aria-selected',t==='hoy');$('tSem').setAttribute('aria-selected',t==='sem');$('tAj').setAttribute('aria-selected',t==='aj');$('scroll').scrollTop=0;if(t==='aj'&&typeof renderAj==='function')renderAj()}
+$('tHoy').addEventListener('click',()=>show('hoy'));
+$('tSem').addEventListener('click',()=>show('sem'));
+$('tAj').addEventListener('click',()=>show('aj'));
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(b){sel=b.dataset.k;render();show('hoy')}});
+$('prev').addEventListener('click',()=>{sel=addDays(sel,-1);render()});
+$('next').addEventListener('click',()=>{if(sel<todayKey()){sel=addDays(sel,1);render()}});
+
+/* ---------- gráfica de picos: semana, mes y año ---------- */
+let cview='sem';
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MC=['E','F','M','A','M','J','J','A','S','O','N','D'],DC=['L','M','X','J','V','S','D'],DL=['lun','mar','mié','jue','vie','sáb','dom'];
+const hb=$('hb'),cfig=$('cfig'),csvg=$('chart');
+const avg=a=>{const v=a.filter(x=>x!==null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const colOf=v=>v>=100?'#ffd36b':v>=60?'#ffa23f':'#ff4d5e';
+function firstKey(){let f=todayKey();for(const k in days)if(doneOf(k).length&&k<f)f=k;return f}
+function series(){
+  const t=todayKey(),fk=firstKey(),d=parse(sel),S={v:[],lab:[],long:[],keys:[],prev:[]};
+  const pc=k=>(k>t||k<fk)?null:doneOf(k).length/N*100;
+  if(cview==='sem'){
+    const mon=addDays(sel,-6);
+    for(let i=0;i<7;i++){const k=addDays(mon,i),wd=(parse(k).getDay()+6)%7;S.keys.push(k);S.v.push(pc(k));S.lab.push(DC[wd]);S.long.push(DL[wd]+' '+parse(k).getDate());S.prev.push(pc(addDays(k,-7)))}
+    const a=parse(mon),b=parse(sel);
+    S.title=(sel===t?'Últimos 7 días':'7 días')+' · '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MES[a.getMonth()].slice(0,3):'')+'–'+b.getDate()+' '+MES[b.getMonth()].slice(0,3);
+    S.prevL='vs 7 días antes';
+  }else if(cview==='mes'){
+    const y=d.getFullYear(),m=d.getMonth(),nd=new Date(y,m+1,0).getDate(),pn=new Date(y,m,0).getDate();
+    for(let i=1;i<=nd;i++){const k=keyOf(new Date(y,m,i));S.keys.push(k);S.v.push(pc(k));S.lab.push((i===1||i%7===1||i===nd)&&!(i===29&&nd>=30)?String(i):'');S.long.push('día '+i)}
+    for(let i=1;i<=pn;i++)S.prev.push(pc(keyOf(new Date(y,m-1,i))));
+    S.title=MES[m].charAt(0).toUpperCase()+MES[m].slice(1)+' '+y;S.prevL='vs mes pasado';
+  }else{
+    const y=d.getFullYear();
+    const mAvg=(yy,m)=>{const nd=new Date(yy,m+1,0).getDate(),a=[];for(let i=1;i<=nd;i++)a.push(pc(keyOf(new Date(yy,m,i))));return avg(a)};
+    for(let m=0;m<12;m++){S.keys.push(keyOf(new Date(y,m,new Date(y,m+1,0).getDate())));S.v.push(mAvg(y,m));S.lab.push(MC[m]);S.long.push(MES[m].slice(0,3));S.prev.push(mAvg(y-1,m))}
+    S.title='Año '+y;S.prevL='vs año pasado';
+  }
+  return S;
+}
+function drawChart(){
+  const S=series(),W=cfig.clientWidth,H=cfig.clientHeight;if(!W||!H)return;
+  const cmp=W<240,n=S.v.length,pl=cmp?28:34,pr=cmp?8:12,pt=22,pb=24,iw=W-pl-pr,ih=H-pt-pb;
+  const ip=cmp?8:12,X=i=>pl+ip+(n===1?(iw-2*ip)/2:(iw-2*ip)*i/(n-1)),Y=v=>pt+ih*(1-v/100),t=todayKey();
+  let h='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/></linearGradient><filter id="cgl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  (cmp?[0,50,100]:[0,20,40,60,80,100]).forEach(v=>{h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#7fe3ff" stroke-opacity="'+(v===0?.28:.1)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#86a2bd" font-family="Inter,sans-serif">'+v+'</text>'});
+  if(!cmp)[20,40,60,80].forEach(v=>{});
+  // líneas de picos por tramos continuos
+  let runs=[],cur=[];S.v.forEach((v,i)=>{if(v===null){if(cur.length)runs.push(cur);cur=[]}else cur.push(i)});if(cur.length)runs.push(cur);
+  runs.forEach(r=>{const line=r.map((i,j)=>(j?'L':'M')+X(i).toFixed(1)+' '+Y(S.v[i]).toFixed(1)).join('');
+    h+='<path d="'+line+'L'+X(r[r.length-1]).toFixed(1)+' '+Y(0)+'L'+X(r[0]).toFixed(1)+' '+Y(0)+'Z" fill="url(#cg)"/>';
+    h+='<path d="'+line+'" fill="none" stroke="#7fe3ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="url(#cgl)"/>'});
+  // hoy y día elegido
+  const ti=cview==='ano'?(parse(t).getFullYear()===parse(sel).getFullYear()?parse(t).getMonth():-1):S.keys.indexOf(t);
+  if(ti>=0)h+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+pt+'" y2="'+Y(0)+'" stroke="#7fe3ff" stroke-opacity=".35" stroke-dasharray="3 4"/>';
+  const si=cview==='ano'?parse(sel).getMonth():S.keys.indexOf(sel);
+  // pico más alto
+  let mx=-1,mi=-1;S.v.forEach((v,i)=>{if(v!==null&&v>mx){mx=v;mi=i}});
+  const r=n>14?2.6:3.6;
+  S.v.forEach((v,i)=>{if(v===null)return;const c=colOf(v);
+    if(i===si)h+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(r+4.5)+'" fill="none" stroke="'+c+'" stroke-opacity=".7"/>';
+    h+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+r+'" fill="'+c+'" stroke="#071827" stroke-width="1.5"/>';
+    const show=(!cmp&&n<=12&&v>0)||(i===mi&&v>0);
+    if(show)h+='<text x="'+X(i)+'" y="'+(((S.v[i-1]??-1)>v&&(S.v[i+1]??-1)>v)?Y(v)+19:Y(v)-9)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+c+'" font-family="Inter,sans-serif">'+Math.round(v)+'%</text>'});
+  S.lab.forEach((l,i)=>{if(!l)return;if(cmp&&cview==='ano'&&i%2)return;h+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="'+(i===ti?'#7fe3ff':'#86a2bd')+'" font-weight="'+(i===ti?700:400)+'" font-family="Inter,sans-serif">'+l+'</text>'});
+  const cw=n>1?(iw-2*ip)/(n-1):iw;
+  S.v.forEach((v,i)=>{h+='<rect class="hit" data-i="'+i+'" x="'+(X(i)-cw/2)+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/>'});
+  csvg.innerHTML=h;
+  $('cTitle').textContent=cmp&&S.title.includes(' · ')?S.title.split(' · ')[1]:S.title;
+  const a=avg(S.v),pa=avg(S.prev);
+  $('cSub').textContent=a===null?'Aún sin datos en este periodo':'Así va subiendo tu luz';
+  $('cAvg').textContent=a===null?'—':Math.round(a)+'%';$('cAvg').style.color=a===null?'':colOf(Math.round(a));
+  const nb=mi<0||mx<=0;$('cBest').textContent=nb?'—':Math.round(mx)+'%';$('cBest').style.color=nb?'':colOf(Math.round(mx));
+  $('cBestL').textContent=nb?'Mejor':'Mejor · '+(cview==='mes'?'día '+(mi+1):S.long[mi]);
+  $('cPrevL').textContent=S.prevL;
+  if(a===null||pa===null){$('cTrend').textContent='—';$('cTrend').style.color=''}
+  else{const dlt=Math.round(a-pa);$('cTrend').textContent=(dlt>0?'+':dlt<0?'−':'')+Math.abs(dlt)+'%';$('cTrend').style.color=dlt>0?'#7ee2a8':dlt<0?'#ff4d5e':''}
+}
+csvg.addEventListener('click',e=>{const r=e.target.closest('.hit');if(!r)return;const i=+r.dataset.i,S=series();
+  if(cview==='ano'){const k=S.keys[i];sel=k>todayKey()?todayKey():k;cview='mes';syncSeg();render();return}
+  const k=S.keys[i];if(k&&k<=todayKey()){sel=k;render()}});
+function syncSeg(){document.querySelectorAll('.sg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cview))}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;cview=b.dataset.v;syncSeg();drawChart()});
+function layoutHero(){const c=hb.clientWidth<600;hb.classList.toggle('compact',c);$('body').setAttribute('viewBox',c?'-22 0 244 500':'-24 0 370 500');drawChart()}
+const hro=new ResizeObserver(layoutHero);hro.observe(hb);const cro=new ResizeObserver(drawChart);cro.observe(cfig);
+/* ---------- HUD: marcas del indicador y reloj ---------- */
+{let g='';for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r1=i%5?55:52,r2=58,x1=60+r1*Math.sin(a),y1=60-r1*Math.cos(a),x2=60+r2*Math.sin(a),y2=60-r2*Math.cos(a);
+  g+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#6ff0ff" stroke-opacity="'+(i%5?.25:.6)+'" stroke-width="'+(i%5?1:1.6)+'"/>'}
+ $('gTicks').innerHTML=g}
+const tickClock=()=>{const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+tickClock();setInterval(tickClock,1000);
+
+/* ---------- puente con Android (solo dentro de la APK) ---------- */
+const AND=window.Android||null;
+if(AND){
+  try{const nd=JSON.parse(AND.loadDays()||'{}');Object.keys(nd).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=valid(nd[k])});
+    Object.keys(days).forEach(k=>{if(!(k in nd)&&doneOf(k).length)AND.saveDay(k,doneOf(k).join(','))});saveLocal()}catch(e){}
+  $('sync').textContent='Guardado en este teléfono.';
+}
+{const _persist=persist;persist=function(k){_persist(k);if(AND){try{AND.saveDay(k,doneOf(k).join(','))}catch(e){}}}}
+
+/* ---------- ajustes de alertas ---------- */
+const KINDS=[{k:'manana',t:'Mañana',d:'Recordatorio para empezar el día'},{k:'antes',t:'Antes del mediodía',d:'Aviso si aún no cumples ninguno',c:'warn'},{k:'mediodia',t:'Mediodía',d:'Alarma fuerte si no cumpliste ninguno',c:'alarm'},{k:'tarde',t:'Tarde',d:'Aviso de estado débil'},{k:'noche',t:'Noche',d:'Último aviso del día'}];
+const DEF_T='07:00,11:00,12:00,18:00,21:00';
+const okT=a=>a.length===5&&a.every(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x));
+function getTimes(){
+  if(AND){let t=(AND.getTimes()||DEF_T).split(',');if(t.length===4)t.splice(1,0,'11:00');return okT(t)?t:DEF_T.split(',')}
+  try{const t=(localStorage.getItem('cuerpo-horas')||DEF_T).split(',');return okT(t)?t:DEF_T.split(',')}catch(e){return DEF_T.split(',')}
+}
+function setTimes(a){if(!okT(a))return;if(AND){try{AND.setTimes(a.join(','))}catch(e){}}try{localStorage.setItem('cuerpo-horas',a.join(','))}catch(e){}}
+let ST={sonido:true,voz:true};try{Object.assign(ST,JSON.parse(localStorage.getItem('cuerpo-ajustes')||'{}'))}catch(e){}
+const saveST=()=>{try{localStorage.setItem('cuerpo-ajustes',JSON.stringify(ST))}catch(e){}};
+const missingNames=()=>{const d=doneOf(todayKey());return GOALS.slice().reverse().filter(g=>!d.includes(g.id)).map(g=>g.lb.toLowerCase()).join(', ')};
+const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const hm=m=>m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min';
+
+/* ---------- cuenta regresiva al mediodía ---------- */
+function updateNoon(){
+  const el=$('noon'),now=new Date(),c=doneOf(todayKey()).length,mins=now.getHours()*60+now.getMinutes(),noon=toMin(getTimes()[2]);
+  if(sel!==todayKey()||c>0){el.hidden=true;return}
+  el.hidden=false;
+  if(mins<noon){const left=noon-mins;el.textContent='Mediodía en '+hm(left)+' · cumple al menos 1';el.classList.toggle('urg',left<=60)}
+  else{el.textContent='Pasó el mediodía sin cumplir ninguno';el.classList.add('urg')}
+}
+
+/* ---------- sonido, voz y avisos ---------- */
+let actx=null,siren=null;
+document.addEventListener('pointerdown',()=>{try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{capture:true});
+function startSiren(strong){
+  stopSiren();if(!ST.sonido||!actx)return;
+  try{actx.resume();const o=actx.createOscillator(),g=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();
+    o.type='square';o.frequency.value=strong?820:620;lfo.frequency.value=strong?1.4:.7;lg.gain.value=strong?300:140;
+    lfo.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,actx.currentTime);g.gain.linearRampToValueAtTime(.09,actx.currentTime+.4);
+    o.connect(g);g.connect(actx.destination);o.start();lfo.start();siren={o,lfo,t:setTimeout(stopSiren,strong?60000:8000)}}catch(e){}
+}
+function stopSiren(){if(!siren)return;clearTimeout(siren.t);try{siren.o.stop();siren.lfo.stop()}catch(e){}siren=null}
+let TTS=null;
+function speak(text){if(!ST.voz||!TTS)return;TTS.speak(text,{language:'es'}).catch(()=>{})}
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),7000)}
+let DK=null;
+async function notify(body){
+  toast(body);
+  if(DK&&DK.notification){try{if(await DK.permissions.state('notifications')==='granted')await DK.notification.show({body:body.slice(0,300)})}catch(e){}}
+}
+function openAlarm(kind){
+  const ov=$('alarmov'),strong=kind==='mediodia';
+  ov.classList.toggle('warn',!strong);
+  $('alK').textContent=strong?'Alerta de mediodía':'Aviso antes del mediodía';
+  $('alT').textContent=strong?'Se acerca una derrota y un gran dolor':'Falta poco para el mediodía';
+  $('alM').textContent=strong?'Es mediodía y no has cumplido ninguno de tus objetivos. Levántate y empieza ahora.':'Aún no cumples ninguno de tus objetivos. Si llega el mediodía así: se acerca una derrota y un gran dolor.';
+  ov.hidden=false;$('alGo').focus({preventScroll:true});
+  startSiren(strong);
+  speak(strong?'Alerta. Se acerca una derrota y un gran dolor. Es mediodía y no has cumplido ninguno de tus objetivos.':'Atención. Falta poco para el mediodía y aún no has cumplido ninguno de tus objetivos.');
+  if(DK&&DK.window){DK.window.show().catch(()=>{})}
+}
+function closeAlarm(){$('alarmov').hidden=true;stopSiren();if(TTS){try{TTS.stop()}catch(e){}}}
+$('alMute').addEventListener('click',closeAlarm);
+$('alGo').addEventListener('click',()=>{closeAlarm();sel=todayKey();show('hoy');render();setTimeout(()=>$('goals').scrollIntoView({behavior:'smooth',block:'start'}),60)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('alarmov').hidden)closeAlarm()});
+
+function fire(k){
+  const c=doneOf(todayKey()).length,miss=missingNames();
+  if(k==='manana'&&c<N)notify('Empieza el día con Dios. Hoy te espera: '+miss+'.');
+  else if(k==='antes'&&c===0){notify('Falta poco para el mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('antes')}
+  else if(k==='mediodia'){if(c===0){notify('ALERTA: se acerca una derrota y un gran dolor. Es mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('mediodia')}else if(c<N)notify('Mediodía: vas '+c+' de '+N+'. Te falta: '+miss+'.')}
+  else if(k==='tarde'&&c<N)notify('Alerta: estado débil. Llevas '+c+' de '+N+'. Te falta: '+miss+'.');
+  else if(k==='noche'&&c<N)notify((c<3?'Alerta: posible fracaso.':'Alerta: estado débil.')+' Quedan pocas horas del día. Te falta: '+miss+'.');
+}
+let FIRED={};try{FIRED=JSON.parse(localStorage.getItem('cuerpo-avisos')||'{}')||{}}catch(e){}
+function tickAlerts(){
+  updateNoon();
+  if(AND)return; // en el teléfono los avisos los da la app nativa
+  const t=todayKey(),now=new Date(),mins=now.getHours()*60+now.getMinutes(),T=getTimes();
+  if(FIRED.d!==t)FIRED={d:t,k:[]};
+  KINDS.forEach((K,i)=>{const at=toMin(T[i]);if(mins<at||mins>at+60||FIRED.k.includes(K.k))return;FIRED.k.push(K.k);try{localStorage.setItem('cuerpo-avisos',JSON.stringify(FIRED))}catch(e){}fire(K.k)});
+}
+setInterval(tickAlerts,20000);setTimeout(tickAlerts,2500);
+
+/* ---------- app de escritorio: notificaciones, ícono y barra de menú ---------- */
+function drawIcon(size,tray){
+  const cv=document.createElement('canvas');cv.width=cv.height=size;const x=cv.getContext('2d');
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sc=size*(tray?.92:.78)/(y1-y0),ox=size/2-(x0+x1)/2*sc,oy=size*(tray?.04:.11)-y0*sc;
+  const path=()=>{x.beginPath();P.forEach((p,i)=>{const X=p[0]*sc+ox,Y=p[1]*sc+oy;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()};
+  if(tray){x.fillStyle='#000';path();x.fill();return cv.toDataURL('image/png')}
+  const r=size*.22;x.beginPath();x.moveTo(r,0);x.arcTo(size,0,size,size,r);x.arcTo(size,size,0,size,r);x.arcTo(0,size,0,0,r);x.arcTo(0,0,size,0,r);x.closePath();
+  const bg=x.createRadialGradient(size/2,size*.4,size*.05,size/2,size*.5,size*.75);bg.addColorStop(0,'#0b4560');bg.addColorStop(1,'#020b14');x.fillStyle=bg;x.fill();
+  const lvl=oy+(y1-y0)*sc*.45,fg=x.createLinearGradient(0,0,0,size);fg.addColorStop(0,'#0e3a58');fg.addColorStop(lvl/size-.001,'#0e3a58');fg.addColorStop(lvl/size,'#ffd36b');fg.addColorStop(1,'#ff9f2e');
+  x.shadowColor='#00e5ff';x.shadowBlur=size*.06;path();x.fillStyle=fg;x.fill();x.shadowBlur=0;x.lineWidth=size*.012;x.strokeStyle='#6ff0ff';path();x.stroke();
+  return cv.toDataURL('image/png');
+}
+let trayOn=false,trayIcon=null;
+async function updateTray(p,c){
+  if(!DK||!DK.tray)return;
+  try{if(await DK.permissions.state('menu-bar')!=='granted')return;trayIcon=trayIcon||drawIcon(36,true);
+    await DK.tray.set({icon:trayIcon,title:p+'%',toolTip:'Hoy: '+c+' de '+N+' objetivos',menu:[{label:'Abrir Mi cuerpo espiritual',click:()=>DK.window.show().catch(()=>{})}]});trayOn=true}catch(e){}
+}
+(async()=>{
+  if(!window.claude||!window.claude.use)return;
+  try{const d=await window.claude.use('desktop');DK=d||null;
+    if(DK&&DK.app&&DK.app.dock)DK.app.dock.setIcon(drawIcon(256)).catch(()=>{});
+    const c=doneOf(todayKey()).length;updateTray(Math.round(c/N*100),c);if(tab==='aj')renderAj()}catch(e){}
+})();
+(async()=>{if(!window.claude||!window.claude.use)return;try{TTS=await window.claude.use('tts');if(tab==='aj')renderAj()}catch(e){TTS=null}})();
+
+/* ---------- pestaña Alertas ---------- */
+const ANDP=[
+  {k:'notif',t:'Notificaciones',d:'Para los recordatorios del día',f:'openNotif'},
+  {k:'overlay',t:'Mostrar sobre otras apps',d:'Para que la alarma salte encima de todo',f:'openOverlay'},
+  {k:'fullscreen',t:'Alerta a pantalla completa',d:'Para que se vea con el teléfono bloqueado',f:'openFullScreen'},
+  {k:'exact',t:'Alarmas a la hora exacta',d:'Para que suene justo a la hora',f:'openExact'},
+  {k:'battery',t:'Sin límite de batería',d:'Para que el ahorro de batería no la apague',f:'openBattery'}];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row=(t,d,right)=>'<div class="perm"><div><b>'+t+'</b><span>'+d+'</span></div>'+right+'</div>';
+async function renderAj(){
+  const T=getTimes();$('ajAntes').textContent=T[1];
+  let h='';
+  if(AND){
+    let st={};try{st=JSON.parse(AND.status())}catch(e){}
+    $('ajWhere').textContent='En este teléfono';
+    h=ANDP.map(p=>row(p.t,p.d,st[p.k]?'<span class="ok">Activo</span>':'<button class="act" data-a="'+p.f+'">Activar</button>')).join('');
+  }else if(DK&&DK.notification){
+    $('ajWhere').textContent='En tu computador';
+    let ps={};try{ps=await DK.permissions.state()}catch(e){}
+    const btn=(k)=>ps[k]==='granted'?'<span class="ok">Activo</span>':ps[k]==='denied'?'<button class="act" data-d="manage">Revisar</button>':ps[k]==='unavailable'?'<span class="no">No disponible</span>':'<button class="act" data-d="'+k+'">Activar</button>';
+    h=row('Notificaciones del sistema','Avisos aunque estés en otra app',btn('notifications'))+row('Ícono en la barra','Muestra tu porcentaje y mantiene las alertas activas',btn('menu-bar'))+row('Alarma con sonido','Suena y salta la ventana de la app','<span class="ok">Activo</span>');
+  }else{
+    let stI='unavailable';try{stI=DK&&DK.install?await DK.install.state():'unavailable'}catch(e){}
+    if(stI==='available'){$('ajWhere').textContent='En tu computador';h=row('Instalar en el computador','Para recibir notificaciones del sistema aunque no tengas la app a la vista','<button class="act" data-d="install">Instalar</button>')}
+    else if(stI==='installed'){$('ajWhere').textContent='En tu computador';h=row('App instalada','Ábrela para recibir las notificaciones del sistema',DK.install.open?'<button class="act" data-d="open">Abrir</button>':'<span class="ok">Lista</span>')}
+    else $('ajWhere').textContent='Mientras la app esté abierta';
+    h+=row('Alertas dentro de la app','Suenan y aparecen mientras esta app esté abierta','<span class="ok">Activo</span>')+row('En el celular','Para la alarma que salta encima de todo, instala la APK','<span class="no">APK</span>');
+  }
+  $('perms').innerHTML=h;
+  let sv=row('Sonido de alarma','Sirena cuando llega el aviso','<button class="sw" data-s="sonido" aria-pressed="'+ST.sonido+'" aria-label="Sonido de alarma"></button>');
+  if(TTS)sv+=row('Voz que te lo dice','Una voz lee la alerta en voz alta','<button class="sw" data-s="voz" aria-pressed="'+ST.voz+'" aria-label="Voz"></button>');
+  $('sv').innerHTML=AND?'':sv;$('svSec').style.display=AND?'none':'';
+  $('times').innerHTML=KINDS.map((x,i)=>'<label class="time'+(x.c?' '+x.c:'')+'"><div><b>'+x.t+'</b><span>'+x.d+'</span></div><input type="time" data-i="'+i+'" value="'+esc(T[i])+'"></label>').join('');
+}
+$('perms').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a&&AND&&AND[b.dataset.a]){AND[b.dataset.a]();return}
+  const d=b.dataset.d;if(!d||!DK)return;
+  try{
+    if(d==='install'){const r=await DK.install.request();if(r==='installed')toast('Listo. Abre "Mi cuerpo espiritual" desde tus apps y activa las notificaciones en Alertas.')}
+    else if(d==='open')await DK.install.open();
+    else if(d==='manage')await DK.permissions.manage();
+    else{await DK.permissions.request([d]);if(d==='menu-bar'){const c=doneOf(todayKey()).length;updateTray(Math.round(c/N*100),c)}if(d==='notifications')DK.notification.show({body:'Notificaciones activadas. Te avisaré antes del mediodía si no has cumplido ninguno.'}).catch(()=>{})}
+  }catch(err){toast('No se pudo: '+String(err&&err.message||err).slice(0,80))}
+  renderAj();
+});
+$('sv').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;ST[b.dataset.s]=!ST[b.dataset.s];saveST();b.setAttribute('aria-pressed',ST[b.dataset.s])});
+$('times').addEventListener('change',()=>{const v=[...document.querySelectorAll('#times input')].map(i=>i.value);if(okT(v)){setTimes(v);$('ajAntes').textContent=v[1];updateNoon();toast('Horarios guardados.')}});
+$('test').addEventListener('click',()=>{
+  if(AND){try{AND.testAlarm()}catch(e){}$('testMsg').textContent='Sal de la app o bloquea el teléfono: en 10 segundos saltará la alarma.';$('testMsg').hidden=false;return}
+  $('testMsg').textContent='La alarma de prueba suena en 3 segundos.';$('testMsg').hidden=false;
+  setTimeout(()=>{notify('PRUEBA · ALERTA: se acerca una derrota y un gran dolor.');openAlarm('mediodia')},3000);
+});
+$('test2').addEventListener('click',()=>{$('testMsg').textContent='El aviso de prueba sale en 3 segundos.';$('testMsg').hidden=false;setTimeout(()=>{notify('PRUEBA · Falta poco para el mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('antes')},3000)});
+window.onAndroidResume=()=>{if(tab==='aj')renderAj();render()};
+
+let lastDay=todayKey();
+setInterval(()=>{const t=todayKey();if(t!==lastDay){if(sel===lastDay)sel=t;lastDay=t}render()},60000);
+render();
+
+(async()=>{
+  if(!window.claude||!window.claude.use)return;
+  try{
+    const[user,db]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);
+    if(!user||!db)return;const uid=await user.id();if(!uid)return;
+    col=db.collection('data/users/'+uid);let first=true;
+    const timer=setTimeout(()=>{$('sync').textContent='Tu cuenta aún no responde; se guarda en este dispositivo.'},10000);
+    col.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache)clearTimeout(timer);
+      const seen=new Set();
+      snap.docs.forEach(d=>{const v=d.data();if(!v||typeof v.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.date))return;seen.add(v.date);if(!snap.metadata.hasPendingWrites||!chains[v.date])days[v.date]=valid(v.done)});
+      if(first&&!snap.metadata.fromCache){first=false;Object.keys(days).forEach(k=>{if(!seen.has(k)&&doneOf(k).length)persist(k)})}
+      saveLocal();render();$('sync').textContent='Guardado en tu cuenta · disponible en todos tus dispositivos.';
+    },()=>{clearTimeout(timer);col=null;$('sync').textContent='Guardando en este dispositivo.'});
+  }catch(e){col=null}
+})();
+}
+</script>
+</body>
+</html>

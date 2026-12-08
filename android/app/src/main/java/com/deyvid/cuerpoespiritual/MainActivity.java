@@ -1,0 +1,127 @@
+package com.deyvid.cuerpoespiritual;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+/** Muestra la app (HTML) y le da acceso a alarmas, notificaciones y permisos. */
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setStatusBarColor(Color.parseColor("#06131f"));
+        getWindow().setNavigationBarColor(Color.parseColor("#06131f"));
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#06131f"));
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setTextZoom(100);
+        web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(this), "Android");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+
+        Notifier.ensureChannels(this);
+        Scheduler.scheduleAll(this);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Scheduler.scheduleAll(this);
+        if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        super.onRequestPermissionsResult(code, p, r);
+        if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
+    }
+
+    /** Funciones que la página puede llamar con window.Android.* */
+    public static class Bridge {
+        private final Activity a;
+        Bridge(Activity a) { this.a = a; }
+
+        @JavascriptInterface public void saveDay(String key, String csv) {
+            if (key != null && key.matches("^\\d{4}-\\d{2}-\\d{2}$")) Store.saveDay(a, key, csv);
+        }
+        @JavascriptInterface public String loadDays() { return Store.allDaysJson(a); }
+        @JavascriptInterface public String getTimes() { return Store.times(a); }
+        @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
+        @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
+
+        @JavascriptInterface public String status() {
+            JSONObject o = new JSONObject();
+            try {
+                NotificationManager nm = (NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE);
+                o.put("notif", nm.areNotificationsEnabled());
+                o.put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(a));
+                o.put("exact", Scheduler.canExact(a));
+                o.put("fullscreen", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent());
+                PowerManager pm = (PowerManager) a.getSystemService(Context.POWER_SERVICE);
+                o.put("battery", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(a.getPackageName()));
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+
+        private void open(Intent i) {
+            try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); a.startActivity(i); }
+            catch (Exception e) {
+                Intent d = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()));
+                d.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { a.startActivity(d); } catch (Exception ignored) {}
+            }
+        }
+        @JavascriptInterface public void openNotif() {
+            if (Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                a.runOnUiThread(() -> a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
+                return;
+            }
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName());
+            open(i);
+        }
+        @JavascriptInterface public void openOverlay() {
+            open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.getPackageName())));
+        }
+        @JavascriptInterface public void openExact() {
+            if (Build.VERSION.SDK_INT >= 31)
+                open(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + a.getPackageName())));
+        }
+        @JavascriptInterface public void openFullScreen() {
+            if (Build.VERSION.SDK_INT >= 34)
+                open(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + a.getPackageName())));
+        }
+        @JavascriptInterface public void openBattery() {
+            if (Build.VERSION.SDK_INT >= 23)
+                open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.getPackageName())));
+        }
+    }
+}
