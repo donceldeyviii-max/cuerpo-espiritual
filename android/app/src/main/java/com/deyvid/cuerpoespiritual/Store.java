@@ -15,8 +15,8 @@ import java.util.Map;
 
 /** Guarda el progreso de cada día y los horarios de los recordatorios. */
 public final class Store {
-    public static final String[] IDS = {"biblia", "orar", "meditacion", "coros", "iglesia"};
-    public static final String[] NAMES = {"leer la Biblia", "orar", "meditación", "escuchar coros", "ir a la iglesia"};
+    public static final String[] IDS = {"biblia", "vivencias", "orar", "meditacion", "coros", "iglesia"};
+    public static final String[] NAMES = {"leer la Biblia", "leer el libro de vivencias", "orar", "ver meditaciones o testimonios", "escuchar coros", "ir a la iglesia"};
     public static final String DEFAULT_TIMES = "07:00,11:00,12:00,18:00,21:00";
 
     private Store() {}

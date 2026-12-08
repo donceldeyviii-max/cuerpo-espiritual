@@ -46,7 +46,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 break;
             case "noche":
                 if (done < total) {
-                    Notifier.remind(c, done < 3 ? "Alerta: posible fracaso" : "Alerta: estado débil",
+                    Notifier.remind(c, done * 2 < total ? "Alerta: posible fracaso" : "Alerta: estado débil",
                             "Quedan pocas horas del día. Te falta: " + missing + ".");
                 }
                 break;

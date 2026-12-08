@@ -101,7 +101,7 @@ public class AlarmActivity extends Activity {
         root.addView(title, tp);
 
         TextView msg = new TextView(this);
-        msg.setText("Es mediodía y no has cumplido ninguno de tus objetivos: leer la Biblia, orar, meditación, escuchar coros e ir a la iglesia.");
+        msg.setText("Es mediodía y no has cumplido ninguno de tus objetivos: leer la Biblia, leer el libro de vivencias, orar, ver meditaciones o testimonios, escuchar coros e ir a la iglesia.");
         msg.setTextColor(Color.parseColor("#ffd5da"));
         msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         msg.setGravity(Gravity.CENTER);

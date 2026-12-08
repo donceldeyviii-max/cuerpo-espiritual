@@ -383,8 +383,9 @@ const NS='http://www.w3.org/2000/svg';
 const GOALS=[
   {id:'iglesia',t:'Ir a la iglesia',d:'Congregarme',lb:'Iglesia',a:[138,465],ly:446,ic:'<path d="M12 2v5M10 4h4M5 21V11l7-4 7 4v10zM10 21v-5h4v5"/>'},
   {id:'coros',t:'Escuchar coros',d:'Alabanza',lb:'Coros',a:[126,300],ly:338,ic:'<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>'},
-  {id:'meditacion',t:'Meditación',d:'Quietud y reflexión',lb:'Meditación',a:[104,200],ly:232,ic:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3"/>'},
+  {id:'meditacion',t:'Ver meditaciones o testimonios',d:'Edificar mi fe',lb:'Meditaciones',a:[104,200],ly:226,ic:'<rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M10.2 8.4l4.6 2.6-4.6 2.6z"/><path d="M8 21h8M12 17.5V21"/>'},
   {id:'orar',t:'Orar',d:'Hablar con Dios',lb:'Oración',a:[122,118],ly:120,ic:'<g transform="scale(.09375)" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,23.46A21.76,21.76,0,0,0,128,12.93,21.76,21.76,0,0,0,93.38,23.46L56.92,143.76,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-122.22A5.78,5.78,0,0,1,120,29.78Zm23,17a23.85,23.85,0,0,1-7-17v-129a5.78,5.78,0,0,1,11.31-1.68l37,122.22a8,8,0,0,0,2,3.34l14.49,14.49-33.4,32ZM191.32,224l-12.56-12.57,33.39-32L224,191.32Z"/></g>'},
+  {id:'vivencias',t:'Leer libro de vivencias',d:'Aprender de lo vivido',lb:'Vivencias',a:[198,238],ly:282,ic:'<path d="M2.5 5.5c3-1.2 6.2-1 9.5 1 3.3-2 6.5-2.2 9.5-1v13.2c-3-1.2-6.2-1-9.5 1-3.3-2-6.5-2.2-9.5-1z"/><path d="M12 6.5v13.2"/><path d="M5.5 9.5c1.6-.3 3.2-.1 4.5.5M5.5 12.5c1.6-.3 3.2-.1 4.5.5M14 10c1.3-.6 2.9-.8 4.5-.5"/>'},
   {id:'biblia',t:'Leer la Biblia',d:'Palabra del día',lb:'Biblia',a:[106,36],ly:34,ic:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M11.5 6.5v6M9 9h5"/>'}
 ];
 const N=GOALS.length;
@@ -422,7 +423,7 @@ const doneOf=k=>valid(days[k]);
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}};
 const fLong=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long'});
 const fWd=new Intl.DateTimeFormat('es',{weekday:'short'});
-const LV=c=>c===N?{n:'Seguro',col:'#ffd36b',t:'#fff1c2',b:'#ffb02e'}:c>=3?{n:'Estado débil',col:'#ffa23f',t:'#ffd08a',b:'#ff7a1f'}:{n:'Posible fracaso',col:'#ff4d5e',t:'#ff9aa4',b:'#e0253a'};
+const LV=c=>c===N?{n:'Seguro',col:'#ffd36b',t:'#fff1c2',b:'#ffb02e'}:c/N>=.5?{n:'Estado débil',col:'#ffa23f',t:'#ffd08a',b:'#ff7a1f'}:{n:'Posible fracaso',col:'#ff4d5e',t:'#ff9aa4',b:'#e0253a'};
 const I_AL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5" stroke-linecap="round"/></svg>';
 const I_SH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg>';
 
@@ -451,11 +452,11 @@ function render(){
     const ts=g.querySelectorAll('text');ts[0].setAttribute('fill',on?'#ffe7a6':'#d7f3ff');ts[1].setAttribute('fill',on?'#ffd36b':'#86a2bd');ts[1].textContent=on?'Cumplido':'Pendiente'});
   $('aIcon').innerHTML=c===N?I_SH:I_AL;
   $('aTitle').textContent=c===N?'Escudo activado':'Alerta: '+L.n.toLowerCase();
-  $('aMsg').textContent=c===N?'Cumpliste todo. Tu cuerpo está lleno y protegido.':c>=3?'Vas bien, pero aún no estás protegido. Te falta poco.':c>0?'Tu cuerpo está débil. Riesgo de posible fracaso si no completas tus objetivos.':'Cuerpo vacío. Empieza por un objetivo y deja que la luz suba.';
+  $('aMsg').textContent=c===N?'Cumpliste todo. Tu cuerpo está lleno y protegido.':c/N>=.5?'Vas bien, pero aún no estás protegido. Te falta poco.':c>0?'Tu cuerpo está débil. Riesgo de posible fracaso si no completas tus objetivos.':'Cuerpo vacío. Empieza por un objetivo y deja que la luz suba.';
   const more=$('aMore');more.textContent='';
-  if(c<N){more.append('Te falta: ');const b=document.createElement('b');b.textContent=GOALS.filter(g=>!done.includes(g.id)).map(g=>g.lb.toLowerCase()).join(', ');more.append(b);
+  if(c<N){more.append('Te falta: ');const b=document.createElement('b');b.textContent=GOALS.slice().reverse().filter(g=>!done.includes(g.id)).map(g=>g.lb.toLowerCase()).join(', ');more.append(b);
     if(isToday){const nw=new Date(),m=new Date(nw);m.setHours(24,0,0,0);const mi=Math.max(0,Math.round((m-nw)/60000));more.append(' · Quedan '+Math.floor(mi/60)+' h '+mi%60+' min del día.')}}
-  else more.textContent='5 de 5 objetivos cumplidos.';
+  else more.textContent=N+' de '+N+' objetivos cumplidos.';
   $('alert').classList.toggle('alarm',c<3);
   {const f=fLong.format(parse(sel));$('hi').textContent=(isToday?'Hoy · ':'')+f.charAt(0).toUpperCase()+f.slice(1)}
   $('dlabel').textContent=c+'/'+N;
@@ -498,7 +499,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const MC=['E','F','M','A','M','J','J','A','S','O','N','D'],DC=['L','M','X','J','V','S','D'],DL=['lun','mar','mié','jue','vie','sáb','dom'];
 const hb=$('hb'),cfig=$('cfig'),csvg=$('chart');
 const avg=a=>{const v=a.filter(x=>x!==null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
-const colOf=v=>v>=100?'#ffd36b':v>=60?'#ffa23f':'#ff4d5e';
+const colOf=v=>v>=100?'#ffd36b':v>=50?'#ffa23f':'#ff4d5e';
 function firstKey(){let f=todayKey();for(const k in days)if(doneOf(k).length&&k<f)f=k;return f}
 function series(){
   const t=todayKey(),fk=firstKey(),d=parse(sel),S={v:[],lab:[],long:[],keys:[],prev:[]};
@@ -662,7 +663,7 @@ function fire(k){
   else if(k==='antes'&&c===0){notify('Falta poco para el mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('antes')}
   else if(k==='mediodia'){if(c===0){notify('ALERTA: se acerca una derrota y un gran dolor. Es mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('mediodia')}else if(c<N)notify('Mediodía: vas '+c+' de '+N+'. Te falta: '+miss+'.')}
   else if(k==='tarde'&&c<N)notify('Alerta: estado débil. Llevas '+c+' de '+N+'. Te falta: '+miss+'.');
-  else if(k==='noche'&&c<N)notify((c<3?'Alerta: posible fracaso.':'Alerta: estado débil.')+' Quedan pocas horas del día. Te falta: '+miss+'.');
+  else if(k==='noche'&&c<N)notify((c/N<.5?'Alerta: posible fracaso.':'Alerta: estado débil.')+' Quedan pocas horas del día. Te falta: '+miss+'.');
 }
 let FIRED={};try{FIRED=JSON.parse(localStorage.getItem('cuerpo-avisos')||'{}')||{}}catch(e){}
 function tickAlerts(){
