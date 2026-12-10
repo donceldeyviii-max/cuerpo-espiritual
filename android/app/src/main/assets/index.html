@@ -7,6 +7,8 @@
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
 
 <style>
+@font-face{font-family:'Inter';font-weight:200;font-style:normal;font-display:swap;src:url(fonts/inter-latin-200-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/inter-latin-300-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
@@ -236,13 +238,94 @@ body{background:radial-gradient(50% 40% at 50% 18%,#06314a 0%,transparent 70%),r
 .alin button{width:100%;min-height:56px;border-radius:8px;font-weight:700;font-size:17px}
 #alGo{border:0;background:var(--ac);color:#140306;box-shadow:0 0 24px var(--ac);margin-top:10px}
 #alMute{border:1px solid var(--ac);background:transparent;color:#ffd9dd}
+
+/* ===== Estilo vidrio azul (referencia) ===== */
+:root{--bg:#030817;--ink:#eef3ff;--mute:#8ea6cf;--line:#1c2f5c;--cyan:#9fc0ff;--neon:#5b8dff;--glass:radial-gradient(70% 55% at 50% 118%,rgba(64,124,255,.55),rgba(40,90,255,.12) 55%,transparent 75%),radial-gradient(120% 90% at 50% -10%,#1b3876 0%,#0d1f4a 45%,#081432 100%);--rim:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(150,190,255,.55),0 18px 40px -22px rgba(40,100,255,.7)}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% at 50% 12%,#0d2457 0%,transparent 70%),radial-gradient(45% 40% at 50% 100%,#0b2a7a55 0%,transparent 70%),var(--bg)}
+.app{background:linear-gradient(180deg,#071230 0%,#040a1d 100%)}
+.app::after{display:none}
+@media(min-width:560px){.app{border-radius:44px;border:1px solid rgba(130,170,255,.25);box-shadow:0 0 0 8px #050c20,0 0 0 9px rgba(130,170,255,.22),0 0 60px rgba(40,100,255,.25),0 40px 80px #000c}}
+.hud::after,.hero>.br,.scan{display:none}
+.num,.clock,.gnum,.ttl,.ct b,.cs b,.stat b,.day .dd b,.time input,.alring span{font-family:Inter,system-ui,sans-serif}
+/* cabecera */
+.sys{font:400 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#b7c7e6}
+.live{width:7px;height:7px;background:#5b8dff;box-shadow:0 0 8px #5b8dff}
+.ttl{font-weight:600;font-size:26px;letter-spacing:-.01em;text-shadow:none}
+.clock{font-weight:200;font-size:24px;color:#e8efff;text-shadow:none;letter-spacing:.02em}
+.ib{border-radius:50%;border:1px solid rgba(140,180,255,.22);background:radial-gradient(100% 100% at 50% 0%,#1a3470,#0b1838);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+/* tarjetas de vidrio */
+.hero,.alert,.goal,.cs div,.cfig,.stat,.day,.perm,.time,.note,.modo{border:1px solid rgba(130,170,255,.20);background:var(--glass);box-shadow:var(--rim)}
+.hero{border-radius:30px}
+.alert,.goal,.perm,.time,.note,.modo,.day,.stat{border-radius:22px}
+.cs div{border-radius:16px}.cfig{border-radius:20px}
+.alert::before{display:none}.alert{padding-left:16px}
+.alert .ai{clip-path:none;border-radius:50%;width:40px;height:40px;background:color-mix(in srgb,var(--lvl) 85%,#fff);color:#071230}
+.alert h3{font-weight:600}
+/* número grande y delgado */
+.ov{align-items:flex-end;gap:10px 16px;padding:18px 20px 4px}
+.gauge{width:auto;height:auto}
+.gauge svg{display:none}
+.gnum{position:static;display:block;text-align:left}
+.gnum::before{content:"Nivel espiritual de hoy";display:block;font:400 13px Inter,sans-serif;color:#b7c7e6;margin-bottom:2px}
+.gnum b{font-weight:200;font-size:64px;line-height:1;color:#fff;letter-spacing:.01em;text-shadow:0 0 30px rgba(120,160,255,.35)}
+.gnum b small{font-size:.62em;margin-left:2px;font-weight:200}
+.gnum span{font:400 12.5px Inter,sans-serif;color:#8ea6cf;margin-top:6px;letter-spacing:0}
+.gnum span::after{content:" objetivos"}
+.ovr{padding-bottom:10px}
+.chip,.noon{border-radius:999px;box-shadow:none;font-family:Inter,sans-serif;font-weight:500;font-size:13px;padding:5px 12px}
+.chip{background:color-mix(in srgb,var(--lvl) 14%,rgba(10,20,50,.6))}
+#cnt2{display:none}
+@media(max-width:480px){.gnum b{font-size:52px}.ov{padding:14px 14px 2px}}
+/* selector tipo píldora */
+.seg{border-radius:999px;border:1px solid rgba(140,180,255,.2);background:rgba(255,255,255,.04);padding:4px}
+.sg{border-radius:999px;font-weight:500}
+.sg[aria-pressed=true]{background:rgba(110,150,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.ct b{font-weight:500}
+.cs b{font-weight:300;font-size:22px}
+.hb.compact .cs b{font-size:17px}
+/* objetivos */
+.goal::before{display:none}
+.goal .ic{clip-path:none;border-radius:50%;background:rgba(100,145,255,.16);color:#a9c4ff}
+.goal .t{font-weight:500}
+.goal .ck{transform:none;border-radius:50%;width:28px;height:28px;margin-right:0;border:1.5px solid rgba(150,185,255,.45)}
+.goal .ck svg,.goal[aria-pressed=true] .ck svg{transform:none}
+.goal .ck svg{opacity:0}
+.goal[aria-pressed=true]{background:radial-gradient(70% 60% at 50% 118%,rgba(90,150,255,.8),rgba(50,100,255,.2) 55%,transparent 78%),radial-gradient(120% 90% at 50% -10%,#21448c 0%,#112758 50%,#0a1838 100%);border-color:rgba(160,195,255,.45);box-shadow:var(--rim),0 0 26px -6px rgba(70,130,255,.6)}
+.goal[aria-pressed=true] .ic{background:rgba(255,255,255,.16);color:#fff}
+.goal[aria-pressed=true] .ck{background:#dfe9ff;border-color:#dfe9ff;color:#0b1a3d}
+.goal[aria-pressed=true] .ck svg{opacity:1}
+/* pestañas */
+.tabs{background:rgba(5,12,32,.92);box-shadow:0 -1px 0 rgba(130,170,255,.18);backdrop-filter:blur(10px)}
+.tab[aria-selected=true]{color:#fff}
+.tab[aria-selected=true]::before{background:#7fa8ff;box-shadow:0 0 12px #5b8dff;left:38%;right:38%;height:3px;border-radius:3px}
+.tab[aria-selected=true] svg{filter:drop-shadow(0 0 6px rgba(120,160,255,.7))}
+/* ajustes */
+.perm .act{border-radius:999px;background:#e3ecff;color:#0b1a3d;box-shadow:0 0 16px rgba(110,150,255,.35)}
+.perm .ok{color:#9fd0ff}
+.sw{border-color:rgba(150,185,255,.35);background:rgba(255,255,255,.06)}
+.sw[aria-pressed=true]{background:#2f6bff;border-color:#7fa8ff;box-shadow:0 0 12px rgba(70,130,255,.6)}
+.sw[aria-pressed=true]::after{background:#fff}
+.time input{font-weight:300;font-size:18px;border-radius:12px;background:rgba(255,255,255,.06);border-color:rgba(150,185,255,.25)}
+.modo[aria-checked=true]{border-color:rgba(170,200,255,.6);background:radial-gradient(70% 60% at 50% 118%,rgba(90,150,255,.8),transparent 78%),radial-gradient(120% 90% at 50% -10%,#21448c,#0a1838);box-shadow:var(--rim),0 0 22px -6px rgba(70,130,255,.7)}
+.modo[aria-checked=true] b{color:#fff}
+.test{border-radius:18px}
+.note{background:radial-gradient(70% 55% at 50% 118%,rgba(255,77,94,.35),transparent 75%),radial-gradient(120% 90% at 50% -10%,#1b3876,#081432)}
+.note b{color:#ffb3bb}
+.toast{border-radius:18px;border-color:rgba(150,185,255,.35);background:radial-gradient(120% 120% at 50% 0%,#1b3876f2,#0b1838f2)}
+.alarmov{border-radius:inherit}
+.alring span{font-weight:200}
+.alin button{border-radius:999px}
+.sec h2{font-weight:500;letter-spacing:-.01em}
+.day .tr{background:rgba(255,255,255,.08)}
+@media(max-width:480px){.ttl{font-size:22px}.clock{font-size:19px}.sys{font-size:12.5px}}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
     <div>
-      <p class="sys"><i class="live"></i>Sistema espiritual · en línea</p>
+      <p class="sys"><i class="live"></i>Tu progreso espiritual · al día</p>
       <h1 class="ttl">Mi cuerpo espiritual</h1>
       <p class="hi" id="hi"></p>
     </div>
@@ -273,18 +356,18 @@ body{background:radial-gradient(50% 40% at 50% 18%,#06314a 0%,transparent 70%),r
           <defs>
             <clipPath id="bodyClip"><polygon id="clipPoly"/></clipPath>
             <clipPath id="litClip"><rect id="litRect" x="-40" y="600" width="300" height="700"/></clipPath>
-            <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="lq1" stop-color="#fff1c2" stop-opacity=".8"/><stop offset="1" id="lq2" stop-color="#ffb02e" stop-opacity=".82"/></linearGradient>
+            <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="lq1" stop-color="#cfe0ff" stop-opacity=".78"/><stop offset="1" id="lq2" stop-color="#2f6bff" stop-opacity=".88"/></linearGradient>
             <radialGradient id="plat" cx=".5" cy=".5" r=".5"><stop offset="0" id="pl1" stop-color="#7fe3ff" stop-opacity=".6"/><stop offset="1" id="pl2" stop-color="#7fe3ff" stop-opacity="0"/></radialGradient>
             <filter id="glow" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f3c5c" stop-opacity=".9"/><stop offset="1" stop-color="#06203a" stop-opacity=".85"/></linearGradient>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17346f" stop-opacity=".9"/><stop offset="1" stop-color="#091634" stop-opacity=".88"/></linearGradient>
             <filter id="soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
           </defs>
           <ellipse cx="100" cy="484" rx="96" ry="12" fill="url(#plat)"/>
           <ellipse cx="100" cy="484" rx="70" ry="7" fill="none" id="ring1" stroke="#7fe3ff" stroke-opacity=".55"/>
           <ellipse cx="100" cy="484" rx="104" ry="12" fill="none" id="ring2" stroke="#7fe3ff" stroke-opacity=".22" stroke-dasharray="3 6"/>
-          <polygon id="aura" fill="#7fe3ff" opacity=".16" filter="url(#soft)"/>
+          <polygon id="aura" fill="#4d86ff" opacity=".16" filter="url(#soft)"/>
           <polygon id="base" fill="url(#bodyGrad)"/>
-          <g id="faces" fill="#8fe6ff"></g>
+          <g id="faces" fill="#7fa8ff"></g>
           <g clip-path="url(#bodyClip)">
             <g id="liquid" transform="translate(0 600)">
               <path class="wave2" d="M-200 6q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V12.6H-200Z" id="w2" fill="#fff1c2" opacity=".35"/>
@@ -292,11 +375,11 @@ body{background:radial-gradient(50% 40% at 50% 18%,#06314a 0%,transparent 70%),r
               <rect x="-60" y="12" width="320" height="520" fill="url(#liq)"/>
             </g>
           </g>
-          <path id="mesh" fill="none" stroke="#8fe8ff" stroke-opacity=".55" stroke-width=".42" stroke-linejoin="round"/>
+          <path id="mesh" fill="none" stroke="#a9c4ff" stroke-opacity=".5" stroke-width=".42" stroke-linejoin="round"/>
           <path id="meshLit" fill="none" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".45" clip-path="url(#litClip)"/>
-          <g id="halos" fill="#9fefff" opacity=".22"></g>
-          <g id="dots" fill="#dcf8ff"></g>
-          <polygon id="outline" fill="none" stroke="#7fe3ff" stroke-width=".9" stroke-linejoin="round" filter="url(#glow)"/>
+          <g id="halos" fill="#8fb6ff" opacity=".22"></g>
+          <g id="dots" fill="#e6eeff"></g>
+          <polygon id="outline" fill="none" stroke="#78a6ff" stroke-width=".9" stroke-linejoin="round" filter="url(#glow)"/>
           <g id="labels"></g>
           <g id="shield">
             <circle cx="100" cy="150" r="40" fill="#ffd36b" opacity=".2"/>
@@ -437,19 +520,19 @@ function setLevel(f){target=f;if(reduce){cur=f;applyLevel(f);return}if(!raf)raf=
 function render(){
   const done=doneOf(sel),c=done.length,p=Math.round(c/N*100),L=LV(c),isToday=sel===todayKey(),rs=document.documentElement.style;
   rs.setProperty('--lvl',L.col);
-  const glow=c===0?'#7fe3ff':L.col;
+  const glow=c===N?'#cfe0ff':'#5b8dff';
   $('outline').setAttribute('stroke',glow);['ring1','ring2'].forEach(i=>$(i).setAttribute('stroke',glow));['pl1','pl2'].forEach(i=>$(i).setAttribute('stop-color',glow));$('aura').setAttribute('fill',glow);
-  $('lq1').setAttribute('stop-color',L.t);$('lq2').setAttribute('stop-color',L.b);$('w2').setAttribute('fill',L.t);
+  $('lq1').setAttribute('stop-color','#cfe0ff');$('lq2').setAttribute('stop-color','#2f6bff');$('w2').setAttribute('fill','#cfe0ff');
   setLevel(c/N);
   $('shield').classList.toggle('on',c===N);
   $('outline').classList.toggle('alarm',c<N&&isToday&&new Date().getHours()>=20);
   $('pct').innerHTML=p+'<small>%</small>';$('gArc').setAttribute('stroke-dashoffset',(276.46*(1-c/N)).toFixed(2));$('gArc').setAttribute('stroke',L.col);$('gArc').style.color=L.col;
   $('chip').innerHTML=(c===N?I_SH:I_AL).replace(/22/g,'15')+'<span></span>';$('chip').querySelector('span').textContent=L.n;
   $('cnt').textContent=c+'/'+N;$('cnt2').textContent=c+' de '+N+' objetivos';if(typeof updateNoon==='function')updateNoon();if(typeof updateTray==='function')updateTray(p,c);
-  document.querySelectorAll('.lb').forEach(g=>{const on=done.includes(g.dataset.id),col=on?'#ffd36b':'#7fe3ff';
+  document.querySelectorAll('.lb').forEach(g=>{const on=done.includes(g.dataset.id),col=on?'#ffffff':'#6f9cff';
     g.querySelector('path').setAttribute('stroke',col);g.querySelector('path').setAttribute('stroke-opacity',on?.9:.5);
     g.querySelector('.rg').setAttribute('stroke',col);g.querySelector('.dt').setAttribute('fill',col);
-    const ts=g.querySelectorAll('text');ts[0].setAttribute('fill',on?'#ffe7a6':'#d7f3ff');ts[1].setAttribute('fill',on?'#ffd36b':'#86a2bd');ts[1].textContent=on?'Cumplido':'Pendiente'});
+    const ts=g.querySelectorAll('text');ts[0].setAttribute('fill',on?'#ffffff':'#c9d8f5');ts[1].setAttribute('fill',on?'#9fd0ff':'#7f95bf');ts[1].textContent=on?'Cumplido':'Pendiente'});
   $('aIcon').innerHTML=c===N?I_SH:I_AL;
   $('aTitle').textContent=c===N?'Escudo activado':'Alerta: '+L.n.toLowerCase();
   $('aMsg').textContent=c===N?'Cumpliste todo. Tu cuerpo está lleno y protegido.':c/N>=.5?'Vas bien, pero aún no estás protegido. Te falta poco.':c>0?'Tu cuerpo está débil. Riesgo de posible fracaso si no completas tus objetivos.':'Cuerpo vacío. Empieza por un objetivo y deja que la luz suba.';
@@ -499,7 +582,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const MC=['E','F','M','A','M','J','J','A','S','O','N','D'],DC=['L','M','X','J','V','S','D'],DL=['lun','mar','mié','jue','vie','sáb','dom'];
 const hb=$('hb'),cfig=$('cfig'),csvg=$('chart');
 const avg=a=>{const v=a.filter(x=>x!==null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
-const colOf=v=>v>=100?'#ffd36b':v>=50?'#ffa23f':'#ff4d5e';
+const colOf=v=>v>=100?'#ffffff':v>=50?'#c3d6ff':'#86a9ff';
 function firstKey(){let f=todayKey();for(const k in days)if(doneOf(k).length&&k<f)f=k;return f}
 function series(){
   const t=todayKey(),fk=firstKey(),d=parse(sel),S={v:[],lab:[],long:[],keys:[],prev:[]};
@@ -527,17 +610,17 @@ function drawChart(){
   const S=series(),W=cfig.clientWidth,H=cfig.clientHeight;if(!W||!H)return;
   const cmp=W<240,n=S.v.length,pl=cmp?28:34,pr=cmp?8:12,pt=22,pb=24,iw=W-pl-pr,ih=H-pt-pb;
   const ip=cmp?8:12,X=i=>pl+ip+(n===1?(iw-2*ip)/2:(iw-2*ip)*i/(n-1)),Y=v=>pt+ih*(1-v/100),t=todayKey();
-  let h='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/></linearGradient><filter id="cgl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-  (cmp?[0,50,100]:[0,20,40,60,80,100]).forEach(v=>{h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#7fe3ff" stroke-opacity="'+(v===0?.28:.1)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#86a2bd" font-family="Inter,sans-serif">'+v+'</text>'});
+  let h='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d86ff" stop-opacity=".55"/><stop offset="1" stop-color="#4d86ff" stop-opacity="0"/></linearGradient><filter id="cgl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  (cmp?[0,50,100]:[0,20,40,60,80,100]).forEach(v=>{h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8fb0ff" stroke-opacity="'+(v===0?.28:.1)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#8ea6cf" font-family="Inter,sans-serif">'+v+'</text>'});
   if(!cmp)[20,40,60,80].forEach(v=>{});
   // líneas de picos por tramos continuos
   let runs=[],cur=[];S.v.forEach((v,i)=>{if(v===null){if(cur.length)runs.push(cur);cur=[]}else cur.push(i)});if(cur.length)runs.push(cur);
   runs.forEach(r=>{const line=r.map((i,j)=>(j?'L':'M')+X(i).toFixed(1)+' '+Y(S.v[i]).toFixed(1)).join('');
     h+='<path d="'+line+'L'+X(r[r.length-1]).toFixed(1)+' '+Y(0)+'L'+X(r[0]).toFixed(1)+' '+Y(0)+'Z" fill="url(#cg)"/>';
-    h+='<path d="'+line+'" fill="none" stroke="#7fe3ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="url(#cgl)"/>'});
+    h+='<path d="'+line+'" fill="none" stroke="#a9c4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="url(#cgl)"/>'});
   // hoy y día elegido
   const ti=cview==='ano'?(parse(t).getFullYear()===parse(sel).getFullYear()?parse(t).getMonth():-1):S.keys.indexOf(t);
-  if(ti>=0)h+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+pt+'" y2="'+Y(0)+'" stroke="#7fe3ff" stroke-opacity=".35" stroke-dasharray="3 4"/>';
+  if(ti>=0)h+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+pt+'" y2="'+Y(0)+'" stroke="#a9c4ff" stroke-opacity=".35" stroke-dasharray="3 4"/>';
   const si=cview==='ano'?parse(sel).getMonth():S.keys.indexOf(sel);
   // pico más alto
   let mx=-1,mi=-1;S.v.forEach((v,i)=>{if(v!==null&&v>mx){mx=v;mi=i}});
@@ -547,7 +630,7 @@ function drawChart(){
     h+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+r+'" fill="'+c+'" stroke="#071827" stroke-width="1.5"/>';
     const show=(!cmp&&n<=12&&v>0)||(i===mi&&v>0);
     if(show)h+='<text x="'+X(i)+'" y="'+(((S.v[i-1]??-1)>v&&(S.v[i+1]??-1)>v)?Y(v)+19:Y(v)-9)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+c+'" font-family="Inter,sans-serif">'+Math.round(v)+'%</text>'});
-  S.lab.forEach((l,i)=>{if(!l)return;if(cmp&&cview==='ano'&&i%2)return;h+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="'+(i===ti?'#7fe3ff':'#86a2bd')+'" font-weight="'+(i===ti?700:400)+'" font-family="Inter,sans-serif">'+l+'</text>'});
+  S.lab.forEach((l,i)=>{if(!l)return;if(cmp&&cview==='ano'&&i%2)return;h+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="'+(i===ti?'#ffffff':'#8ea6cf')+'" font-weight="'+(i===ti?700:400)+'" font-family="Inter,sans-serif">'+l+'</text>'});
   const cw=n>1?(iw-2*ip)/(n-1):iw;
   S.v.forEach((v,i)=>{h+='<rect class="hit" data-i="'+i+'" x="'+(X(i)-cw/2)+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/>'});
   csvg.innerHTML=h;
