@@ -8,3 +8,5 @@ App que llena un cuerpo de luz según cumples 6 objetivos diarios: leer la Bibli
 La APK se construye sola con GitHub Actions en cada cambio y queda en **Releases**.
 
 Créditos: ícono de manos orando de Phosphor Icons (MIT); fuentes Inter y Saira Semi Condensed (OFL) vía Fontsource.
+
+Rostro del asistente: modelo canónico de MediaPipe Face Mesh (Google), licencia Apache 2.0.
