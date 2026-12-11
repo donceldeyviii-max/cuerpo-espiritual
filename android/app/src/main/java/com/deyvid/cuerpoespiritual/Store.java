@@ -77,6 +77,17 @@ public final class Store {
         return o.toString();
     }
 
+    /** Listas guardadas por la página: "tareas" y "proyectos" (JSON). */
+    public static void saveBlob(Context c, String key, String json) {
+        if (key == null || !key.matches("^[a-z]{3,20}$") || json == null || json.length() > 400000) return;
+        prefs(c).edit().putString("b_" + key, json).apply();
+    }
+
+    public static String loadBlob(Context c, String key) {
+        if (key == null || !key.matches("^[a-z]{3,20}$")) return null;
+        return prefs(c).getString("b_" + key, null);
+    }
+
     /** Tipo de alarma: "vibrar" (por defecto), "suave" o "fuerte". */
     public static String alarmMode(Context c) {
         String m = prefs(c).getString("alarmMode", "vibrar");

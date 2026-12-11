@@ -12,6 +12,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -20,9 +22,24 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 /** Muestra la app (HTML) y le da acceso a alarmas, notificaciones y permisos. */
 public class MainActivity extends Activity {
     private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+
+    void jsTts(String state) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.onAndroidTts&&window.onAndroidTts('" + state + "')", null); });
+    }
+
+    void speak(String text) {
+        if (tts == null || !ttsReady || text == null) { jsTts("done"); return; }
+        tts.speak(text.length() > 3900 ? text.substring(0, 3900) : text, TextToSpeech.QUEUE_FLUSH, null, "resumen");
+    }
+
+    void stopSpeak() { if (tts != null) tts.stop(); jsTts("done"); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -40,6 +57,17 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(this), "Android");
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(new Locale("es", "CO"));
+            if (r < 0) r = tts.setLanguage(new Locale("es"));
+            ttsReady = r >= 0;
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { jsTts("start"); }
+                @Override public void onDone(String id) { jsTts("done"); }
+                @Override public void onError(String id) { jsTts("done"); }
+            });
+        });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
 
@@ -49,6 +77,12 @@ public class MainActivity extends Activity {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
     }
 
     @Override
@@ -76,6 +110,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getTimes() { return Store.times(a); }
         @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
+        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key)) Scheduler.scheduleNextTask(a); }
+        @JavascriptInterface public String loadBlob(String key) { return Store.loadBlob(a, key); }
+        @JavascriptInterface public void speak(String text) { if (a instanceof MainActivity) ((MainActivity) a).speak(text); }
+        @JavascriptInterface public void stopSpeak() { if (a instanceof MainActivity) ((MainActivity) a).stopSpeak(); }
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
         @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
 

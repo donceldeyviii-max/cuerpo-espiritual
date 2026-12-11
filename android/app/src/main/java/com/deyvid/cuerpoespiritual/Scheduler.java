@@ -63,6 +63,41 @@ public final class Scheduler {
             if (cal.getTimeInMillis() <= System.currentTimeMillis() + 1000) cal.add(Calendar.DAY_OF_YEAR, 1);
             setExact(c, cal.getTimeInMillis(), pi(c, KINDS[k], 100 + k), k == 2);
         }
+        scheduleNextTask(c);
+    }
+
+    /** Programa el aviso de la próxima tarea con hora (solo una a la vez). */
+    public static void scheduleNextTask(Context c) {
+        try {
+            String raw = Store.loadBlob(c, "tareas");
+            Intent i = new Intent(c, AlarmReceiver.class);
+            i.setAction("com.deyvid.cuerpoespiritual.TAREA");
+            long best = Long.MAX_VALUE;
+            String text = null;
+            if (raw != null) {
+                org.json.JSONArray a = new org.json.JSONArray(raw);
+                java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH", java.util.Locale.US);
+                long now = System.currentTimeMillis() + 1000;
+                for (int k = 0; k < a.length(); k++) {
+                    org.json.JSONObject t = a.getJSONObject(k);
+                    int h = t.optInt("h", -1);
+                    if (h < 0 || t.optBoolean("ok", false)) continue;
+                    java.util.Date d = f.parse(t.optString("d", "") + " " + (h < 10 ? "0" : "") + h);
+                    if (d == null) continue;
+                    long w = d.getTime();
+                    if (w > now && w < best) { best = w; text = t.optString("t", "Tarea"); }
+                }
+            }
+            if (text == null) {
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                am.cancel(PendingIntent.getBroadcast(c, 300, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                return;
+            }
+            i.putExtra("kind", "tarea");
+            i.putExtra("texto", text);
+            setExact(c, best, PendingIntent.getBroadcast(c, 300, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), false);
+        } catch (Exception ignored) {}
     }
 
     /** Alarma de prueba que suena en unos segundos. */

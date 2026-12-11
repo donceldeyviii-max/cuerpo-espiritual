@@ -18,6 +18,10 @@ public class AlarmReceiver extends BroadcastReceiver {
             case "prueba":
                 Notifier.fireAlarm(c);
                 break;
+            case "tarea":
+                String tx = intent.getStringExtra("texto");
+                Notifier.remind(c, "Es hora de tu tarea", tx == null ? "Revisa tus tareas de esta hora." : tx);
+                break;
             case "manana":
                 if (done < total) {
                     Notifier.remind(c, "Empieza el día con Dios",
