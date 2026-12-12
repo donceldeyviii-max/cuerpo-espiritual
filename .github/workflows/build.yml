@@ -22,8 +22,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Poner la llave de firma fija
+        env:
+          FIRMA_KEYSTORE: ${{ secrets.FIRMA_KEYSTORE }}
+        run: |
+          if [ -n "$FIRMA_KEYSTORE" ]; then echo "$FIRMA_KEYSTORE" | base64 -d > android/app/firma.keystore; echo "Firma fija lista"; else echo "::warning::Falta el secreto FIRMA_KEYSTORE: el APK saldrá con una firma distinta"; fi
+
       - name: Compilar
         working-directory: android
+        env:
+          FIRMA_PASS: ${{ secrets.FIRMA_PASS }}
         run: gradle assembleDebug --stacktrace
 
       - name: Preparar APK

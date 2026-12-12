@@ -112,6 +112,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
         @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key)) Scheduler.scheduleNextTask(a); }
         @JavascriptInterface public String loadBlob(String key) { return Store.loadBlob(a, key); }
+        /** Abre el menú de compartir para guardar la copia de seguridad (Drive, WhatsApp, notas...). */
+        @JavascriptInterface public void shareText(String text) {
+            a.runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "Copia de seguridad - Mi cuerpo espiritual");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                a.startActivity(Intent.createChooser(i, "Guardar copia de seguridad"));
+            });
+        }
         @JavascriptInterface public void speak(String text) { if (a instanceof MainActivity) ((MainActivity) a).speak(text); }
         @JavascriptInterface public void stopSpeak() { if (a instanceof MainActivity) ((MainActivity) a).stopSpeak(); }
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }

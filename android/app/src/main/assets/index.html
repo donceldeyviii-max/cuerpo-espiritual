@@ -419,6 +419,15 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 @keyframes tlIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.tab,.tab svg{transition:none}.tab[aria-selected=true] .tl{animation:none}}
 @media(max-width:370px){.tab[aria-selected=true]{flex-grow:1.5}.tab[aria-selected=true] .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+
+/* copia de seguridad */
+.note.bk{background:radial-gradient(70% 55% at 50% 118%,rgba(80,140,255,.3),transparent 75%),radial-gradient(120% 90% at 50% -10%,#1b3876,#081432);border-color:#4d7dff55}
+.bkbox{margin-top:12px;display:grid;gap:10px;padding:14px;border-radius:18px;border:1px solid #2a4c8a;background:#0a1838}
+.bkbox label{font-size:14px;color:#c9d8f5;font-weight:600}
+.bkbox textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #2f5596;background:#06102a;color:#e9f4ff;font:13px/1.4 ui-monospace,monospace;padding:10px;resize:vertical}
+.bkbox textarea:focus{outline:2px solid #8fb2ff;outline-offset:1px}
+.bkfile{display:flex;flex-direction:column;gap:6px;font-weight:500!important;color:var(--mute)!important}
+.bkfile input{color:#c9d8f5;font-size:13px}
 </style>
 </head>
 <body>
@@ -561,7 +570,17 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
       <div class="times" id="times"></div>
       <div class="tests"><button class="test" id="test">Probar alarma de mediodía</button><button class="test alt" id="test2">Probar aviso de antes del mediodía</button></div>
       <p class="hint" id="testMsg" hidden></p>
-    </section>
+       <div class="sec"><h2>Copia de seguridad</h2><span>Tus días, tareas y proyectos</span></div>
+       <div class="note hud bk">Al instalar una versión nueva de la app tus datos se quedan en el teléfono. Guarda una copia por si cambias de celular o desinstalas la app.</div>
+       <div class="tests"><button class="test" id="bkSave">Guardar copia</button><button class="test alt" id="bkLoad" aria-expanded="false" aria-controls="bkBox">Restaurar copia</button></div>
+       <div class="bkbox" id="bkBox" hidden>
+         <label for="bkTxt">Pega aquí el texto completo de tu copia</label>
+         <textarea id="bkTxt" rows="4" spellcheck="false" autocomplete="off"></textarea>
+         <label class="bkfile" id="bkFileL">o elige el archivo de la copia <input type="file" id="bkFile" accept=".json,application/json,text/plain"></label>
+         <button class="test" id="bkGo">Restaurar ahora</button>
+       </div>
+       <p class="hint" id="bkMsg" role="status" hidden></p>
+     </section>
     <p class="sync" id="sync">Guardando en este dispositivo.</p>
   </div>
 
@@ -1104,6 +1123,35 @@ function taskTick(mins){
     notify('Es hora de tu tarea: '+x.t+'.');if(ST.voz)Voice.say(['Es hora de tu tarea: '+x.t+'.'])});
 }
 
+/* ---------- Copia de seguridad ---------- */
+(()=>{
+  const KEYS=['cuerpo-asistente','cuerpo-horas','cuerpo-ajustes','cuerpo-avisos'];
+  const msg=t=>{const m=$('bkMsg');m.textContent=t;m.hidden=false};
+  let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+  const build=()=>{const ls={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)ls[k]=v});
+    return JSON.stringify({app:'mi-cuerpo-espiritual',v:1,fecha:new Date().toISOString(),dias:days,tareas:TAR,proyectos:PRO,ls})};
+  $('bkSave').addEventListener('click',()=>{const j=build();
+    if(AND&&AND.shareText){try{AND.shareText(j);msg('Elige dónde guardarla: Drive, WhatsApp o tus notas.')}catch(e){msg('No se pudo abrir el menú de compartir. Intenta de nuevo.')}return}
+    const fn='mi-cuerpo-espiritual-'+todayKey()+'.json';
+    if(DL){DL.save({filename:fn,data:j}).then(()=>msg('Copia guardada en tu equipo.')).catch(()=>msg('No se guardó la copia. Puedes intentarlo otra vez.'));return}
+    if(window.claude){msg('Guardar archivos no está disponible aquí. Usa "Restaurar copia" en otro equipo pegando el texto.');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=fn;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Copia descargada en tu equipo.')});
+  $('bkLoad').addEventListener('click',()=>{const b=$('bkBox');b.hidden=!b.hidden;$('bkLoad').setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('bkTxt').focus()});
+  if(AND)$('bkFileL').hidden=true;
+  $('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(t=>{$('bkTxt').value=t;msg('Archivo cargado. Toca "Restaurar ahora".')})});
+  let armed=0;
+  $('bkGo').addEventListener('click',()=>{
+    let d;try{d=JSON.parse($('bkTxt').value.trim())}catch(e){msg('Ese texto no es una copia completa. Pega todo el texto que guardaste, desde la primera llave hasta la última.');return}
+    if(!d||d.app!=='mi-cuerpo-espiritual'){msg('Ese texto no es una copia de Mi cuerpo espiritual.');return}
+    if(!armed){armed=setTimeout(()=>{armed=0;$('bkGo').textContent='Restaurar ahora'},6000);$('bkGo').textContent='Toca otra vez para restaurar';msg('La copia se sumará a tus días y reemplazará tus tareas y proyectos.');return}
+    clearTimeout(armed);armed=0;$('bkGo').textContent='Restaurar ahora';
+    let n=0;Object.keys(d.dias||{}).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){days[k]=valid(d.dias[k]);persist(k);n++}});saveLocal();
+    if(Array.isArray(d.tareas)){TAR=d.tareas.map(cleanTask).filter(Boolean);saveList('tareas')}
+    if(Array.isArray(d.proyectos)){PRO=d.proyectos.map(cleanProj).filter(Boolean);saveList('proyectos')}
+    Object.entries(d.ls||{}).forEach(([k,v])=>{if(KEYS.includes(k)&&typeof v==='string'){try{localStorage.setItem(k,v)}catch(e){}}});
+    msg('Copia restaurada: '+n+' días, '+TAR.length+' tareas y '+PRO.length+' proyectos. Recargando…');setTimeout(()=>location.reload(),1600)});
+})();
 /* ---------- Cara holográfica: busto 3D del usuario (modelo Meshy "Commander's Legacy") en puntos ---------- */
 const Face=(()=>{
   const cv=$('face'),ctx=cv.getContext('2d');

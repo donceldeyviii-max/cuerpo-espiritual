@@ -10,12 +10,27 @@ android {
         applicationId 'com.deyvid.cuerpoespiritual'
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
+    }
+
+    // Firma fija: GitHub pone la llave (secreto FIRMA_KEYSTORE) en firma.keystore antes de compilar.
+    // Así todas las versiones llevan la misma firma y Android instala encima conservando los datos.
+    def firma = file('firma.keystore')
+    signingConfigs {
+        fija {
+            if (firma.exists()) {
+                storeFile firma
+                storePassword System.getenv('FIRMA_PASS')
+                keyAlias 'cuerpo'
+                keyPassword System.getenv('FIRMA_PASS')
+            }
+        }
     }
 
     buildTypes {
-        release { minifyEnabled false }
+        debug { if (firma.exists()) signingConfig signingConfigs.fija }
+        release { minifyEnabled false; if (firma.exists()) signingConfig signingConfigs.fija }
     }
 
     compileOptions {
