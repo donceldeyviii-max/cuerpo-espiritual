@@ -436,10 +436,80 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .hero{contain:paint}
 .tab svg,.tab:hover svg{filter:none!important}
 .tab[aria-selected=true] svg{filter:none!important}
+
+/* ===== Gradient mesh: fondo de manchas de color suaves (azul, violeta, cian) ===== */
+:root{--glass:radial-gradient(60% 50% at 0% 0%,rgba(120,90,255,.22),transparent 70%),radial-gradient(55% 60% at 100% 10%,rgba(40,200,255,.14),transparent 70%),radial-gradient(70% 55% at 50% 118%,rgba(64,124,255,.55),rgba(40,90,255,.12) 55%,transparent 75%),radial-gradient(120% 90% at 50% -10%,#1b3876 0%,#0d1f4a 45%,#081432 100%)}
+.app{background:
+  radial-gradient(55% 38% at 8% 4%,rgba(76,110,255,.55),transparent 70%),
+  radial-gradient(45% 35% at 96% 14%,rgba(150,80,255,.42),transparent 70%),
+  radial-gradient(50% 32% at 0% 52%,rgba(20,170,230,.30),transparent 70%),
+  radial-gradient(55% 40% at 100% 70%,rgba(90,60,220,.38),transparent 72%),
+  radial-gradient(60% 35% at 40% 102%,rgba(40,110,255,.45),transparent 70%),
+  linear-gradient(180deg,#0a1640 0%,#060d2a 55%,#050a20 100%)!important}
+.mesh{position:absolute;inset:-20%;z-index:-1;pointer-events:none;opacity:.55;
+  background:radial-gradient(30% 22% at 30% 30%,rgba(110,140,255,.5),transparent 70%),radial-gradient(26% 20% at 72% 62%,rgba(170,100,255,.42),transparent 70%),radial-gradient(24% 18% at 20% 78%,rgba(40,200,255,.32),transparent 70%);
+  animation:meshMove 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes meshMove{0%{transform:translate3d(-4%,-3%,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.08)}100%{transform:translate3d(-2%,4%,0) scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.mesh{animation:none}}
+.app{isolation:isolate}
+
+/* ===== Tareas con calendario ===== */
+.tcal,.tday{border:1px solid rgba(130,170,255,.2);background:var(--glass);box-shadow:var(--rim);border-radius:26px}
+.tcal{padding:16px 14px 14px;margin-top:4px}
+.tch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tct{margin:0;font:800 22px/1 "Saira Semi Condensed",Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#eaf1ff}
+.tnb{min-height:40px;padding:0 14px;border-radius:14px;border:1px solid rgba(150,185,255,.28);background:linear-gradient(180deg,rgba(120,160,255,.16),rgba(60,100,220,.06));color:#dce7ff;font:600 14px Inter,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.tnb.ic{width:44px;padding:0;display:grid;place-items:center}
+.tnb:focus-visible,.cd:focus-visible,.hadd:focus-visible{outline:2px solid #8fb2ff;outline-offset:2px}
+.tmn{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.tmn b{font:600 19px Inter,sans-serif;color:#fff}
+.cwk,.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cwk span{text-align:center;font:600 12px Inter,sans-serif;color:#8ea6cf;padding-bottom:2px}
+.cd{position:relative;aspect-ratio:1/.86;min-height:40px;border-radius:12px;border:1px solid rgba(150,185,255,.14);background:rgba(10,22,60,.55);color:#e6eeff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 15px Inter,sans-serif;cursor:pointer;transition:background-color .2s,border-color .2s}
+.cd.empty{border:0;background:none}
+.cd.past b{opacity:.55}
+.cd:hover{border-color:rgba(150,185,255,.4)}
+.cd.today{border:2px solid #7fa8ff;box-shadow:0 0 14px rgba(90,140,255,.45)}
+.cd.sel{background:radial-gradient(80% 70% at 50% 115%,rgba(120,170,255,.95),rgba(60,110,255,.5) 60%,rgba(40,80,220,.3));border-color:#cfe0ff;color:#fff;box-shadow:0 0 18px rgba(90,140,255,.55)}
+.cd.sel b{opacity:1}
+.cd .dots{display:flex;gap:3px;height:5px}
+.cd .dots i{width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 5px var(--c)}
+.cd .dots i.ok{opacity:.4}
+.tday{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px;margin-top:12px;padding:14px 8px 14px 16px;align-items:start}
+.tdn{font:200 58px/1 Inter,sans-serif;color:#fff;letter-spacing:-.02em}
+.tdw{font:600 18px Inter,sans-serif;color:#fff;margin-top:8px}
+.tdm{font:400 14px Inter,sans-serif;color:#b7c7e6}
+.tds{margin-top:12px;font:600 13px Inter,sans-serif;color:#9fd0ff}
+.tds.none{color:#7fa8ff}
+.tday .hlist{margin:0;max-height:360px;overflow-y:auto;border:0;border-radius:16px;background:none;scrollbar-width:thin;scrollbar-color:#5b8dff transparent;padding-right:6px}
+.tday .hr{grid-template-columns:64px minmax(0,1fr);min-height:58px;padding:4px 0;border-top:1px solid rgba(130,170,255,.1);position:relative}
+.tday .hr:first-child{border-top:0}
+.tday .hl{font:600 13px/1.15 Inter,sans-serif;color:#cfdcf7;padding-left:10px;text-align:left}
+.tday .hl small{display:block;font-size:10.5px;color:#8ea6cf;font-weight:500;margin-top:1px}
+.tday .hr.now::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:#7fa8ff;box-shadow:0 0 10px #5b8dff}
+.tday .hr.now .hl{color:#a9c8ff}
+.tday .hr.past .hl{opacity:.55}
+.tday .hc{min-height:46px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(150,185,255,.1);padding:4px;display:grid;gap:4px;align-content:center}
+.tday .hr.now .hc{background:rgba(90,140,255,.12);border-color:rgba(150,185,255,.3)}
+.tday .hadd{width:100%;min-height:38px;border:0;background:none;color:rgba(170,200,255,.45);font-size:20px;border-radius:12px;cursor:pointer}
+.tday .hadd:hover{background:rgba(120,160,255,.1);color:#cfe0ff}
+.tal{font:600 13px Inter,sans-serif;color:#b7c7e6}
+.tadd{margin-top:12px}
+@media(max-width:380px){.tday{grid-template-columns:84px minmax(0,1fr);padding-left:12px}.tdn{font-size:46px}.tdw{font-size:16px}.cd{font-size:14px;min-height:36px}}
+
+/* día de tareas en celular: encabezado arriba y horario a lo ancho */
+.tday{grid-template-columns:1fr;padding:16px 10px 12px 14px;gap:10px}
+.tdl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;align-items:end}
+.tdn{grid-row:1/4;font-size:56px}
+.tdw{margin-top:0}
+.tds{margin-top:2px}
+.tday .hl{padding-left:12px}
+.tk .tt{overflow-wrap:break-word;hyphens:auto}
+@media(min-width:620px){.tday{grid-template-columns:120px minmax(0,1fr)}.tdl{display:block}.tdn{font-size:58px}.tdw{margin-top:8px}.tds{margin-top:12px}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app"><div class="mesh" aria-hidden="true"></div>
   <header class="bar">
     <div>
       <p class="sys"><i class="live"></i>Tu progreso espiritual · al día</p>
@@ -538,12 +608,33 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
       </div>
     </section>
     <section class="view" id="vTar" hidden>
-      <div class="sec" style="margin-top:4px"><h2>Tareas por hora</h2><span id="tarSum"></span></div>
+      <div class="tcal">
+        <div class="tch">
+          <h2 class="tct">Tareas</h2>
+          <button class="tnb" id="cHoy" type="button">Hoy</button>
+        </div>
+        <div class="tmn">
+          <button class="tnb ic" id="cPrev" type="button" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <b id="cMon" aria-live="polite">Mes</b>
+          <button class="tnb ic" id="cNext" type="button" aria-label="Mes siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="cwk" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="cgrid" id="cGrid" role="grid" aria-label="Calendario de tareas"></div>
+      </div>
+      <div class="tday">
+        <div class="tdl">
+          <div class="tdn" id="tdN">1</div>
+          <div class="tdw" id="tdW">Lunes</div>
+          <div class="tdm" id="tdM">Enero</div>
+          <div class="tds" id="tarSum">Sin tareas</div>
+        </div>
+        <div class="hlist" id="hList"></div>
+      </div>
       <form class="tadd" id="tAdd" autocomplete="off">
-        <input id="tIn" maxlength="120" placeholder="Nueva tarea…" aria-label="Nueva tarea">
+        <label class="tal" for="tIn" id="tAddL">Nueva tarea</label>
+        <input id="tIn" maxlength="120" placeholder="Escribe la tarea…">
         <div class="trow"><select id="tHr" aria-label="Hora de la tarea"></select><div class="tcols" id="tCols" aria-label="Color"></div><button class="tgo" type="submit">Agregar</button></div>
       </form>
-      <div class="hlist" id="hList"></div>
     </section>
     <section class="view" id="vPro" hidden>
       <div class="sec" style="margin-top:4px"><h2>Proyectos</h2><span id="proSum"></span></div>
@@ -749,7 +840,7 @@ $('goals').addEventListener('click',e=>{const b=e.target.closest('.goal');if(b)t
 $('labels').addEventListener('click',e=>{const g=e.target.closest('.lb');if(g)toggle(g.dataset.id)});
 function show(t){tab=t;const V={hoy:'vHoy',tar:'vTar',pro:'vPro',asi:'vAsi',aj:'vAj'},T={hoy:'tHoy',tar:'tTar',pro:'tPro',asi:'tAsi',aj:'tAj'};
   Object.keys(V).forEach(k=>{$(V[k]).hidden=k!==t;$(T[k]).setAttribute('aria-selected',k===t)});$('scroll').scrollTop=0;
-  if(t==='aj'&&typeof renderAj==='function')renderAj();if(t==='tar'&&typeof renderTar==='function'){renderTar.did=0;renderTar()}if(t==='pro'&&typeof renderPro==='function')renderPro();
+  if(t==='aj'&&typeof renderAj==='function')renderAj();if(t==='tar'&&typeof renderTar==='function'){renderTar.done=0;renderTar()}if(t==='pro'&&typeof renderPro==='function')renderPro();
   if(typeof Face==='object'){if(t==='asi'){renderAsi();Face.start()}else Face.stop()}}
 $('tHoy').addEventListener('click',()=>show('hoy'));
 $('tTar').addEventListener('click',()=>show('tar'));
@@ -1067,24 +1158,47 @@ let tCol=COLS[0];
 $('tHr').innerHTML='<option value="-1">Sin hora</option>'+Array.from({length:H1-H0+1},(_,i)=>H0+i).map(h=>'<option value="'+h+'">'+hLab(h)+'</option>').join('');
 $('tCols').innerHTML=COLS.map(c=>'<button type="button" class="cdot" data-c="'+c+'" style="--c:'+c+'" aria-label="Color" aria-pressed="'+(c===tCol)+'"></button>').join('');
 $('tCols').addEventListener('click',e=>{const b=e.target.closest('.cdot');if(!b)return;tCol=b.dataset.c;$('tCols').querySelectorAll('.cdot').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-function defaultHour(){const n=new Date();return sel===todayKey()?Math.min(H1,Math.max(H0,n.getHours()+1)):9}
+let tSel=todayKey(),cMon=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+function defaultHour(){const n=new Date();return tSel===todayKey()?Math.min(H1,Math.max(H0,n.getHours()+1)):9}
 $('tAdd').addEventListener('submit',e=>{
   e.preventDefault();const v=$('tIn').value.trim();if(!v)return;
-  TAR.push({id:uid(),d:sel,h:+$('tHr').value,t:v.slice(0,120),c:tCol,ok:false});
+  TAR.push({id:uid(),d:tSel,h:+$('tHr').value,t:v.slice(0,120),c:tCol,ok:false});
   $('tIn').value='';saveList('tareas');renderTar();toast('Tarea agregada'+(+$('tHr').value>=0?' '+hSay(+$('tHr').value):'')+'.');
 });
 function taskHTML(t){return '<div class="tk'+(t.ok?' ok':'')+'" style="--c:'+t.c+'"><button class="tck" data-tk="'+esc(t.id)+'" aria-pressed="'+t.ok+'" aria-label="Marcar como hecha"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button><span class="tt">'+esc(t.t)+'</span><button class="tx" data-tx="'+esc(t.id)+'" aria-label="Borrar tarea">×</button></div>'}
-function renderTar(){
-  const day=TAR.filter(t=>t.d===sel),now=new Date(),isT=sel===todayKey(),nh=now.getHours();
-  const pend=day.filter(t=>!t.ok).length,done=day.length-pend,f=fLong.format(parse(sel));
-  $('tarSum').textContent=(isT?'Hoy':f.charAt(0).toUpperCase()+f.slice(1).split(',')[0])+' · '+pend+' pendiente'+(pend===1?'':'s')+(done?' · '+done+' hecha'+(done===1?'':'s'):'');
-  let h='';const sin=day.filter(t=>t.h<0);
-  if(sin.length)h+='<div class="hr"><div class="hl">Sin hora</div><div class="hc">'+sin.map(taskHTML).join('')+'</div></div>';
-  for(let x=H0;x<=H1;x++){const ts=day.filter(t=>t.h===x),cur=isT&&x===nh,past=isT&&x<nh;
-    h+='<div class="hr'+(cur?' now':'')+(past?' past':'')+'" data-h="'+x+'"><div class="hl">'+hLab(x)+(cur?'<small>Ahora</small>':'')+'</div><div class="hc">'+ts.map(taskHTML).join('')+(ts.length?'':'<button class="hadd" data-ha="'+x+'" aria-label="Agregar tarea '+hSay(x)+'">+</button>')+'</div></div>'}
-  $('hList').innerHTML=h;
-  if(isT){const r=$('hList').querySelector('.hr.now');if(r&&!renderTar.did){renderTar.did=1;setTimeout(()=>r.scrollIntoView({block:'center'}),60)}}
+const fMon=new Intl.DateTimeFormat('es',{month:'long',year:'numeric'}),fWdL=new Intl.DateTimeFormat('es',{weekday:'long'}),fMo=new Intl.DateTimeFormat('es',{month:'long'});
+const capi=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const h12=h=>((h%12)||12)+':00',ap=h=>h%24<12?'a. m.':'p. m.';
+function renderCal(){
+  const y=cMon.getFullYear(),m=cMon.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),tk=todayKey();
+  $('cMon').textContent=capi(fMon.format(first).replace(' de ',' '));
+  const by={};TAR.forEach(t=>{(by[t.d]=by[t.d]||[]).push(t)});
+  let g='';for(let i=0;i<off;i++)g+='<span class="cd empty" aria-hidden="true"></span>';
+  for(let d=1;d<=n;d++){const k=keyOf(new Date(y,m,d)),ts=by[k]||[],dots=ts.slice(0,3).map(t=>'<i style="--c:'+t.c+'"'+(t.ok?' class="ok"':'')+'></i>').join('');
+    const lbl=fLong.format(new Date(y,m,d))+(ts.length?', '+ts.length+(ts.length===1?' tarea':' tareas'):'');
+    g+='<button type="button" class="cd'+(k===tk?' today':'')+(k===tSel?' sel':'')+(k<tk?' past':'')+'" data-k="'+k+'" aria-label="'+lbl+'" aria-pressed="'+(k===tSel)+'"><b>'+d+'</b><span class="dots">'+dots+'</span></button>'}
+  $('cGrid').innerHTML=g;
 }
+function renderTar(){
+  renderCal();
+  const day=TAR.filter(t=>t.d===tSel),now=new Date(),isT=tSel===todayKey(),nh=now.getHours(),dt=parse(tSel);
+  const pend=day.filter(t=>!t.ok).length,done=day.length-pend;
+  $('tdN').textContent=dt.getDate();$('tdW').textContent=capi(fWdL.format(dt));$('tdM').textContent=capi(fMo.format(dt))+' '+dt.getFullYear();
+  $('tarSum').textContent=day.length?(pend+' pendiente'+(pend===1?'':'s')+(done?' · '+done+' hecha'+(done===1?'':'s'):'')):'Sin tareas';
+  $('tarSum').classList.toggle('none',!day.length);
+  $('tAddL').textContent='Nueva tarea · '+(isT?'hoy':fLong.format(dt));
+  let h='';const sin=day.filter(t=>t.h<0);
+  if(sin.length)h+='<div class="hr"><div class="hl">Sin<br>hora</div><div class="hc">'+sin.map(taskHTML).join('')+'</div></div>';
+  for(let x=H0;x<=H1;x++){const ts=day.filter(t=>t.h===x),cur=isT&&x===nh,past=isT&&x<nh;
+    h+='<div class="hr'+(cur?' now':'')+(past?' past':'')+'" data-h="'+x+'"><div class="hl">'+h12(x)+' –<br>'+h12(x+1)+'<small>'+ap(x+1)+'</small></div><div class="hc">'+ts.map(taskHTML).join('')+(ts.length?'':'<button class="hadd" data-ha="'+x+'" aria-label="Agregar tarea '+hSay(x)+'"><span aria-hidden="true">+</span></button>')+'</div></div>'}
+  $('hList').innerHTML=h;
+  if(!renderTar.done||renderTar.done!==tSel){renderTar.done=tSel;const r=$('hList').querySelector('.hr.now')||$('hList').querySelector('.hr .tk');
+    if(r)setTimeout(()=>{const L=$('hList');L.scrollTop=Math.max(0,r.closest('.hr').offsetTop-L.clientHeight/2+30)},40);else $('hList').scrollTop=0}
+}
+$('cGrid').addEventListener('click',e=>{const b=e.target.closest('.cd[data-k]');if(!b)return;tSel=b.dataset.k;$('tHr').value=defaultHour();renderTar()});
+$('cPrev').addEventListener('click',()=>{cMon=new Date(cMon.getFullYear(),cMon.getMonth()-1,1);renderCal()});
+$('cNext').addEventListener('click',()=>{cMon=new Date(cMon.getFullYear(),cMon.getMonth()+1,1);renderCal()});
+$('cHoy').addEventListener('click',()=>{tSel=todayKey();const d=new Date();cMon=new Date(d.getFullYear(),d.getMonth(),1);$('tHr').value=defaultHour();renderTar()});
 $('hList').addEventListener('click',e=>{
   const c=e.target.closest('[data-tk]'),x=e.target.closest('[data-tx]'),a=e.target.closest('[data-ha]');
   if(c){const t=TAR.find(t=>t.id===c.dataset.tk);if(t){t.ok=!t.ok;saveList('tareas');renderTar()}}
