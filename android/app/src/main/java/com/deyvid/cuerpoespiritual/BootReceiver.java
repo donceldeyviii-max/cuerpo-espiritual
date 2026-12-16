@@ -10,5 +10,6 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         Notifier.ensureChannels(c);
         Scheduler.scheduleAll(c);
+        CuerpoWidget.refreshAll(c);
     }
 }

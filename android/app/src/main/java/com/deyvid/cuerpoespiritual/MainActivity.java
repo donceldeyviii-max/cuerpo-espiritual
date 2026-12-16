@@ -104,13 +104,13 @@ public class MainActivity extends Activity {
         Bridge(Activity a) { this.a = a; }
 
         @JavascriptInterface public void saveDay(String key, String csv) {
-            if (key != null && key.matches("^\\d{4}-\\d{2}-\\d{2}$")) Store.saveDay(a, key, csv);
+            if (key != null && key.matches("^\\d{4}-\\d{2}-\\d{2}$")) { Store.saveDay(a, key, csv); CuerpoWidget.refreshAll(a); }
         }
         @JavascriptInterface public String loadDays() { return Store.allDaysJson(a); }
         @JavascriptInterface public String getTimes() { return Store.times(a); }
         @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
-        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key)) Scheduler.scheduleNextTask(a); }
+        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key)) { Scheduler.scheduleNextTask(a); CuerpoWidget.refreshAll(a); } }
         @JavascriptInterface public String loadBlob(String key) { return Store.loadBlob(a, key); }
         /** Abre el menú de compartir para guardar la copia de seguridad (Drive, WhatsApp, notas...). */
         @JavascriptInterface public void shareText(String text) {

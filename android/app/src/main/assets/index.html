@@ -428,6 +428,14 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .bkbox textarea:focus{outline:2px solid #8fb2ff;outline-offset:1px}
 .bkfile{display:flex;flex-direction:column;gap:6px;font-weight:500!important;color:var(--mute)!important}
 .bkfile input{color:#c9d8f5;font-size:13px}
+
+/* ===== Estabilidad en celulares: menos capas mezcladas y filtros animados (evita puntos negros) ===== */
+.app::after{display:none!important}
+.tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(28,48,104,.97),rgba(12,24,60,.97))!important}
+.bw{contain:paint;will-change:transform;transform:translateZ(0)}
+.hero{contain:paint}
+.tab svg,.tab:hover svg{filter:none!important}
+.tab[aria-selected=true] svg{filter:none!important}
 </style>
 </head>
 <body>
@@ -478,7 +486,7 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
           <polygon id="base" fill="url(#bodyGrad)"/>
           <g id="faces" fill="#7fa8ff"></g>
           <g clip-path="url(#bodyClip)">
-            <g id="liquid" transform="translate(0 600)"><path id="wBack" fill="url(#liq)" opacity=".5"/><path id="wFront" fill="url(#liq)"/><path id="wShade" fill="url(#liqH)"/><path id="wLine" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" filter="url(#lineGlow)"/></g>
+            <g id="liquid" transform="translate(0 600)"><path id="wBack" fill="url(#liq)" opacity=".5"/><path id="wFront" fill="url(#liq)"/><path id="wShade" fill="url(#liqH)"/><path id="wGlow" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".22" stroke-linecap="round"/><path id="wLine" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></g>
           </g>
           <path id="mesh" fill="none" stroke="#a9c4ff" stroke-opacity=".5" stroke-width=".42" stroke-linejoin="round"/>
           <path id="meshLit" fill="none" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".45" clip-path="url(#litClip)"/>
@@ -658,7 +666,7 @@ const I_SH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 
 /* nivel animado */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cur=0,target=0,vel=0,raf=null,lastT=0,slosh=0;
+let cur=0,target=0,vel=0,raf=null,lastT=0,slosh=0,lastCol='',lastDraw=0;
 /* color del líquido según el nivel: rojo abajo, amarillo en medio, verde lleno */
 const LQS=[[0,[255,42,58]],[.3,[255,92,30]],[.55,[255,206,31]],[.8,[176,255,46]],[1,[51,255,92]]];
 function lqCol(f){f=Math.max(0,Math.min(1,f));for(let i=1;i<LQS.length;i++){if(f<=LQS[i][0]){const[a,ca]=LQS[i-1],[b,cb]=LQS[i],t=(f-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*t))}}return LQS[LQS.length-1][1]}
@@ -668,12 +676,12 @@ function applyLevel(f,t){
   const shown=Math.max(f,.035),y=(BOT+10)-(BOT-TOP+26)*shown;
   $('liquid').setAttribute('transform','translate(0 '+y.toFixed(2)+')');$('litRect').setAttribute('y',(y+7).toFixed(2));
   const amp=3.2+slosh*10,tilt=Math.sin(t*3.2)*slosh*.05,top=surf(t,amp,tilt,0),bot='L260 640L-60 640Z';
-  $('wFront').setAttribute('d',top+bot);$('wShade').setAttribute('d',top+bot);$('wLine').setAttribute('d',top);
+  $('wFront').setAttribute('d',top+bot);$('wShade').setAttribute('d',top+bot);$('wLine').setAttribute('d',top);$('wGlow').setAttribute('d',top);
   $('wBack').setAttribute('d',surf(t+.7,amp*1.2,-tilt,1.7).replace(/(-?\d+\.?\d*)$/,'$1')+bot);$('wBack').setAttribute('transform','translate(0 -3)');
-  const c=lqCol(f);
+  const c=lqCol(f),key=c.join(',');if(key===lastCol)return;lastCol=key;
   $('lq0').setAttribute('stop-color',rgb(mixc(c,[255,255,255],.62)));$('lq1').setAttribute('stop-color',rgb(c));
   $('lq2').setAttribute('stop-color',rgb(mixc(c,[0,0,0],.45)));$('lq3').setAttribute('stop-color',rgb(mixc(c,[0,0,0],.78)));
-  $('wLine').setAttribute('stroke',rgb(mixc(c,[255,255,255],.7)));
+  const lc=rgb(mixc(c,[255,255,255],.7));$('wLine').setAttribute('stroke',lc);$('wGlow').setAttribute('stroke',rgb(c));
   const g=rgb(c);$('aura').setAttribute('fill',g);$('aura').setAttribute('opacity',(.18+.3*f).toFixed(2));
   $('outline').setAttribute('stroke',rgb(mixc(c,[160,190,255],.45)));
   ['ring1','ring2'].forEach(i=>$(i).setAttribute('stroke',g));['pl1','pl2'].forEach(i=>$(i).setAttribute('stop-color',g));
@@ -684,6 +692,7 @@ function step(now){
   if(reduce){cur=target;vel=0}else{vel+=(target-cur)*dt*9;vel*=Math.pow(.0015,dt);cur+=vel*dt*6;}
   slosh+=(Math.min(1,Math.abs(vel)*12)-slosh)*Math.min(1,dt*3);
   if(document.hidden||tab!=='hoy')return;
+  if(now-lastDraw<33&&Math.abs(target-cur)<.002)return;lastDraw=now;
   applyLevel(cur,reduce?0:now/1000);
 }
 function setLevel(f){target=f;if(!raf)raf=requestAnimationFrame(step)}
@@ -792,7 +801,7 @@ function drawChart(){
   let runs=[],cur=[];S.v.forEach((v,i)=>{if(v===null){if(cur.length)runs.push(cur);cur=[]}else cur.push(i)});if(cur.length)runs.push(cur);
   runs.forEach(r=>{const line=r.map((i,j)=>(j?'L':'M')+X(i).toFixed(1)+' '+Y(S.v[i]).toFixed(1)).join('');
     h+='<path d="'+line+'L'+X(r[r.length-1]).toFixed(1)+' '+Y(0)+'L'+X(r[0]).toFixed(1)+' '+Y(0)+'Z" fill="url(#cg)"/>';
-    h+='<path d="'+line+'" fill="none" stroke="#a9c4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="url(#cgl)"/>'});
+    h+='<path d="'+line+'" fill="none" stroke="#7fa6ff" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="'+line+'" fill="none" stroke="#a9c4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'});
   // hoy y día elegido
   const ti=cview==='ano'?(parse(t).getFullYear()===parse(sel).getFullYear()?parse(t).getMonth():-1):S.keys.indexOf(t);
   if(ti>=0)h+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+pt+'" y2="'+Y(0)+'" stroke="#a9c4ff" stroke-opacity=".35" stroke-dasharray="3 4"/>';

@@ -1,0 +1,241 @@
+package com.deyvid.cuerpoespiritual;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.widget.RemoteViews;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+/** Widget de la pantalla de inicio: nivel de hoy, gráfica de 7 días y tareas una por una. */
+public class CuerpoWidget extends AppWidgetProvider {
+    static final String ACTION_REFRESH = "com.deyvid.cuerpoespiritual.WIDGET_REFRESH";
+    private static final String[] LETTERS = {"D", "L", "M", "X", "J", "V", "S"};
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        for (int id : ids) update(c, m, id);
+        scheduleNext(c);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
+        update(c, m, id);
+    }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        super.onReceive(c, i);
+        if (ACTION_REFRESH.equals(i.getAction())) refreshAll(c);
+    }
+
+    @Override
+    public void onDisabled(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(refreshIntent(c));
+    }
+
+    /** La app lo llama cuando cambian los objetivos o las tareas. */
+    public static void refreshAll(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, CuerpoWidget.class));
+            if (ids == null || ids.length == 0) return;
+            for (int id : ids) update(c, m, id);
+            scheduleNext(c);
+        } catch (Exception ignored) {}
+    }
+
+    private static PendingIntent refreshIntent(Context c) {
+        Intent i = new Intent(c, CuerpoWidget.class).setAction(ACTION_REFRESH);
+        return PendingIntent.getBroadcast(c, 7, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Se actualiza al empezar cada hora para que la tarea actual quede de primera. */
+    private static void scheduleNext(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Calendar n = Calendar.getInstance();
+        n.add(Calendar.HOUR_OF_DAY, 1);
+        n.set(Calendar.MINUTE, 0);
+        n.set(Calendar.SECOND, 5);
+        n.set(Calendar.MILLISECOND, 0);
+        am.set(AlarmManager.RTC, n.getTimeInMillis(), refreshIntent(c));
+    }
+
+    static int levelColor(int count) {
+        if (count >= Store.IDS.length) return 0xFF3DFF6E;
+        if (count * 2 >= Store.IDS.length) return 0xFFFFD23F;
+        return 0xFFFF3B4E;
+    }
+
+    static void update(Context c, AppWidgetManager m, int id) {
+        int count = Store.countToday(c);
+        int total = Store.IDS.length;
+        int pct = Math.round(count * 100f / total);
+        int col = levelColor(count);
+
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_cuerpo);
+        v.setTextViewText(R.id.w_pct, String.valueOf(pct));
+        v.setTextViewText(R.id.w_count, count + "/" + total + " objetivos");
+        String chip;
+        int bg;
+        if (count >= total) { chip = "Seguro"; bg = R.drawable.chip_green; }
+        else if (count * 2 >= total) { chip = "Estado débil"; bg = R.drawable.chip_yellow; }
+        else { chip = "Posible fracaso"; bg = R.drawable.chip_red; }
+        v.setTextViewText(R.id.w_chip, chip);
+        v.setTextColor(R.id.w_chip, col);
+        v.setInt(R.id.w_chip, "setBackgroundResource", bg);
+
+        // Tamaño real del widget para dibujar la gráfica nítida
+        Bundle o = m.getAppWidgetOptions(id);
+        float d = c.getResources().getDisplayMetrics().density;
+        int wDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        int hDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        if (wDp <= 0) wDp = 300;
+        if (hDp <= 0) hDp = 200;
+        int chartWdp = Math.max(120, wDp - 28);
+        int chartHdp = Math.max(56, hDp - 28 - 52 - 66 - 6);
+        float scale = Math.min(d, 900f / chartWdp);
+        Bitmap chart = drawChart(c, Math.round(chartWdp * scale), Math.round(chartHdp * scale), scale, col);
+        v.setImageViewBitmap(R.id.w_chart, chart);
+
+        // Tareas una por una
+        Intent svc = new Intent(c, WidgetTasksService.class);
+        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        svc.setData(Uri.parse("cuerpo://widget/" + id));
+        v.setRemoteAdapter(R.id.w_flip, svc);
+        v.setEmptyView(R.id.w_flip, R.id.w_empty);
+
+        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pOpen = PendingIntent.getActivity(c, 11, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        v.setOnClickPendingIntent(R.id.w_root, pOpen);
+        v.setOnClickPendingIntent(R.id.w_chart, pOpen);
+        v.setOnClickPendingIntent(R.id.w_empty, pOpen);
+        Intent tpl = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pTpl = PendingIntent.getActivity(c, 12, tpl, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+        v.setPendingIntentTemplate(R.id.w_flip, pTpl);
+
+        m.updateAppWidget(id, v);
+        m.notifyAppWidgetViewDataChanged(id, R.id.w_flip);
+    }
+
+    /** Gráfica de pico de los últimos 7 días, con el estilo azul de la app. */
+    static Bitmap drawChart(Context c, int w, int h, float s, int levelCol) {
+        Bitmap b = Bitmap.createBitmap(Math.max(w, 10), Math.max(h, 10), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        float[] val = new float[7];
+        String[] lab = new String[7];
+        Calendar day = Calendar.getInstance();
+        day.add(Calendar.DAY_OF_MONTH, -6);
+        for (int i = 0; i < 7; i++) {
+            val[i] = Store.doneOn(c, f.format(day.getTime())).size() / (float) Store.IDS.length;
+            lab[i] = LETTERS[day.get(Calendar.DAY_OF_WEEK) - 1];
+            day.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        float left = 26 * s, right = w - 12 * s, top = 22 * s, bottom = h - 20 * s;
+        if (bottom - top < 20 * s) top = Math.max(4 * s, bottom - 20 * s);
+
+        Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);
+        grid.setColor(0x22A9C4FF);
+        grid.setStrokeWidth(1 * s);
+        Paint axis = new Paint(Paint.ANTI_ALIAS_FLAG);
+        axis.setColor(0xFF8FA6D8);
+        axis.setTextSize(9 * s);
+        for (int g = 0; g <= 2; g++) {
+            float y = bottom - (bottom - top) * g / 2f;
+            cv.drawLine(left, y, right, y, grid);
+            String t = g == 0 ? "0" : g == 1 ? "50" : "100";
+            cv.drawText(t, 2 * s, y + 3 * s, axis);
+        }
+
+        float[] xs = new float[7], ys = new float[7];
+        for (int i = 0; i < 7; i++) {
+            xs[i] = left + (right - left) * i / 6f;
+            ys[i] = bottom - (bottom - top) * val[i];
+        }
+        Path line = new Path();
+        line.moveTo(xs[0], ys[0]);
+        for (int i = 1; i < 7; i++) line.lineTo(xs[i], ys[i]);
+        Path area = new Path(line);
+        area.lineTo(xs[6], bottom);
+        area.lineTo(xs[0], bottom);
+        area.close();
+
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setShader(new LinearGradient(0, top, 0, bottom, 0x804D86FF, 0x084D86FF, Shader.TileMode.CLAMP));
+        cv.drawPath(area, fill);
+
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glow.setStyle(Paint.Style.STROKE);
+        glow.setStrokeJoin(Paint.Join.ROUND);
+        glow.setStrokeCap(Paint.Cap.ROUND);
+        glow.setStrokeWidth(7 * s);
+        glow.setColor(0x407FA6FF);
+        cv.drawPath(line, glow);
+        Paint ln = new Paint(glow);
+        ln.setStrokeWidth(2.2f * s);
+        ln.setColor(0xFFA9C4FF);
+        cv.drawPath(line, ln);
+
+        Paint dotF = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dotF.setColor(0xFF0B1A3A);
+        Paint dotS = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dotS.setStyle(Paint.Style.STROKE);
+        dotS.setStrokeWidth(1.8f * s);
+        dotS.setColor(0xFFA9C4FF);
+        for (int i = 0; i < 6; i++) {
+            cv.drawCircle(xs[i], ys[i], 3.2f * s, dotF);
+            cv.drawCircle(xs[i], ys[i], 3.2f * s, dotS);
+        }
+        // Hoy: punto grande con el color del nivel
+        Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        halo.setColor((levelCol & 0x00FFFFFF) | 0x40000000);
+        cv.drawCircle(xs[6], ys[6], 9 * s, halo);
+        Paint today = new Paint(Paint.ANTI_ALIAS_FLAG);
+        today.setColor(levelCol);
+        cv.drawCircle(xs[6], ys[6], 4.6f * s, today);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(1.6f * s);
+        ring.setColor(Color.WHITE);
+        cv.drawCircle(xs[6], ys[6], 4.6f * s, ring);
+
+        Paint big = new Paint(Paint.ANTI_ALIAS_FLAG);
+        big.setColor(Color.WHITE);
+        big.setTextSize(11 * s);
+        big.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        big.setTextAlign(Paint.Align.RIGHT);
+        String pctTxt = Math.round(val[6] * 100) + "%";
+        float ty = Math.max(top - 6 * s + 11 * s, ys[6] - 11 * s);
+        cv.drawText(pctTxt, xs[6] + 4 * s, ty, big);
+
+        Paint dl = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dl.setTextSize(10 * s);
+        dl.setTextAlign(Paint.Align.CENTER);
+        for (int i = 0; i < 7; i++) {
+            dl.setColor(i == 6 ? Color.WHITE : 0xFF8FA6D8);
+            dl.setTypeface(i == 6 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            cv.drawText(lab[i], xs[i], h - 5 * s, dl);
+        }
+        return b;
+    }
+}
