@@ -31,7 +31,7 @@ public class CuerpoWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) update(c, m, id);
-        scheduleNext(c);
+        try { scheduleNext(c); } catch (Throwable ignored) {}
     }
 
     @Override
@@ -85,7 +85,17 @@ public class CuerpoWidget extends AppWidgetProvider {
         return 0xFFFF3B4E;
     }
 
+    /** Nunca deja el widget roto: si algo falla, lo muestra sin la gráfica. */
     static void update(Context c, AppWidgetManager m, int id) {
+        try {
+            m.updateAppWidget(id, build(c, m, id, true));
+        } catch (Throwable t) {
+            try { m.updateAppWidget(id, build(c, m, id, false)); } catch (Throwable ignored) {}
+        }
+        try { m.notifyAppWidgetViewDataChanged(id, R.id.w_flip); } catch (Throwable ignored) {}
+    }
+
+    static RemoteViews build(Context c, AppWidgetManager m, int id, boolean withChart) {
         int count = Store.countToday(c);
         int total = Store.IDS.length;
         int pct = Math.round(count * 100f / total);
@@ -117,9 +127,13 @@ public class CuerpoWidget extends AppWidgetProvider {
         if (hDp <= 0) hDp = 200;
         int chartWdp = Math.max(120, wDp - 28);
         int chartHdp = Math.max(56, hDp - 28 - 52 - 66 - 6);
-        float scale = Math.min(d, 900f / chartWdp);
-        Bitmap chart = drawChart(c, Math.round(chartWdp * scale), Math.round(chartHdp * scale), scale, col);
-        v.setImageViewBitmap(R.id.w_chart, chart);
+        // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
+        chartHdp = Math.min(chartHdp, 260);
+        float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
+        if (withChart) {
+            Bitmap chart = drawChart(c, Math.round(chartWdp * scale), Math.round(chartHdp * scale), scale, col);
+            v.setImageViewBitmap(R.id.w_chart, chart);
+        }
 
         // Tareas una por una
         Intent svc = new Intent(c, WidgetTasksService.class);
@@ -139,8 +153,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         Intent add = new Intent(c, AddTaskActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-        m.updateAppWidget(id, v);
-        m.notifyAppWidgetViewDataChanged(id, R.id.w_flip);
+        return v;
     }
 
     /** Gráfica de pico de los últimos 7 días, con el estilo azul de la app. */

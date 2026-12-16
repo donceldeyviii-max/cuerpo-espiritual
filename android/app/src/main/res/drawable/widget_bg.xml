@@ -11,7 +11,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="26dp" />
-            <gradient android:type="radial" android:gradientRadius="75%"
+            <gradient android:type="radial" android:gradientRadius="230dp"
                 android:centerX="0.08" android:centerY="0.02"
                 android:startColor="#994C6EFF" android:endColor="#004C6EFF" />
         </shape>
@@ -19,7 +19,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="26dp" />
-            <gradient android:type="radial" android:gradientRadius="70%"
+            <gradient android:type="radial" android:gradientRadius="210dp"
                 android:centerX="0.98" android:centerY="0.12"
                 android:startColor="#7A9650FF" android:endColor="#009650FF" />
         </shape>
@@ -27,7 +27,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="26dp" />
-            <gradient android:type="radial" android:gradientRadius="60%"
+            <gradient android:type="radial" android:gradientRadius="170dp"
                 android:centerX="0.0" android:centerY="0.65"
                 android:startColor="#5214AAE6" android:endColor="#0014AAE6" />
         </shape>
@@ -35,7 +35,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="26dp" />
-            <gradient android:type="radial" android:gradientRadius="80%"
+            <gradient android:type="radial" android:gradientRadius="250dp"
                 android:centerX="0.55" android:centerY="1.1"
                 android:startColor="#8C2E6EFF" android:endColor="#002E6EFF" />
         </shape>
