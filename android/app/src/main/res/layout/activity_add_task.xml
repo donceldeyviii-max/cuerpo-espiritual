@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Nueva tarea"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/at_sub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Para hoy"
+        android:textColor="#B8C8EC"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/at_text"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/field_bg"
+        android:hint="Escribe la tarea…"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLength="120"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#8FA6D8"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:labelFor="@+id/at_hour"
+        android:text="Hora"
+        android:textColor="#B8C8EC"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+    <Spinner
+        android:id="@+id/at_hour"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/field_bg"
+        android:popupBackground="@drawable/widget_item"
+        android:spinnerMode="dropdown" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Color"
+        android:textColor="#B8C8EC"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+    <LinearLayout
+        android:id="@+id/at_cols"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/at_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/btn_ghost"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="Cancelar"
+            android:textAllCaps="false"
+            android:textColor="#DCE7FF"
+            android:textSize="15sp" />
+        <Button
+            android:id="@+id/at_ok"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/btn_primary"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="Agregar"
+            android:textAllCaps="false"
+            android:textColor="#0B1A3D"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

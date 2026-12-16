@@ -95,13 +95,18 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_pct, String.valueOf(pct));
         v.setTextViewText(R.id.w_count, count + "/" + total + " objetivos");
         String chip;
-        int bg;
-        if (count >= total) { chip = "Seguro"; bg = R.drawable.chip_green; }
-        else if (count * 2 >= total) { chip = "Estado débil"; bg = R.drawable.chip_yellow; }
-        else { chip = "Posible fracaso"; bg = R.drawable.chip_red; }
-        v.setTextViewText(R.id.w_chip, chip);
+        int bg, bgDim;
+        if (count >= total) { chip = "Seguro"; bg = R.drawable.chip_green; bgDim = R.drawable.chip_green; }
+        else if (count * 2 >= total) { chip = "Estado débil"; bg = R.drawable.chip_yellow; bgDim = R.drawable.chip_yellow; }
+        else { chip = "Posible fracaso"; bg = R.drawable.chip_red; bgDim = R.drawable.chip_red_dim; }
+        boolean blink = count * 2 < total;
+        v.setTextViewText(R.id.w_chip, "● " + chip);
         v.setTextColor(R.id.w_chip, col);
         v.setInt(R.id.w_chip, "setBackgroundResource", bg);
+        // Luz apagada del parpadeo; si no hay peligro las dos caras son iguales y no parpadea
+        v.setTextViewText(R.id.w_chip2, (blink ? "○ " : "● ") + chip);
+        v.setTextColor(R.id.w_chip2, blink ? (col & 0x00FFFFFF) | 0x88000000 : col);
+        v.setInt(R.id.w_chip2, "setBackgroundResource", bgDim);
 
         // Tamaño real del widget para dibujar la gráfica nítida
         Bundle o = m.getAppWidgetOptions(id);
@@ -131,6 +136,8 @@ public class CuerpoWidget extends AppWidgetProvider {
         Intent tpl = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pTpl = PendingIntent.getActivity(c, 12, tpl, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
         v.setPendingIntentTemplate(R.id.w_flip, pTpl);
+        Intent add = new Intent(c, AddTaskActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         m.updateAppWidget(id, v);
         m.notifyAppWidgetViewDataChanged(id, R.id.w_flip);

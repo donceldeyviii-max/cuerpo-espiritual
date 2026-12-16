@@ -506,6 +506,12 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .tday .hl{padding-left:12px}
 .tk .tt{overflow-wrap:break-word;hyphens:auto}
 @media(min-width:620px){.tday{grid-template-columns:120px minmax(0,1fr)}.tdl{display:block}.tdn{font-size:58px}.tdw{margin-top:8px}.tds{margin-top:12px}}
+
+/* círculos de color perfectos */
+.tcols{flex:1 1 auto;min-width:0;flex-wrap:wrap}
+.cdot{flex:none;width:30px;height:30px;min-width:30px;aspect-ratio:1/1;box-sizing:border-box}
+.cd .dots i{flex:none;aspect-ratio:1/1}
+.trow .tgo{flex:1 0 100%}
 </style>
 </head>
 <body>
@@ -1116,7 +1122,7 @@ $('test').addEventListener('click',()=>{
   setTimeout(()=>{notify('PRUEBA · ALERTA: se acerca una derrota y un gran dolor.');openAlarm('mediodia')},3000);
 });
 $('test2').addEventListener('click',()=>{$('testMsg').textContent='El aviso de prueba sale en 3 segundos.';$('testMsg').hidden=false;setTimeout(()=>{notify('PRUEBA · Falta poco para el mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('antes')},3000)});
-window.onAndroidResume=()=>{if(tab==='aj')renderAj();render()};
+window.onAndroidResume=()=>{if(AND&&AND.loadBlob){try{const a=JSON.parse(AND.loadBlob('tareas')||'null');if(Array.isArray(a)){TAR=a.map(cleanTask).filter(Boolean);writeLS('cuerpo-tareas',TAR)}}catch(e){}}if(tab==='aj')renderAj();render();if(tab==='tar')renderTar()};
 
 /* =====================================================================
    Tareas por hora · Proyectos · Asistente con cara que narra
@@ -1195,6 +1201,7 @@ function renderTar(){
   if(!renderTar.done||renderTar.done!==tSel){renderTar.done=tSel;const r=$('hList').querySelector('.hr.now')||$('hList').querySelector('.hr .tk');
     if(r)setTimeout(()=>{const L=$('hList');L.scrollTop=Math.max(0,r.closest('.hr').offsetTop-L.clientHeight/2+30)},40);else $('hList').scrollTop=0}
 }
+$('tHr').value=defaultHour();
 $('cGrid').addEventListener('click',e=>{const b=e.target.closest('.cd[data-k]');if(!b)return;tSel=b.dataset.k;$('tHr').value=defaultHour();renderTar()});
 $('cPrev').addEventListener('click',()=>{cMon=new Date(cMon.getFullYear(),cMon.getMonth()-1,1);renderCal()});
 $('cNext').addEventListener('click',()=>{cMon=new Date(cMon.getFullYear(),cMon.getMonth()+1,1);renderCal()});

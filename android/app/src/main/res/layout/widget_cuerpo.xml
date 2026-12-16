@@ -60,19 +60,42 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/w_chip"
+        <!-- La luz del aviso parpadea: el ViewFlipper alterna la versión encendida y la apagada -->
+        <ViewFlipper
+            android:id="@+id/w_chipf"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/chip_red"
-            android:paddingStart="10dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="4dp"
-            android:text="Posible fracaso"
-            android:textColor="#FF3B4E"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:autoStart="true"
+            android:flipInterval="700"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out">
+            <TextView
+                android:id="@+id/w_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/chip_red"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="● Posible fracaso"
+                android:textColor="#FF3B4E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_chip2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/chip_red_dim"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="● Posible fracaso"
+                android:textColor="#80FF3B4E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </ViewFlipper>
     </LinearLayout>
 
     <ImageView
@@ -84,27 +107,46 @@
         android:contentDescription="Gráfica de los últimos 7 días"
         android:scaleType="fitXY" />
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="58dp"
-        android:layout_marginTop="8dp">
-        <AdapterViewFlipper
-            android:id="@+id/w_flip"
-            android:layout_width="match_parent"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:autoStart="true"
-            android:flipInterval="4500"
-            android:loopViews="true"
-            android:inAnimation="@animator/w_in"
-            android:outAnimation="@animator/w_out" />
+            android:layout_weight="1">
+            <AdapterViewFlipper
+                android:id="@+id/w_flip"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoStart="true"
+                android:flipInterval="4500"
+                android:loopViews="true"
+                android:inAnimation="@animator/w_in"
+                android:outAnimation="@animator/w_out" />
+            <TextView
+                android:id="@+id/w_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_item"
+                android:gravity="center"
+                android:text="Sin tareas para hoy"
+                android:textColor="#B8C8EC"
+                android:textSize="13sp" />
+        </FrameLayout>
         <TextView
-            android:id="@+id/w_empty"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/widget_item"
+            android:id="@+id/w_add"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_plus"
+            android:contentDescription="Agregar tarea"
+            android:fontFamily="sans-serif-light"
             android:gravity="center"
-            android:text="Sin tareas para hoy"
-            android:textColor="#B8C8EC"
-            android:textSize="13sp" />
-    </FrameLayout>
+            android:includeFontPadding="false"
+            android:text="+"
+            android:textColor="#FFFFFF"
+            android:textSize="34sp" />
+    </LinearLayout>
 </LinearLayout>

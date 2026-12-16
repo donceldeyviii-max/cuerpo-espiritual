@@ -43,6 +43,15 @@
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
 
+        <activity
+            android:name=".AddTaskActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="Nueva tarea"
+            android:taskAffinity="com.deyvid.cuerpoespiritual.agregar"
+            android:theme="@style/AddTaskTheme"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
         <receiver android:name=".CuerpoWidget" android:exported="true" android:label="Mi cuerpo espiritual">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
