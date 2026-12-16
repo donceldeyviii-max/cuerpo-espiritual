@@ -59,9 +59,6 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
         </receiver>
 
-        <service android:name=".WidgetTasksService" android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
-
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

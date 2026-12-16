@@ -15,7 +15,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
 import android.graphics.Typeface;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
@@ -92,7 +91,6 @@ public class CuerpoWidget extends AppWidgetProvider {
         } catch (Throwable t) {
             try { m.updateAppWidget(id, build(c, m, id, false)); } catch (Throwable ignored) {}
         }
-        try { m.notifyAppWidgetViewDataChanged(id, R.id.w_flip); } catch (Throwable ignored) {}
     }
 
     static RemoteViews build(Context c, AppWidgetManager m, int id, boolean withChart) {
@@ -135,21 +133,28 @@ public class CuerpoWidget extends AppWidgetProvider {
             v.setImageViewBitmap(R.id.w_chart, chart);
         }
 
-        // Tareas una por una
-        Intent svc = new Intent(c, WidgetTasksService.class);
-        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
-        svc.setData(Uri.parse("cuerpo://widget/" + id));
-        v.setRemoteAdapter(R.id.w_flip, svc);
-        v.setEmptyView(R.id.w_flip, R.id.w_empty);
-
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pOpen = PendingIntent.getActivity(c, 11, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.w_root, pOpen);
         v.setOnClickPendingIntent(R.id.w_chart, pOpen);
         v.setOnClickPendingIntent(R.id.w_empty, pOpen);
-        Intent tpl = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pTpl = PendingIntent.getActivity(c, 12, tpl, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-        v.setPendingIntentTemplate(R.id.w_flip, pTpl);
+        // Tareas una por una: se agregan dentro del ViewFlipper (sin servicio, funciona en Xiaomi)
+        v.removeAllViews(R.id.w_flip);
+        java.util.List<TaskItems.Item> items = TaskItems.load(c);
+        int n = Math.min(items.size(), 10);
+        for (int i = 0; i < n; i++) {
+            TaskItems.Item t = items.get(i);
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_task);
+            r.setTextViewText(R.id.t_when, t.when);
+            r.setTextViewText(R.id.t_title, t.title);
+            r.setTextColor(R.id.t_dot, t.color);
+            r.setTextColor(R.id.t_when, t.done ? 0xFF3DFF6E : (t.when.contains("Atrasada") ? 0xFFFF8A95 : 0xFF8FB2FF));
+            r.setTextColor(R.id.t_title, t.done ? 0xFF9FB3DA : Color.WHITE);
+            r.setTextViewText(R.id.t_num, (i + 1) + "/" + n);
+            r.setOnClickPendingIntent(R.id.t_root, pOpen);
+            v.addView(R.id.w_flip, r);
+        }
+        v.setViewVisibility(R.id.w_empty, n == 0 ? android.view.View.VISIBLE : android.view.View.GONE);
         Intent add = new Intent(c, AddTaskActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 

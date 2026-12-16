@@ -116,17 +116,17 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1">
-            <AdapterViewFlipper
+            <ViewFlipper
                 android:id="@+id/w_flip"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autoStart="true"
                 android:flipInterval="4500"
-                android:loopViews="true"
-                android:inAnimation="@animator/w_in"
-                android:outAnimation="@animator/w_out" />
+                android:inAnimation="@anim/w_in"
+                android:outAnimation="@anim/w_out" />
             <TextView
                 android:id="@+id/w_empty"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@drawable/widget_item"
