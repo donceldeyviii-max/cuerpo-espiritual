@@ -580,10 +580,10 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .hform button{height:48px;padding:0 20px;border:0;border-radius:999px;background:#9fe2ff;color:#04122e;font:600 15px Inter,sans-serif}
 
 /* cara de ánimo sobre la cabeza */
-.mood{display:none;position:absolute;left:50%;top:0;width:44px;height:44px;margin-left:-22px;z-index:2;pointer-events:none;transition:color .5s}
+.mood{display:none;position:absolute;left:50%;top:0;width:28px;height:28px;margin-left:-14px;z-index:2;pointer-events:none;transition:color .5s}
 .hero.gl .mood{display:block;animation:moodF 3.6s ease-in-out infinite}
 .mood svg{display:block;width:100%;height:100%}
-.mood b{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);font:600 13px Inter,sans-serif;white-space:nowrap}
+.mood b{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);font:500 12px Inter,sans-serif;white-space:nowrap}
 .mood .oj{transform-origin:24px 20px;animation:ojo 4.4s infinite}
 @keyframes moodF{50%{transform:translateY(-4px)}}
 @keyframes ojo{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
@@ -896,7 +896,7 @@ const Body3D=(()=>{
   const V='#version 300 es\nprecision highp float;',F='#version 300 es\nprecision highp float;out vec4 o;';
   const SRC={
     body:[V+CAM+'in vec3 a,n;in vec3 b;uniform float uY;out vec3 vP,vN,vB,vW;void main(){vP=a;vN=ry(n,uY);vB=b;vec3 w=ry(a,uY);vW=w;gl_Position=cam(w);}',
-      F+`in vec3 vP,vN,vB,vW;uniform float uL,uT,uA,uB;uniform vec3 uK;
+      F+`in vec3 vP,vN,vB,vW;uniform float uL,uT,uA;uniform vec3 uK;
       void main(){vec3 N=normalize(vN);float df=max(dot(N,normalize(vec3(-.45,.5,.75))),0.),d2=max(dot(N,normalize(vec3(.8,.1,.35))),0.),fr=pow(1.-clamp(N.z,0.,1.),2.2);
       float sf=uL+uA*(sin(vW.x*24.+uT*2.1)*.55+sin(vW.z*28.-uT*1.6+vW.x*9.)*.45),d=sf-vP.y,in_=smoothstep(-.002,.002,d);
       vec3 dry=vec3(.035,.09,.25)+vec3(.09,.24,.62)*df+vec3(.05,.2,.5)*d2*.5+vec3(.25,.6,1.)*fr*.75;
@@ -905,15 +905,13 @@ const Body3D=(()=>{
       vec3 g=fwidth(vB),e=smoothstep(vec3(0.),g*1.25,vB);float ln=1.-min(min(e.x,e.y),e.z);
       c=mix(c,mix(vec3(.5,.74,1.),mix(uK,vec3(1.),.72),in_),ln*mix(.42,.5,in_));
       float s=exp(-abs(d)*150.),s2=exp(-abs(d)*26.);c+=mix(uK,vec3(1.),.75)*s*.95+uK*s2*.35;
-      float hb=exp(-dot(vP-vec3(.02,.745,-.008),vP-vec3(.02,.745,-.008))*620.);c+=vec3(1.,.22,.32)*hb*uB;float al=.94;o=vec4(c*al,al);}`],
+      float al=.94;o=vec4(c*al,al);}`],
     rib:[V+CAM+'in vec3 a;in vec4 c;in vec3 m;uniform float uT,uL;uniform vec3 uK;out vec4 vC;void main(){vec3 p=ry(a,m.x*uT);float f=1.;if(m.z>0.){float k=fract(uT*.11);p.y=k*1.04;f=sin(k*3.1416);}vC=vec4(mix(c.rgb,uK,m.y),c.a*f);gl_Position=cam(p);}',
       F+'in vec4 vC;void main(){o=vec4(vC.rgb*vC.a,0.);}'],
     grid:[V+CAM+'in vec2 a;out vec2 v;void main(){v=a;float t=a.x*1.25;gl_Position=cam(vec3(sin(t)*1.45,a.y*1.5-.12,.55-cos(t)*1.45));gl_Position.z=.95*gl_Position.w;}',
       F+'in vec2 v;void main(){vec2 u=vec2((v.x+1.)*8.,v.y*11.),g=fwidth(u),d=abs(fract(u-.5)-.5)/g;float l=1.-min(min(d.x,d.y)/1.15,1.);float f=smoothstep(1.,.45,abs(v.x))*smoothstep(0.,.18,v.y)*smoothstep(1.,.45,v.y);vec3 c=mix(vec3(.12,.36,1.),vec3(.2,.2,.95),v.y);o=vec4(c*l*f*.5,0.);}'],
     glow:[V+CAM+'in vec3 a;in vec2 q;in vec4 s;in float k;uniform float uT;uniform vec3 uK;out vec2 v;out vec4 vC;void main(){v=q;vec4 p=cam(a);float w=p.w;p.xy+=q*s.xy*uS*2./uR;vC=vec4(mix(vec3(.15,.75,1.),uK,k),s.z*(.72+.28*sin(uT*1.3+s.w)));gl_Position=p;}',
       F+'in vec2 v;in vec4 vC;void main(){float r=exp(-dot(v,v)*4.5)-.0111;o=vec4(vC.rgb*max(r,0.)*vC.a,0.);}'],
-    heart:[V+CAM+'in vec3 a,n;uniform float uY,uB;out vec3 vN;out float vY;void main(){float k=.047*(1.+uB*.17);vec3 w=ry(vec3(.021,.742,-.035)+a*k,uY);vN=ry(n,uY);vY=a.y;gl_Position=cam(w);}',
-      F+'in vec3 vN;in float vY;uniform float uB;void main(){vec3 N=normalize(vN);float d=max(dot(N,normalize(vec3(-.5,.6,.7))),0.),r=pow(1.-clamp(N.z,0.,1.),2.),s=pow(max(dot(N,normalize(vec3(-.35,.45,.85))),0.),24.);vec3 c=vec3(.5,.02,.08)+vec3(.62,.1,.16)*d+vec3(1.,.35,.45)*r*.8+vec3(1.,.8,.85)*s*.75+vec3(.3,.04,.07)*uB;o=vec4(c*.96,.96);}'],
     pt:[V+CAM+'in vec4 a;in float z;uniform float uT,uY,uM,uD;uniform vec3 uK;uniform float uL;out vec4 vC;void main(){vec3 p=a.xyz;float al;if(uM>.5){p=ry(p*1.004,uY);float w=step(p.y,uL);vC=vec4(mix(vec3(.75,.88,1.),mix(uK,vec3(1.),.8),w),.75);gl_Position=cam(p);gl_Position.z-=.004;gl_PointSize=z*uD;}else{float k=a.w;if(k>0.){float h=fract(p.y+uT*k*.05);p.y=h*1.25;al=smoothstep(0.,.1,h)*smoothstep(1.,.5,h);p=ry(p,uT*.12*k);}else{p=ry(p,uT*.02);al=.55+.45*sin(uT*1.7+p.x*40.);}vC=vec4(mix(vec3(.2,.8,1.),vec3(1.),step(1.9,z)),al*.9);gl_Position=cam(p);gl_PointSize=z*uD;}}',
       F+'in vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;float r=smoothstep(1.,.25,length(q));o=vec4(vC.rgb*vC.a*r,0.);}']};
   function prog(k){const[v,f]=SRC[k],p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(k+': '+gl.getShaderInfoLog(o));gl.attachShader(p,o)}
@@ -927,8 +925,6 @@ const Body3D=(()=>{
     const b=[],BC=[[1,0,0],[0,1,0],[0,0,1]];for(let i=0;i<tri.length;i++){const j=tri[i]*3;b.push(p16[j]/2e4,p16[j+1]/2e4,p16[j+2]/2e4,n8[j]/127,n8[j+1]/127,n8[j+2]/127,...BC[i%3])}
     BF.body=mesh('body',b,[['a',3],['n',3],['b',3]]);
     const d=[],seen=new Set();for(let i=0;i<nv;i++){const j=i*3,y=p16[j+1]/2e4,ce=[0,1,2].map(k=>Math.floor(p16[j+k]/(y>.86?760:620))).join();if(seen.has(ce))continue;seen.add(ce);d.push(p16[j]/2e4,y,p16[j+2]/2e4,0,i%9===0?2.7:1.5)}BF.dots=mesh('pt',d,[['a',4],['z',1]]);
-    {const nu=44,nv2=14,pt=(i,j)=>{const t=i/nu*6.28318,f=(j/nv2-.5)*3.14159,s=Math.cos(f),x=Math.pow(Math.sin(t),3),y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16;return[x*s,(y+.12)*s-.05,Math.sin(f)*.62]},H=[],nr=(i,j)=>{const a=pt(i,j),e=.02,b=pt(i+e,j),c=pt(i,j+e),u=b.map((v,k)=>v-a[k]),w=c.map((v,k)=>v-a[k]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n);if(l<1e-7){n=[a[0]*.4,a[1]*.4,a[2]];l=Math.hypot(...n)}n=n.map(v=>v/l);return n[0]*a[0]+n[1]*a[1]+n[2]*a[2]<0?n.map(v=>-v):n};
-     for(let i=0;i<nu;i++)for(let j=0;j<nv2;j++)[[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]].forEach(([a,b])=>H.push(...pt(i+a,j+b),...nr(i+a,Math.min(nv2-.05,Math.max(.05,j+b)))));BF.heart=mesh('heart',H,[['a',3],['n',3]])}
     /* plataforma */
     const r=[],quad=(p,c,m)=>{[0,1,2,0,2,3].forEach(i=>r.push(...p[i],...c,...m))};
     const pol=(R0,t,y)=>[Math.cos(t)*R0,y,Math.sin(t)*R0];
@@ -952,9 +948,9 @@ const Body3D=(()=>{
     BF.pts=mesh('pt',s,[['a',4],['z',1]]);
   }
   function size(){const hr=hero.getBoundingClientRect(),bw=svg.parentNode.getBoundingClientRect();if(!hr.width||!bw.width)return;dpr=Math.min(2,window.devicePixelRatio||1);W=hr.width;H=hr.height;const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-    S=Math.min((bw.height-72)/1.08,bw.width/.5);const top=bw.top-hr.top,mid=top+Math.max(60,(bw.height-S*1.07)*.62)+S*.547;$('mood').style.top=(mid-S*.547-top-54)+'px';C=[bw.left-hr.left+bw.width/2,mid];
+    S=Math.min((bw.height-54)/1.08,bw.width/.5);const top=bw.top-hr.top,mid=top+Math.max(44,(bw.height-S*1.07)*.6)+S*.547;$('mood').style.top=(mid-S*.547-top-36)+'px';C=[bw.left-hr.left+bw.width/2,mid];
     /* el escudo SEGURO queda sobre el pecho */
-    const k=Math.min(bw.width/(svg.viewBox.baseVal.width||244),bw.height/500),y=(C[1]-top-S*.06)/k-(bw.height/k-500)/2;$('shield').style.translate='0 '+(y-162).toFixed(1)+'px'}
+    const k=Math.min(bw.width/(svg.viewBox.baseVal.width||244),bw.height/500),y=(C[1]-top-S*.27)/k-(bw.height/k-500)/2;$('shield').style.translate='0 '+(y-162).toFixed(1)+'px'}
   function init(){try{gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)return false;build();ok=true;size();return true}catch(e){console.warn('3D',e);gl=null;ok=false;return false}}
   function use(k,t,col,f){const p=PR[k],u=p.u;gl.useProgram(p.p);gl.uniform2f(u.uR,W,H);gl.uniform2f(u.uC,C[0],C[1]);gl.uniform1f(u.uS,S);gl.uniform1f(u.uP,.2);if(u.uT)gl.uniform1f(u.uT,t);if(u.uK)gl.uniform3f(u.uK,col[0]/255,col[1]/255,col[2]/255);if(u.uL)gl.uniform1f(u.uL,f);if(u.uY)gl.uniform1f(u.uY,yaw);return u}
   function draw(f,sl,t,dt,col){
@@ -964,8 +960,7 @@ const Body3D=(()=>{
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);
     const go=(m,mode)=>{gl.bindVertexArray(m.vao);gl.drawArrays(mode,0,m.n)};
     gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    const u=use('body',t,col,lv);gl.uniform1f(u.uA,.006+sl*.022);const T=60/(Body3D.bpm||64),q=(t%T)/T,bt=Math.exp(-q*9)+.55*Math.exp(-Math.abs(q-.28)*16);gl.uniform1f(u.uB,.2+.75*bt);go(BF.body,gl.TRIANGLES);gl.depthFunc(gl.ALWAYS);gl.depthMask(false);{const e=use('heart',t,col,lv);gl.uniform1f(e.uB,bt)}
-    {const m=BF.heart;gl.bindVertexArray(m.vao);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.drawArrays(gl.TRIANGLES,0,m.n);gl.disable(gl.CULL_FACE)}gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE);
+    const u=use('body',t,col,lv);gl.uniform1f(u.uA,.006+sl*.022);go(BF.body,gl.TRIANGLES);gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
     use('grid',t,col,lv);go(BF.grid,gl.TRIANGLES);use('glow',t,col,lv);go(BF.glow,gl.TRIANGLES);use('rib',t,col,lv);go(BF.rib,gl.TRIANGLES);
     let w=use('pt',t,col,lv);gl.uniform1f(w.uD,dpr);gl.uniform1f(w.uM,1);go(BF.dots,gl.POINTS);gl.uniform1f(w.uM,0);go(BF.pts,gl.POINTS);
   }
