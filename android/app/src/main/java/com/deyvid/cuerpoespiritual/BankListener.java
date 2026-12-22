@@ -16,7 +16,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Lee solo los avisos de bancos y billeteras (o SMS que nombran un banco) para anotar gastos e ingresos.
+ * Lee solo los avisos de bancos y billeteras (o SMS que nombran un banco) para anotar los gastos.
  * Guarda el valor, el lugar y el banco; nunca el mensaje. Nada sale del teléfono.
  */
 public class BankListener extends NotificationListenerService {
@@ -39,7 +39,7 @@ public class BankListener extends NotificationListenerService {
             try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString(); } catch (Exception ignored) {}
             if (sms ? !Money.isBank(t + " " + body) : !Money.isBank(label + " " + pkg)) return;
             Money m = Money.parse(t + " " + body);
-            if (m == null) return;
+            if (m == null || m.income) return; // solo lo que descuentan; los ingresos se anotan a mano
             add(this, m, sms ? bankName(t + " " + body) : label.isEmpty() ? "Banco" : label, (pkg + body).hashCode());
         } catch (Exception ignored) {}
     }
