@@ -83,6 +83,7 @@ final class Health {
         final JSONObject out = new JSONObject();
         final Instant day = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();
         final JSONObject hr = new JSONObject();
+        final double[][] hh = new double[24][4], ho = new double[24][4];
         read(a, has(a, 0), HeartRateRecord.class, day, out, list -> {
             long last = 0, at = 0, min = 999, max = 0;
             java.util.ArrayList<long[]> all = new java.util.ArrayList<>();
@@ -90,6 +91,7 @@ final class Health {
                 long b = s.getBeatsPerMinute(), t = s.getTime().toEpochMilli();
                 if (b <= 0) continue;
                 all.add(new long[]{t, b});
+                hour(hh, t, b);
                 if (t > at) { at = t; last = b; }
                 if (b < min) min = b;
                 if (b > max) max = b;
@@ -103,6 +105,10 @@ final class Health {
                 put(hr, "rec", Math.round(sum / (double) n));
                 put(hr, "low", v.get(v.size() / 20));
             }
+            if (at > 0) {
+                put(hr, "h", hours(hh));
+                Store.setSource(a, list.get(0).getMetadata().getDataOrigin().getPackageName());
+            }
             if (at > 0) put(out, "hr", put(put(put(put(hr, "last", last), "at", at), "min", min), "max", max));
         }, () -> read(a, has(a, 1), RestingHeartRateRecord.class, day.minus(Duration.ofDays(3)), out, list -> {
             if (!list.isEmpty()) put(hr, "rest", list.get(0).getBeatsPerMinute());
@@ -113,9 +119,42 @@ final class Health {
             put(out, "ex", x);
         }, () -> read(a, has(a, 3), OxygenSaturationRecord.class, day.minus(Duration.ofHours(12)), out, list -> {
             OxygenSaturationRecord best = null;
+            for (OxygenSaturationRecord r : list) hour(ho, r.getTime().toEpochMilli(), r.getPercentage().getValue());
             for (OxygenSaturationRecord r : list) if (best == null || r.getTime().isAfter(best.getTime())) best = r;
-            if (best != null) put(out, "ox", put(put(new JSONObject(), "v", best.getPercentage().getValue()), "at", best.getTime().toEpochMilli()));
+            if (best != null) put(out, "ox", put(put(put(new JSONObject(), "h", hours(ho)), "v", best.getPercentage().getValue()), "at", best.getTime().toEpochMilli()));
         }, () -> done.accept(out.toString())))));
+    }
+
+    /** Suma cada lectura en su hora del día: [suma, cantidad, mínimo, máximo]. */
+    private static void hour(double[][] h, long at, double v) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        int today = c.get(java.util.Calendar.DAY_OF_YEAR);
+        c.setTimeInMillis(at);
+        if (c.get(java.util.Calendar.DAY_OF_YEAR) != today) return;
+        double[] x = h[c.get(java.util.Calendar.HOUR_OF_DAY)];
+        x[2] = x[1] == 0 ? v : Math.min(x[2], v);
+        x[3] = Math.max(x[3], v);
+        x[0] += v;
+        x[1]++;
+    }
+
+    private static JSONArray hours(double[][] h) {
+        JSONArray a = new JSONArray();
+        for (double[] x : h) {
+            JSONArray r = new JSONArray();
+            if (x[1] > 0) r.put(Math.round(x[0] / x[1])).put(Math.round(x[2])).put(Math.round(x[3]));
+            a.put(r);
+        }
+        return a;
+    }
+
+    /** Abre la app que mandó los datos (la del reloj) para que sincronice. */
+    static boolean openSource(Activity a) {
+        String p = Store.source(a);
+        Intent i = p == null ? null : a.getPackageManager().getLaunchIntentForPackage(p);
+        if (i == null) return false;
+        a.startActivity(i);
+        return true;
     }
 
     private static JSONObject put(JSONObject o, String k, Object v) {

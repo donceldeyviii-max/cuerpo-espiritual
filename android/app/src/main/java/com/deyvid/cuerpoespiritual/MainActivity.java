@@ -203,6 +203,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void healthConnect() {
             if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.connect(a));
         }
+        @JavascriptInterface public void openWatch() {
+            a.runOnUiThread(() -> {
+                boolean ok = false;
+                try { ok = Build.VERSION.SDK_INT >= 34 && Health.openSource(a); } catch (Exception ignored) {}
+                if (!ok) android.widget.Toast.makeText(a, "Abre la app de tu reloj y espera a que sincronice", android.widget.Toast.LENGTH_LONG).show();
+            });
+        }
         @JavascriptInterface public void healthRead() {
             if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.read(a, json -> {
                 WebView w = ((MainActivity) a).web;

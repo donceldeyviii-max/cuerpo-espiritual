@@ -625,6 +625,15 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .fcap{margin-bottom:10px;background:radial-gradient(70% 90% at 90% 110%,rgba(30,200,140,.32),transparent 75%),linear-gradient(180deg,#0b2a5c,#051130)}
 .fc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}.fc3 div{padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.07);min-width:0}.fc3 span{display:block;font-size:12.500px}.fc3 em{font:500 14.500px Inter,sans-serif;white-space:nowrap;color:#fff}
 .fxl{min-height:40px;border:0;background:none;color:#9fe2ff;font:600 14px Inter,sans-serif;padding:0 4px;margin:-10px 0}#fCapF{margin-bottom:10px}#fWs[hidden]{display:none}
+
+/* cuerpo físico hora por hora */
+.hc[data-hm]{cursor:pointer;font:inherit}.hc[data-hm][aria-pressed=true]{border-color:#9fe2ff}
+.hday{margin:0 0 12px;padding:14px;border-radius:22px;border:1px solid rgba(90,175,255,.28);background:linear-gradient(180deg,rgba(14,42,110,.6),rgba(6,20,58,.75))}.hday[hidden]{display:none}
+.hdt{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hdt b{display:block;font:600 15px/1.3 Inter,sans-serif}.hdt span{display:block;font:400 13.500px/1.4 Inter,sans-serif;color:#b7c7e6;margin-top:2px}
+.hrf,.hop{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(120,190,255,.45);background:none;color:#cfe6ff;font:600 14px Inter,sans-serif}.hop{width:100%;margin-top:8px}.hop[hidden]{display:none}
+.hbars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:104px;margin-top:10px;border-bottom:1px solid rgba(150,190,255,.25)}
+.hv{position:relative;border:0;background:none;padding:0;height:100%}.hv s{position:absolute;left:18%;right:18%;border-radius:6px;background:#5b8dff;text-decoration:none}.hv.on s{background:#9fe2ff;box-shadow:0 0 10px rgba(120,210,255,.8)}i.hv::after{content:"";position:absolute;left:40%;right:40%;bottom:4px;height:3px;border-radius:3px;background:rgba(150,190,255,.25)}i.hv.now::after{background:#9fe2ff}
+.hax{display:flex;justify-content:space-between;margin-top:6px;font:400 11.500px Inter,sans-serif;color:#9db4dc}#hOld{margin:10px 0 0;font:400 13.500px/1.5 Inter,sans-serif;color:#ffe2a6}
 </style>
 </head>
 <body>
@@ -711,9 +720,15 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 
       <div class="sec hsec"><h2>Mi cuerpo físico</h2><span id="hSrc"></span></div>
       <div class="hcards">
-        <div class="hc cor"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.3C2 7.2 4.200 4.500 7.200 4.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 3 0 5.200 2.700 4.200 6.200C19.500 15.400 12 20 12 20z"/></svg></span><em>Corazón</em><b id="hCor">—</b><small id="hCor2">Sin datos</small></div>
+        <button type="button" class="hc cor" data-hm="hr" aria-pressed="true"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.3C2 7.2 4.200 4.500 7.200 4.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 3 0 5.200 2.700 4.200 6.200C19.500 15.400 12 20 12 20z"/></svg></span><em>Corazón</em><b id="hCor">—</b><small id="hCor2">Sin datos</small></button>
         <div class="hc eje"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/></svg></span><em>Ejercicio</em><b id="hEje">—</b><small id="hEje2">Sin datos</small></div>
-        <div class="hc oxi"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span><em>Oxígeno</em><b id="hOxi">—</b><small id="hOxi2">Sin datos</small></div>
+        <button type="button" class="hc oxi" data-hm="ox" aria-pressed="false"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span><em>Oxígeno</em><b id="hOxi">—</b><small id="hOxi2">Sin datos</small></button>
+      </div>
+      <div class="hday" id="hDay" hidden>
+        <div class="hdt"><div><b id="hdT"></b><span id="hdS" aria-live="polite"></span></div><button type="button" class="hrf" id="hRf">Actualizar</button></div>
+        <div class="hbars" id="hBars"></div>
+        <div class="hax" aria-hidden="true"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>
+        <p id="hOld" hidden></p><button type="button" class="hop" id="hOpen" hidden>Abrir la app de mi reloj</button>
       </div>
       <button class="hcon" id="hCon" type="button" hidden>Conectar mi reloj</button>
       <div class="alert hud" id="alert">
@@ -1761,8 +1776,25 @@ const estN=v=>v<30?'Relajado':v<60?'Leve':v<80?'Moderado':'Alto';
 function estAuto(){const r=HL&&HL.hr;if(sel!==todayKey()||!r||!r.rec||Date.now()-r.at>3*36e5)return 0;const b=+r.rest||+r.low;if(!b||(HL.ex||[]).some(e=>e.fin&&r.at-e.fin<45*6e4&&r.at>=e.fin-6e4))return 0;return Math.max(1,Math.min(99,Math.round(15+(r.rec-b)/b*130)))}
 const estVal=()=>estAuto(),oxN=v=>v>=95?'Normal':v>=90?'Algo bajo':'Bajo, mide otra vez';
 const hm12=ms=>{const d=new Date(ms);return t12(d.getHours(),d.getMinutes())};
+let hM='hr',hSel=-1,hReq=0;
+/* resumen por hora: una barra por cada hora del día */
+function renderHoras(){
+  const src=HL&&HL[hM],H=src&&Array.isArray(src.h)?src.h:null,show=sel===todayKey()&&!!(HL&&(HL.hr||HL.ox));$('hDay').hidden=!show;
+  document.querySelectorAll('[data-hm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hm===hM));if(!show)return;
+  const nh=new Date().getHours(),has=i=>H&&H[i]&&+H[i][1]>0,u=hM==='hr'?' lpm':'%';let k=hSel;if(k<0||!has(k)){k=-1;for(let i=nh;i>=0;i--)if(has(i)){k=i;break}}
+  const all=H?H.filter(x=>x&&x.length).flatMap(x=>[+x[1],+x[2]]):[],lo=hM==='hr'?Math.min(45,...all):Math.min(88,...all)-2,hi=hM==='hr'?Math.max(100,...all):100;
+  $('hdT').textContent=hM==='hr'?'Tu pulso hora por hora':'Tu oxígeno hora por hora';
+  $('hdS').textContent=k<0?'Sin lecturas de hoy todavía':t12(k,0)+': promedio '+(+H[k][0])+u+(+H[k][1]!==+H[k][2]?', de '+(+H[k][1])+' a '+(+H[k][2]):'');
+  $('hBars').innerHTML=Array.from({length:24},(_,i)=>{if(!has(i))return '<i class="hv'+(i===nh?' now':'')+'"></i>';const a=(+H[i][1]-lo)/(hi-lo)*100,z=(+H[i][2]-lo)/(hi-lo)*100;return '<button type="button" class="hv'+(i===k?' on':'')+'" data-hh="'+i+'" aria-label="'+t12(i,0)+', promedio '+(+H[i][0])+u+'"><s style="bottom:'+Math.max(0,Math.min(92,a)).toFixed(1)+'%;height:'+Math.max(8,z-a).toFixed(1)+'%"></s></button>'}).join('');
+  const at=Math.max(+(HL.hr&&HL.hr.at)||0,+(HL.ox&&HL.ox.at)||0),mi=Math.round((Date.now()-at)/6e4),old=at&&mi>=60;
+  $('hOld').hidden=!old;$('hOpen').hidden=!old||!(AND&&AND.openWatch);if(old)$('hOld').textContent='Tu reloj no manda datos desde hace '+(mi<120?'1 hora':Math.floor(mi/60)+' horas')+'. Abre su app para que sincronice y vuelve aquí.';
+}
+document.querySelector('.hcards').addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(b){hM=b.dataset.hm;hSel=-1;renderHoras()}});
+$('hBars').addEventListener('click',e=>{const b=e.target.closest('[data-hh]');if(b){hSel=+b.dataset.hh;renderHoras()}});
+$('hRf').addEventListener('click',()=>{hReq=Date.now();hSel=-1;askHL()});
+$('hOpen').addEventListener('click',()=>{try{AND.openWatch()}catch(e){}});
 function renderHL(){
-  renderCara();
+  renderCara();renderHoras();
   let st='';try{st=AND&&AND.healthStatus?AND.healthStatus():''}catch(e){}
   const today=sel===todayKey(),r=today&&HL&&HL.hr,x=today&&HL&&HL.ex||[];
   $('hCor').innerHTML=r?(+r.last)+'<i>lpm</i>':'—';$('hCor2').textContent=r?(hm12(+r.at)+(r.min?' · '+(+r.min)+'–'+(+r.max):'')+(r.rest?' · reposo '+(+r.rest):'')):today?'Sin datos':'Solo hoy';
@@ -1782,11 +1814,11 @@ const CARA={feliz:['Feliz','#3dff6e','<path d="M14 20q3-4 6 0M28 20q3-4 6 0"/><p
 function renderCara(){const e=estVal(),c=doneOf(sel).length,k=e?(e<30?'feliz':e<60?'tranquilo':e<80?'tenso':'mal'):c===N?'feliz':c/N>=.5?'tranquilo':'triste',[n,col,d]=CARA[k],m=$('mood');
   if(m.dataset.k!==k){m.dataset.k=k;$('mdP').innerHTML=d;$('mdT').textContent=n;m.style.color=col}
   m.setAttribute('aria-label','Ánimo: '+n+(e?', según tu pulso':', según tus objetivos'))}
-window.onHealth=d=>{HL=d&&typeof d==='object'?d:null;if(HL&&HL.error)toast('No pude leer Health Connect. Revisa los permisos.');renderHL()};
+window.onHealth=d=>{const was=HL&&HL.hr&&HL.hr.at;HL=d&&typeof d==='object'?d:null;if(hReq&&Date.now()-hReq<15e3&&HL&&!HL.error){toast(HL.hr&&HL.hr.at!==was?'Datos del reloj actualizados.':'Aún no hay datos nuevos del reloj.');hReq=0}if(HL&&HL.error)toast('No pude leer Health Connect. Revisa los permisos.');renderHL()};
 const askHL=()=>{try{if(AND&&AND.healthRead&&/ok|falta/.test(AND.healthStatus()))AND.healthRead()}catch(e){}};
 $('hCon').addEventListener('click',()=>{try{AND.healthConnect()}catch(e){}});
 function linesSalud(){const o=[],r=HL&&HL.hr,x=HL&&HL.ex||[],ox=HL&&HL.ox;if(r)o.push('Tu último pulso fue de '+r.last+' latidos por minuto.');if(x.length)o.push('Hoy llevas '+x.reduce((s,k)=>s+(+k.min||0),0)+' minutos de ejercicio.');if(ox)o.push('Tu oxígeno en la sangre está en '+Math.round(+ox.v)+' por ciento.'+(ox.v<90?' Está bajo. Mide otra vez con el brazo quieto, y si sigue así o te sientes mal, busca atención médica.':''));return o}
-setInterval(askHL,300000);setTimeout(askHL,1200);
+setInterval(()=>{if(!document.hidden)askHL()},60000);setTimeout(askHL,1200);
 
 /* ---------- Dinero: ingresos, gastos, ahorros, deudas y topes (se guarda solo en este dispositivo) ---------- */
 const CAT={comida:['Comida','#ffb347'],transporte:['Transporte','#5b8dff'],hogar:['Hogar','#3ddc97'],servicios:['Servicios','#8fe3ff'],salud:['Salud','#ff8c9c'],compras:['Compras','#b48cff'],gustos:['Gustos','#ff6bd0'],iglesia:['Iglesia y ofrendas','#ffe27a'],deuda:['Pago de deuda','#ff7a5c'],otros:['Otros','#9db4dc']};

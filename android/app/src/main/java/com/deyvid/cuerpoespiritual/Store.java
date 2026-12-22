@@ -155,6 +155,10 @@ public final class Store {
     public static long backupAt(Context c) { return prefs(c).getLong("bkAt", 0); }
     public static void setBackup(Context c, String uri, long at) { prefs(c).edit().putString("bkUri", uri).putLong("bkAt", at).apply(); }
 
+    /** App que manda los datos de salud (la del reloj). */
+    public static String source(Context c) { return prefs(c).getString("hcApp", null); }
+    public static void setSource(Context c, String p) { if (p != null && !p.isEmpty()) prefs(c).edit().putString("hcApp", p).apply(); }
+
     public static boolean flag(Context c, String k) { return prefs(c).getBoolean("f_" + k, false); }
     public static void setFlag(Context c, String k) { prefs(c).edit().putBoolean("f_" + k, true).apply(); }
 
