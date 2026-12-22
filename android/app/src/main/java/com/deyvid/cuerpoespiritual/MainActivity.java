@@ -92,6 +92,13 @@ public class MainActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
     }
 
+    /** Al cerrar la cortina de notificaciones, recarga lo que se marcó desde allí. */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has && web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume(true)", null);
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
@@ -110,7 +117,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getTimes() { return Store.times(a); }
         @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
-        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key)) { Scheduler.scheduleNextTask(a); CuerpoWidget.refreshAll(a); } }
+        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key) || "recordatorios".equals(key) || "pacho".equals(key)) Scheduler.scheduleNextTask(a); if ("tareas".equals(key)) CuerpoWidget.refreshAll(a); }
         @JavascriptInterface public String loadBlob(String key) { return Store.loadBlob(a, key); }
         /** Abre el menú de compartir para guardar la copia de seguridad (Drive, WhatsApp, notas...). */
         @JavascriptInterface public void shareText(String text) {

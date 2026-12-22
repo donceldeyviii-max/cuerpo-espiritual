@@ -18,9 +18,21 @@ public class AlarmReceiver extends BroadcastReceiver {
             case "prueba":
                 Notifier.fireAlarm(c);
                 break;
-            case "tarea":
-                String tx = intent.getStringExtra("texto");
-                Notifier.remind(c, "Es hora de tu tarea", tx == null ? "Revisa tus tareas de esta hora." : tx);
+            case "eventos":
+                Store.setPending(c, 0, null);
+                deliver(c, intent.getStringExtra("datos"));
+                break;
+            case "pospuesto":
+                deliver(c, intent.getStringExtra("datos"));
+                break;
+            case "hecha":
+                Store.markTaskDone(c, intent.getStringExtra("id"));
+                Notifier.cancel(c, intent.getIntExtra("nid", 0));
+                CuerpoWidget.refreshAll(c);
+                break;
+            case "luego":
+                Notifier.cancel(c, intent.getIntExtra("nid", 0));
+                Scheduler.snooze(c, intent.getStringExtra("t"), intent.getStringExtra("x"), false, intent.getStringExtra("id"));
                 break;
             case "manana":
                 if (done < total) {
@@ -58,5 +70,18 @@ public class AlarmReceiver extends BroadcastReceiver {
                 break;
         }
         if (!"prueba".equals(kind)) Scheduler.scheduleAll(c);
+    }
+
+    private static void deliver(Context c, String data) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(data == null ? "[]" : data);
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject e = a.getJSONObject(i);
+                String t = e.optString("t"), x = e.optString("x"), id = e.optString("id");
+                if (!id.isEmpty() && Store.taskDone(c, id)) continue;
+                if (e.optBoolean("a")) Notifier.fireAlarm(c, t, x, id);
+                else Notifier.pacho(c, t, x, id);
+            }
+        } catch (Exception ignored) {}
     }
 }

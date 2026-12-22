@@ -66,37 +66,106 @@ public final class Scheduler {
         scheduleNextTask(c);
     }
 
-    /** Programa el aviso de la próxima tarea con hora (solo una a la vez). */
-    public static void scheduleNextTask(Context c) {
-        try {
-            String raw = Store.loadBlob(c, "tareas");
-            Intent i = new Intent(c, AlarmReceiver.class);
-            i.setAction("com.deyvid.cuerpoespiritual.TAREA");
-            long best = Long.MAX_VALUE;
-            String text = null;
-            if (raw != null) {
-                org.json.JSONArray a = new org.json.JSONArray(raw);
-                java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH", java.util.Locale.US);
-                long now = System.currentTimeMillis() + 1000;
+    private static void addEvent(java.util.TreeMap<Long, org.json.JSONArray> map, long now, long when,
+                                 String title, String text, boolean alarm, String taskId) throws org.json.JSONException {
+        if (when <= now) return;
+        org.json.JSONArray a = map.get(when);
+        if (a == null) { a = new org.json.JSONArray(); map.put(when, a); }
+        a.put(new org.json.JSONObject().put("t", title).put("x", text).put("a", alarm).put("id", taskId == null ? "" : taskId));
+    }
+
+    private static PendingIntent eventPi(Context c, String data) {
+        Intent i = new Intent(c, AlarmReceiver.class);
+        i.setAction("com.deyvid.cuerpoespiritual.TAREA");
+        i.putExtra("kind", "eventos");
+        i.putExtra("datos", data);
+        return PendingIntent.getBroadcast(c, 300, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Programa el próximo aviso de Pacho: tareas (y 10 minutos antes), recordatorios y alarmas. */
+    public static synchronized void scheduleNextTask(Context c) {
+        long now = System.currentTimeMillis() + 1000;
+        long pend = Store.pendingAt(c);
+        if (pend > 0 && pend <= now && now - pend < 2 * 3600 * 1000L && Store.pendingData(c) != null) {
+            // Ya era la hora pero el teléfono lo retrasó: que salga ahora mismo
+            setExact(c, System.currentTimeMillis() + 1500, eventPi(c, Store.pendingData(c)), false);
+            return;
+        }
+        java.util.TreeMap<Long, org.json.JSONArray> map = new java.util.TreeMap<>();
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US);
+        boolean before = Store.pacho(c, "antes", true), loud = Store.pacho(c, "alarma", false);
+        if (Store.pacho(c, "tareas", true)) {
+            try {
+                String raw = Store.loadBlob(c, "tareas");
+                org.json.JSONArray a = new org.json.JSONArray(raw == null ? "[]" : raw);
                 for (int k = 0; k < a.length(); k++) {
-                    org.json.JSONObject t = a.getJSONObject(k);
-                    int h = t.optInt("h", -1);
-                    if (h < 0 || t.optBoolean("ok", false)) continue;
-                    java.util.Date d = f.parse(t.optString("d", "") + " " + (h < 10 ? "0" : "") + h);
-                    if (d == null) continue;
-                    long w = d.getTime();
-                    if (w > now && w < best) { best = w; text = t.optString("t", "Tarea"); }
+                    org.json.JSONObject t = a.optJSONObject(k);
+                    if (t == null || t.optBoolean("ok", false) || t.optInt("h", -1) < 0) continue;
+                    try {
+                        long w = f.parse(t.optString("d") + " " + t.optInt("h") + ":00").getTime();
+                        String x = t.optString("t", "Tarea"), id = t.optString("id", "");
+                        addEvent(map, now, w, "Es hora de tu tarea", x, loud, id);
+                        if (before) addEvent(map, now, w - 600000L, "En 10 minutos", x, false, id);
+                    } catch (java.text.ParseException ignored) {}
+                }
+            } catch (Exception ignored) {}
+        }
+        try {
+            String raw = Store.loadBlob(c, "recordatorios");
+            org.json.JSONArray a = new org.json.JSONArray(raw == null ? "[]" : raw);
+            for (int k = 0; k < a.length(); k++) {
+                org.json.JSONObject r = a.optJSONObject(k);
+                if (r == null || !r.optBoolean("on", true)) continue;
+                boolean al = "alarma".equals(r.optString("k"));
+                String title = al ? "Alarma" : "Recordatorio", x = r.optString("t", "");
+                org.json.JSONArray days = r.optJSONArray("w");
+                if (days == null || days.length() == 0) {
+                    try {
+                        addEvent(map, now, f.parse(r.optString("d") + " " + r.optInt("h") + ":" + r.optInt("m")).getTime(), title, x, al, null);
+                    } catch (java.text.ParseException ignored) {}
+                } else {
+                    for (int n = 0; n < 8; n++) {
+                        Calendar cal = Calendar.getInstance();
+                        cal.add(Calendar.DAY_OF_YEAR, n);
+                        cal.set(Calendar.HOUR_OF_DAY, r.optInt("h"));
+                        cal.set(Calendar.MINUTE, r.optInt("m"));
+                        cal.set(Calendar.SECOND, 0);
+                        cal.set(Calendar.MILLISECOND, 0);
+                        boolean match = false;
+                        for (int q = 0; q < days.length(); q++)
+                            if (days.optInt(q, -1) == cal.get(Calendar.DAY_OF_WEEK) - 1) match = true;
+                        if (match && cal.getTimeInMillis() > now) {
+                            addEvent(map, now, cal.getTimeInMillis(), title, x, al, null);
+                            break;
+                        }
+                    }
                 }
             }
-            if (text == null) {
-                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-                am.cancel(PendingIntent.getBroadcast(c, 300, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-                return;
-            }
-            i.putExtra("kind", "tarea");
-            i.putExtra("texto", text);
-            setExact(c, best, PendingIntent.getBroadcast(c, 300, i,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), false);
+        } catch (Exception ignored) {}
+        if (map.isEmpty()) {
+            Store.setPending(c, 0, null);
+            ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(eventPi(c, ""));
+            return;
+        }
+        long at = map.firstKey();
+        String data = map.get(at).toString();
+        boolean anyAlarm = data.contains("\"a\":true");
+        Store.setPending(c, at, data);
+        setExact(c, at, eventPi(c, data), anyAlarm);
+    }
+
+    /** Repite un aviso dentro de 10 minutos. */
+    public static void snooze(Context c, String title, String text, boolean alarm, String taskId) {
+        try {
+            String data = new org.json.JSONArray().put(new org.json.JSONObject().put("t", title).put("x", text)
+                    .put("a", alarm).put("id", taskId == null ? "" : taskId)).toString();
+            Intent i = new Intent(c, AlarmReceiver.class);
+            int code = 5000 + ((title + text).hashCode() & 0xFFFF);
+            i.setAction("com.deyvid.cuerpoespiritual.POSPUESTO." + code);
+            i.putExtra("kind", "pospuesto");
+            i.putExtra("datos", data);
+            setExact(c, System.currentTimeMillis() + 600000L, PendingIntent.getBroadcast(c, code, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), alarm);
         } catch (Exception ignored) {}
     }
 

@@ -117,4 +117,43 @@ public final class Store {
         }
         prefs(c).edit().putString("times", csv.trim()).apply();
     }
+
+    /** Ajustes de Pacho: "tareas", "antes" y "alarma". */
+    public static boolean pacho(Context c, String key, boolean def) {
+        try {
+            String raw = loadBlob(c, "pacho");
+            return raw == null ? def : new JSONObject(raw).optBoolean(key, def);
+        } catch (Exception e) { return def; }
+    }
+
+    /** Marca una tarea como hecha desde la notificación o la alarma. */
+    public static void markTaskDone(Context c, String id) {
+        if (id == null || id.isEmpty()) return;
+        try {
+            JSONArray a = new JSONArray(loadBlob(c, "tareas"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject t = a.getJSONObject(i);
+                if (id.equals(t.optString("id"))) t.put("ok", true);
+            }
+            saveBlob(c, "tareas", a.toString());
+        } catch (Exception ignored) {}
+    }
+
+    public static boolean taskDone(Context c, String id) {
+        try {
+            JSONArray a = new JSONArray(loadBlob(c, "tareas"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject t = a.getJSONObject(i);
+                if (id.equals(t.optString("id"))) return t.optBoolean("ok", false);
+            }
+            return true; // la tarea se borró
+        } catch (Exception e) { return false; }
+    }
+
+    /** Último aviso programado: sirve para no perderlo si el teléfono lo retrasa. */
+    public static long pendingAt(Context c) { return prefs(c).getLong("evAt", 0); }
+    public static String pendingData(Context c) { return prefs(c).getString("evData", null); }
+    public static void setPending(Context c, long at, String data) {
+        prefs(c).edit().putLong("evAt", at).putString("evData", data).commit();
+    }
 }
