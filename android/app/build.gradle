@@ -10,8 +10,8 @@ android {
         applicationId 'com.deyvid.cuerpoespiritual'
         minSdk 24
         targetSdk 34
-        versionCode 24
-        versionName '1.23'
+        versionCode 25
+        versionName '1.24'
     }
 
     // Firma fija: GitHub pone la llave (secreto FIRMA_KEYSTORE) en firma.keystore antes de compilar.

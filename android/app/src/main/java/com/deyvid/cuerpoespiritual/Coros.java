@@ -47,7 +47,7 @@ final class Coros {
 
     private static String base(String n) {
         int i = n.lastIndexOf('.');
-        return (i < 0 ? n : n.substring(0, i)).toLowerCase(Locale.ROOT).trim();
+        return (i < 0 ? n : n.substring(0, i)).toLowerCase(Locale.ROOT).replaceAll("\\.lista$", "").trim();
     }
 
     private static String num(String n) {
@@ -73,6 +73,7 @@ final class Coros {
     static void scan(Context c, Uri tree) {
         List<String[]> all = new ArrayList<>();
         walk(c, tree, DocumentsContract.getTreeDocumentId(tree), 0, all);
+        java.util.Set<String> ready = new java.util.HashSet<>();
         Map<String, String> img = new HashMap<>(), let = new HashMap<>();
         for (String[] f : all) {
             Map<String, String> m;
@@ -81,6 +82,7 @@ final class Coros {
                 case "lrc": case "txt": m = let; break;
                 default: continue;
             }
+            if (m == img && f[0].toLowerCase(Locale.ROOT).contains(".lista.")) ready.add(f[1]); // carátula que ya trae el título
             m.put(base(f[0]), f[1]);
             String k = num(f[0]);
             if (k != null && !m.containsKey(k)) m.put(k, f[1]);
@@ -90,7 +92,7 @@ final class Coros {
             if (!ext(f[0]).matches("mp3|m4a|aac|ogg|opus|wav|flac")) continue;
             String b = base(f[0]), k = num(f[0]);
             String i = img.containsKey(b) ? img.get(b) : k == null ? null : img.get(k), l = let.containsKey(b) ? let.get(b) : k == null ? null : let.get(k);
-            try { a.put(new JSONObject().put("n", f[0]).put("u", f[1]).put("c", i == null ? "" : i).put("l", l == null ? "" : l)); } catch (Exception ignored) {}
+            try { a.put(new JSONObject().put("n", f[0]).put("u", f[1]).put("c", i == null ? "" : i).put("l", l == null ? "" : l).put("b", i != null && ready.contains(i))); } catch (Exception ignored) {}
         }
         File[] old = dir(c).listFiles();
         if (old != null) for (File x : old) x.delete();
@@ -120,7 +122,7 @@ final class Coros {
             for (int i = 0; i < a.length(); i++) {
                 JSONObject x = a.getJSONObject(i);
                 r.put(new JSONObject().put("i", i).put("n", x.getString("n")).put("l", !x.optString("l").isEmpty())
-                        .put("img", Integer.toHexString(x.getString("u").hashCode())));
+                        .put("b", x.optBoolean("b")).put("img", Integer.toHexString(x.getString("u").hashCode())));
             }
             return new JSONObject().put("l", r).toString();
         } catch (Exception e) { return "{}"; }
