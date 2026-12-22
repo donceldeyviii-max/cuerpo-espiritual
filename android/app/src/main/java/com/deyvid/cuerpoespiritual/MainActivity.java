@@ -159,6 +159,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
         @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
 
+        @JavascriptInterface public String bankStatus() {
+            String on = Settings.Secure.getString(a.getContentResolver(), "enabled_notification_listeners");
+            return on != null && on.contains(a.getPackageName() + "/") ? "ok" : "no";
+        }
+        @JavascriptInterface public void openBank() { open(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
+        @JavascriptInterface public void openAppInfo() {
+            open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())));
+        }
+        @JavascriptInterface public String takeBank() { return BankListener.take(a); }
+
         @JavascriptInterface public String backupInfo() {
             JSONObject o = new JSONObject();
             try { o.put("auto", Store.backupUri(a) != null).put("at", Store.backupAt(a)); } catch (Exception ignored) {}
