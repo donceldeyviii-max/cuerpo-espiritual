@@ -1811,7 +1811,9 @@ const capTxt=w=>FIN.cap?' Te quedan '+plata(capDe(w))+(w==='efectivo'?' en efect
 function addMov(o){const m=cleanMov(Object.assign({id:uid(),d:todayKey(),at:Date.now()},o));if(!m)return null;m.w='';ponW(m,o.w||fW);FIN.mov.push(m);if(m.deu){const x=FIN.deu.find(y=>y.id===m.deu);if(x)x.p=Math.min(x.t,x.p+m.v)}saveFin();return m}
 function delMov(id){const i=FIN.mov.findIndex(x=>x.id===id);if(i<0)return;const[m]=FIN.mov.splice(i,1);mueve(m,-1);if(m.deu){const x=FIN.deu.find(y=>y.id===m.deu);if(x)x.p=Math.max(0,x.p-m.v)}saveFin()}
 /* trae lo que el teléfono leyó de los avisos del banco */
-function takeBank(){if(!AND||!AND.takeBank)return;let a=[];try{a=JSON.parse(AND.takeBank()||'[]')}catch(e){}if(!Array.isArray(a))return;a=a.filter(x=>x&&!x.i);if(!a.length)return;
+function takeBank(){if(!AND||!AND.takeBank)return;let a=[];try{a=JSON.parse(AND.takeBank()||'[]')}catch(e){}if(!Array.isArray(a))return;a=a.filter(x=>x&&!x.i);
+  if(FIN.cap){const r=a.filter(x=>x.r&&+x.at>FIN.cap.at);if(r.length){a=a.filter(x=>!r.includes(x));const t=r.reduce((s,x)=>s+(Math.round(+x.v)||0),0);FIN.cap.k-=t;FIN.cap.b+=t;saveFin();toast('Retiro del cajero: pasé '+plata(t)+' del banco a billetes.')}}
+  if(!a.length)return;
   a.forEach(x=>{const n=String(x.n||'');const mv=cleanMov({id:x.id,d:keyOf(new Date(+x.at)),at:+x.at,k:x.i?'ingreso':'gasto',v:x.v,c:x.i?'otros':adivina(n),n,b:x.b||'Banco'});if(mv){if(FIN.cap&&mv.at>FIN.cap.at)ponW(mv,'banco');FIN.mov.push(mv)}});saveFin();
   toast(a.length===1?'Anoté un gasto del banco: '+plata(+a[0].v)+'.':'Anoté '+a.length+' gastos del banco.')}
 const diasQ=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1};

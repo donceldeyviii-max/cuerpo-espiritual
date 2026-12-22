@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
 final class Money {
     long amount;
     boolean income;
+    /** Retiro en cajero: la plata pasa del banco a efectivo. */
+    boolean cash;
     String place = "";
 
     private static final Pattern BANK = Pattern.compile("nequi|bancolombia|davivienda|daviplata|nubank|\\bnu\\b|com\\.nu\\.|rappi|lulo|bbva|banco|scotiabank|colpatria|itau|falabella|uala|movii|\\bdale\\b|powwi|av ?villas|caja social|coopcentral|wallet|tarjeta|bold");
@@ -45,6 +47,7 @@ final class Money {
         if (po < 0 && pi < 0) return null;
         Money r = new Money();
         r.amount = n;
+        r.cash = Pattern.compile("\\bretir|sacaste").matcher(q).find();
         r.income = pi >= 0 && (po < 0 || pi < po || q.contains("pago recibido"));
         Matcher p = Pattern.compile(r.income ? "\\bde ([a-z0-9][a-z0-9 .&*'-]{2,40})" : "\\b(?:en|a) (?!la\\b|las\\b|el\\b|tu\\b|traves\\b|nombre\\b)([a-z0-9][a-z0-9 .&*'-]{2,40})").matcher(q);
         int from = r.income ? Math.max(pi, 0) : v.end();

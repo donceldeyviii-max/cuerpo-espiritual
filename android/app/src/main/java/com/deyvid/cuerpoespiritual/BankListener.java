@@ -68,10 +68,10 @@ public class BankListener extends NotificationListenerService {
             Store.saveBlob(c, "vistos", keep.toString());
             JSONArray q = arr(Store.loadBlob(c, "bancarias"));
             q.put(new JSONObject().put("id", "b" + Long.toString(now, 36)).put("at", now).put("v", m.amount)
-                    .put("i", m.income).put("n", m.place).put("b", bank));
+                    .put("i", m.income).put("r", m.cash).put("n", m.place).put("b", bank));
             Store.saveBlob(c, "bancarias", q.toString());
         }
-        if (!m.income) budget(c, m.amount);
+        if (!m.income && !m.cash) budget(c, m.amount);
     }
 
     /** Avisa al llegar al 80 % y al 100 % del tope del mes. */
