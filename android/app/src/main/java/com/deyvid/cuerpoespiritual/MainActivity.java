@@ -54,7 +54,18 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            /** Las carátulas salen del teléfono: esta dirección no existe en internet. */
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!"coros.local".equals(u.getHost())) return null;
+                byte[] b = null;
+                try { b = Coros.cover(MainActivity.this, Integer.parseInt(u.getLastPathSegment())); } catch (Exception ignored) {}
+                return new android.webkit.WebResourceResponse("image/jpeg", null, b == null ? 404 : 200, b == null ? "No" : "OK",
+                        java.util.Collections.singletonMap("Cache-Control", "max-age=86400"), new java.io.ByteArrayInputStream(b == null ? new byte[0] : b));
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(this), "Android");
         tts = new TextToSpeech(this, status -> {
@@ -112,9 +123,18 @@ public class MainActivity extends Activity {
             if (u == null || json == null) { js("window.onBackup&&window.onBackup('cancel')"); return; }
             Backup.keep(this, u);
             saveBackup(u, json, "saved");
+        } else if (code == Coros.PICK) {
+            if (u == null) { js("window.onCoros&&window.onCoros('cancel')"); return; }
+            try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+            new Thread(() -> { Coros.scan(this, u); js("window.onCoros&&window.onCoros('ok')"); }).start();
         } else if (code == Backup.OPEN && u != null) {
             new Thread(() -> js("window.onBackupFile&&window.onBackupFile(" + JSONObject.quote(Backup.read(this, u)) + ")")).start();
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("!!(window.onAndroidBack&&window.onAndroidBack())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
 
     /** Al cerrar la cortina de notificaciones, recarga lo que se marcó desde allí. */
@@ -168,6 +188,25 @@ public class MainActivity extends Activity {
             open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())));
         }
         @JavascriptInterface public String takeBank() { return BankListener.take(a); }
+
+        @JavascriptInterface public String coroList() { return Coros.list(a); }
+        @JavascriptInterface public String coroState() { return MusicService.state(a); }
+        @JavascriptInterface public String coroLyrics(int i) { return Coros.lyrics(a, i); }
+        @JavascriptInterface public void coroPick() {
+            a.runOnUiThread(() -> { try { Coros.pick(a); } catch (Exception ignored) {} });
+        }
+        @JavascriptInterface public void coroPlay(String json) {
+            a.runOnUiThread(() -> {
+                try {
+                    JSONObject o = new JSONObject(json);
+                    MusicService.play(a, o.getJSONArray("q"), o.getInt("at"), o.optBoolean("rep"));
+                } catch (Exception ignored) {}
+            });
+        }
+        @JavascriptInterface public void coroQueue(String json, int at) {
+            a.runOnUiThread(() -> { try { MusicService.reorder(new org.json.JSONArray(json), at); } catch (Exception ignored) {} });
+        }
+        @JavascriptInterface public void coroCmd(String k, int v) { a.runOnUiThread(() -> MusicService.cmd(k, v)); }
 
         @JavascriptInterface public String backupInfo() {
             JSONObject o = new JSONObject();
