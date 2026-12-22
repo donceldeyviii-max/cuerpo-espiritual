@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,7 +19,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
 
 /** Biblioteca de coros: lee la carpeta que eligió la persona. Los archivos no se copian ni se suben. */
 final class Coros {
-    static final int PICK = 43;
+    static final int PICK = 43, ASK = 44;
+    private static final String ALBUM = "Coros de Alabanza";
     private static final Pattern NUM = Pattern.compile("^(?:coro\\s*)?(\\d{1,3})(?!\\d)", Pattern.CASE_INSENSITIVE);
 
     private Coros() {}
@@ -74,12 +75,11 @@ final class Coros {
         List<String[]> all = new ArrayList<>();
         walk(c, tree, DocumentsContract.getTreeDocumentId(tree), 0, all);
         java.util.Set<String> ready = new java.util.HashSet<>();
-        Map<String, String> img = new HashMap<>(), let = new HashMap<>();
+        Map<String, String> img = new HashMap<>();
         for (String[] f : all) {
             Map<String, String> m;
             switch (ext(f[0])) {
                 case "jpg": case "jpeg": case "png": case "webp": m = img; break;
-                case "lrc": case "txt": m = let; break;
                 default: continue;
             }
             if (m == img && f[0].toLowerCase(Locale.ROOT).contains(".lista.")) ready.add(f[1]); // carátula que ya trae el título
@@ -91,12 +91,55 @@ final class Coros {
         for (String[] f : all) {
             if (!ext(f[0]).matches("mp3|m4a|aac|ogg|opus|wav|flac")) continue;
             String b = base(f[0]), k = num(f[0]);
-            String i = img.containsKey(b) ? img.get(b) : k == null ? null : img.get(k), l = let.containsKey(b) ? let.get(b) : k == null ? null : let.get(k);
-            try { a.put(new JSONObject().put("n", f[0]).put("u", f[1]).put("c", i == null ? "" : i).put("l", l == null ? "" : l).put("b", i != null && ready.contains(i))); } catch (Exception ignored) {}
+            String i = img.containsKey(b) ? img.get(b) : k == null ? null : img.get(k);
+            try { a.put(new JSONObject().put("n", f[0]).put("u", f[1]).put("c", i == null ? "" : i).put("b", i != null ? ready.contains(i) : ours(c, Uri.parse(f[1])))); } catch (Exception ignored) {}
         }
+        save(c, a);
+    }
+
+    private static void save(Context c, JSONArray a) {
         File[] old = dir(c).listFiles();
         if (old != null) for (File x : old) x.delete();
         write(c, a);
+    }
+
+    /** true si el mp3 trae una carátula que ya lleva escrito el número y el título. */
+    private static boolean ours(Context c, Uri u) {
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try { r.setDataSource(c, u); return ALBUM.equals(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)); }
+        catch (Exception e) { return false; }
+        finally { try { r.release(); } catch (Exception ignored) {} }
+    }
+
+    static String permission() {
+        return android.os.Build.VERSION.SDK_INT >= 33 ? android.Manifest.permission.READ_MEDIA_AUDIO : android.Manifest.permission.READ_EXTERNAL_STORAGE;
+    }
+
+    /** Busca los coros en la música del teléfono, estén en la carpeta que estén. Devuelve cuántos encontró. */
+    @SuppressWarnings("deprecation")
+    static int find(Context c) {
+        Map<String, List<String[]>> dirs = new HashMap<>();
+        Uri base = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+        try (Cursor q = c.getContentResolver().query(base, new String[]{MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.ALBUM}, null, null, null)) {
+            while (q != null && q.moveToNext()) {
+                String path = q.getString(1);
+                if (path == null) continue;
+                int s = path.lastIndexOf('/');
+                String d = s < 0 ? "" : path.substring(0, s), n = path.substring(s + 1);
+                boolean ours = ALBUM.equals(q.getString(2));
+                if (!ours && !d.toLowerCase(Locale.ROOT).matches(".*\\bcoros?\\b.*") && !n.toLowerCase(Locale.ROOT).matches("coro\\b.*")) continue;
+                if (!dirs.containsKey(d)) dirs.put(d, new ArrayList<>());
+                dirs.get(d).add(new String[]{n, android.content.ContentUris.withAppendedId(base, q.getLong(0)).toString(), ours ? "1" : ""});
+            }
+        } catch (Exception ignored) {}
+        // Si hay varias carpetas, gana la que tiene más coros: así una copia no sale repetida
+        List<String[]> best = null;
+        for (List<String[]> l : dirs.values()) if (best == null || l.size() > best.size()) best = l;
+        if (best == null) return 0;
+        JSONArray a = new JSONArray();
+        for (String[] f : best) try { a.put(new JSONObject().put("n", f[0]).put("u", f[1]).put("c", "").put("b", !f[2].isEmpty())); } catch (Exception ignored) {}
+        save(c, a);
+        return a.length();
     }
 
     private static File file(Context c) { return new File(c.getFilesDir(), "coros.json"); }
@@ -121,7 +164,7 @@ final class Coros {
         try {
             for (int i = 0; i < a.length(); i++) {
                 JSONObject x = a.getJSONObject(i);
-                r.put(new JSONObject().put("i", i).put("n", x.getString("n")).put("l", !x.optString("l").isEmpty())
+                r.put(new JSONObject().put("i", i).put("n", x.getString("n"))
                         .put("b", x.optBoolean("b")).put("img", Integer.toHexString(x.getString("u").hashCode())));
             }
             return new JSONObject().put("l", r).toString();
@@ -139,17 +182,6 @@ final class Coros {
         int n;
         while ((n = in.read(b)) > 0 && o.size() < max) o.write(b, 0, n);
         return o.toByteArray();
-    }
-
-    static String lyrics(Context c, int i) {
-        JSONObject x = all(c).optJSONObject(i);
-        if (x == null || x.optString("l").isEmpty()) return "";
-        try (InputStream in = c.getContentResolver().openInputStream(Uri.parse(x.optString("l")))) {
-            byte[] b = bytes(in, 200000);
-            String s = new String(b, StandardCharsets.UTF_8);
-            // Archivos viejos de Windows: las tildes vienen en otra codificación
-            return s.indexOf('\uFFFD') >= 0 ? new String(b, Charset.forName("windows-1252")) : s.replace("\uFEFF", "");
-        } catch (Exception e) { return ""; }
     }
 
     /** Carátula reducida: imagen de la carpeta o la que trae el propio audio. null si no hay. */

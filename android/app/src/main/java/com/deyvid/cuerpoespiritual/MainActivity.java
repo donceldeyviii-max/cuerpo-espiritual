@@ -144,9 +144,21 @@ public class MainActivity extends Activity {
         if (has && web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume(true)", null);
     }
 
+    void findCoros() {
+        if (checkSelfPermission(Coros.permission()) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Coros.permission()}, Coros.ASK);
+            return;
+        }
+        new Thread(() -> { int n = Coros.find(this); js("window.onCoros&&window.onCoros('" + (n > 0 ? "ok" : "none") + "')"); }).start();
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        if (code == Coros.ASK) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) findCoros(); else js("window.onCoros&&window.onCoros('nop')");
+            return;
+        }
         if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
     }
 
@@ -191,7 +203,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String coroList() { return Coros.list(a); }
         @JavascriptInterface public String coroState() { return MusicService.state(a); }
-        @JavascriptInterface public String coroLyrics(int i) { return Coros.lyrics(a, i); }
+        @JavascriptInterface public void coroFind() { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).findCoros(); }); }
         @JavascriptInterface public void coroPick() {
             a.runOnUiThread(() -> { try { Coros.pick(a); } catch (Exception ignored) {} });
         }
