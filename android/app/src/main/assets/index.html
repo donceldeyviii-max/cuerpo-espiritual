@@ -564,6 +564,20 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .asi{background:radial-gradient(60% 40% at 50% 88%,rgba(20,110,255,.45),transparent 75%),linear-gradient(rgba(60,120,255,.10) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(60,120,255,.10) 1px,transparent 1px) 0 0/34px 100%,linear-gradient(180deg,#061130,#04102e 60%,#020817)!important}
 .app{overflow:clip}
 .rnew{margin:0 0 10px}.rform{margin:0 0 12px}
+
+/* ===== Mi cuerpo físico ===== */
+.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:12px;border-radius:20px;border:1px solid rgba(90,175,255,.28);background:linear-gradient(180deg,rgba(18,52,130,.6),rgba(8,24,68,.7));color:#fff;min-width:0}
+.hi2{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-bottom:8px;background:rgba(159,226,255,.15);color:#9fe2ff}
+.cor .hi2{background:rgba(255,80,105,.18);color:#ff8c9c}.est .hi2{background:rgba(190,150,255,.18);color:#cdb2ff}
+.hc em{display:block;font:500 13px Inter,sans-serif;color:#b7c7e6}
+.hc b{display:block;font:300 27px/1.15 Inter,sans-serif;white-space:nowrap}.hc b i{font:400 12px Inter,sans-serif;color:#b7c7e6;margin-left:3px}
+.hc small{display:block;font:400 12px/1.35 Inter,sans-serif;color:#9db4dc;margin-top:3px}
+.hcon{width:100%;min-height:50px;margin-bottom:12px;border-radius:999px;border:0;background:#9fe2ff;color:#04122e;font:600 15px Inter,sans-serif}
+.hform{margin:0 0 12px;padding:14px;border-radius:20px;border:1px solid rgba(90,175,255,.3);background:rgba(8,26,72,.7)}
+.hform[hidden],.hcon[hidden]{display:none}.hform label{font:600 13px Inter,sans-serif;color:#b7c7e6}
+.hform div{display:flex;gap:8px;margin-top:8px}.hform input{flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid rgba(120,175,255,.35);background:rgba(255,255,255,.06);color:#fff;font:400 16px Inter,sans-serif;padding:0 14px}
+.hform button{height:48px;padding:0 20px;border:0;border-radius:999px;background:#9fe2ff;color:#04122e;font:600 15px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -648,6 +662,14 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
           </div>
       </div>
 
+      <div class="sec hsec"><h2>Mi cuerpo físico</h2><span id="hSrc"></span></div>
+      <div class="hcards">
+        <div class="hc cor"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.3C2 7.2 4.200 4.500 7.200 4.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 3 0 5.200 2.700 4.200 6.200C19.500 15.400 12 20 12 20z"/></svg></span><em>Corazón</em><b id="hCor">—</b><small id="hCor2">Sin datos</small></div>
+        <div class="hc eje"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/></svg></span><em>Ejercicio</em><b id="hEje">—</b><small id="hEje2">Sin datos</small></div>
+        <button class="hc est" id="hEstB" type="button" aria-expanded="false" aria-controls="hForm"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3.500 11L15 8l1.800 4H21"/></svg></span><em>Estrés</em><b id="hEst">—</b><small id="hEst2">Toca para anotar</small></button>
+      </div>
+      <form class="hform" id="hForm" autocomplete="off" hidden><label for="hIn">Tu estrés según el reloj (1 a 100)</label><div><input id="hIn" type="number" inputmode="numeric" min="1" max="100" placeholder="Ej. 35"><button type="submit">Guardar</button></div></form>
+      <button class="hcon" id="hCon" type="button" hidden>Conectar mi reloj</button>
       <div class="alert hud" id="alert">
         <div class="ai" id="aIcon"></div>
         <div><h3 id="aTitle"></h3><p id="aMsg"></p><div class="m" id="aMore"></div></div>
@@ -865,7 +887,7 @@ const Body3D=(()=>{
   const V='#version 300 es\nprecision highp float;',F='#version 300 es\nprecision highp float;out vec4 o;';
   const SRC={
     body:[V+CAM+'in vec3 a,n;in vec3 b;uniform float uY;out vec3 vP,vN,vB,vW;void main(){vP=a;vN=ry(n,uY);vB=b;vec3 w=ry(a,uY);vW=w;gl_Position=cam(w);}',
-      F+`in vec3 vP,vN,vB,vW;uniform float uL,uT,uA;uniform vec3 uK;
+      F+`in vec3 vP,vN,vB,vW;uniform float uL,uT,uA,uB;uniform vec3 uK;
       void main(){vec3 N=normalize(vN);float df=max(dot(N,normalize(vec3(-.45,.5,.75))),0.),d2=max(dot(N,normalize(vec3(.8,.1,.35))),0.),fr=pow(1.-clamp(N.z,0.,1.),2.2);
       float sf=uL+uA*(sin(vW.x*24.+uT*2.1)*.55+sin(vW.z*28.-uT*1.6+vW.x*9.)*.45),d=sf-vP.y,in_=smoothstep(-.002,.002,d);
       vec3 dry=vec3(.035,.09,.25)+vec3(.09,.24,.62)*df+vec3(.05,.2,.5)*d2*.5+vec3(.25,.6,1.)*fr*.75;
@@ -874,7 +896,7 @@ const Body3D=(()=>{
       vec3 g=fwidth(vB),e=smoothstep(vec3(0.),g*1.25,vB);float ln=1.-min(min(e.x,e.y),e.z);
       c=mix(c,mix(vec3(.5,.74,1.),mix(uK,vec3(1.),.72),in_),ln*mix(.42,.5,in_));
       float s=exp(-abs(d)*150.),s2=exp(-abs(d)*26.);c+=mix(uK,vec3(1.),.75)*s*.95+uK*s2*.35;
-      float al=.94;o=vec4(c*al,al);}`],
+      float hb=exp(-dot(vP-vec3(.02,.745,-.008),vP-vec3(.02,.745,-.008))*620.);c+=vec3(1.,.22,.32)*hb*uB;float al=.94;o=vec4(c*al,al);}`],
     rib:[V+CAM+'in vec3 a;in vec4 c;in vec3 m;uniform float uT,uL;uniform vec3 uK;out vec4 vC;void main(){vec3 p=ry(a,m.x*uT);float f=1.;if(m.z>0.){float k=fract(uT*.11);p.y=k*1.04;f=sin(k*3.1416);}vC=vec4(mix(c.rgb,uK,m.y),c.a*f);gl_Position=cam(p);}',
       F+'in vec4 vC;void main(){o=vec4(vC.rgb*vC.a,0.);}'],
     grid:[V+CAM+'in vec2 a;out vec2 v;void main(){v=a;float t=a.x*1.25;gl_Position=cam(vec3(sin(t)*1.45,a.y*1.5-.12,.55-cos(t)*1.45));gl_Position.z=.95*gl_Position.w;}',
@@ -901,19 +923,19 @@ const Body3D=(()=>{
     const L=.0032,cy=[.25,.72,1],bl=[.12,.42,1];
     const seg=(r0,r1,t0,t1,sp,al)=>{arc(r0,r1,t0,t1,0,[...bl,.3*al],[sp,0,0]);arc(r0,r0+L,t0,t1,0,[...cy,.95*al],[sp,0,0]);arc(r1-L,r1,t0,t1,0,[...cy,.95*al],[sp,0,0]);
       [t0,t1].forEach((t,i)=>{const w=L/r1*(i?-1:1);quad([pol(r0,t,0),pol(r1,t,0),pol(r1,t+w,0),pol(r0,t+w,0)],[...cy,.95*al],[sp,0,0])})};
-    [[.155,.178,.05,.9,5],[.2,.226,-.07,.95,6],[.248,.278,.045,.9,5],[.3,.335,-.035,.85,7],[.36,.405,.03,.9,5],[.43,.475,-.022,.7,8]].forEach(([a,e,sp,al,n],k)=>{let t=R()*6;const tot=6.2832;let used=0;for(let i=0;i<n;i++){const w=tot/n*(.45+R()*.45);seg(a,e,t+used,t+used+w,sp,al*(.75+R()*.35));used+=tot/n}});
-    arc(.142,.145,0,6.2832,0,[...cy,.8],[0,0,0]);arc(.0,.142,0,6.2832,-.001,[...bl,.2],[0,.6,0]);
-    for(let i=0;i<96;i++){const t=i/96*6.2832,w=.0085,big=i%4===0;quad([pol(.288,t,.035),pol(big?.327:.316,t,.035),pol(big?.327:.316,t+w,.035),pol(.288,t+w,.035)],[.75,.9,1,big?.6:.38],[-.06,0,0])}
+    [[.098,.114,.06,.9,4],[.127,.145,-.07,.95,5],[.158,.174,.05,.9,5],[.2,.226,-.035,1,6]].forEach(([a,e,sp,al,n],k)=>{let t=R()*6;const tot=6.2832;let used=0;for(let i=0;i<n;i++){const w=tot/n*(.45+R()*.45);seg(a,e,t+used,t+used+w,sp,al*(.75+R()*.35));used+=tot/n}});
+    arc(.086,.0885,0,6.2832,0,[...cy,.8],[0,0,0]);arc(.0,.086,0,6.2832,-.001,[...bl,.2],[0,.6,0]);
+    for(let i=0;i<72;i++){const t=i/72*6.2832,w=.011,big=i%4===0;quad([pol(.18,t,.012),pol(big?.196:.191,t,.012),pol(big?.196:.191,t+w,.012),pol(.18,t+w,.012)],[.75,.9,1,big?.6:.38],[-.06,0,0])}
     /* aro levantado, del color del nivel */
-    const th=a=>.006+.017*Math.pow(.5+.5*Math.cos(a-.3),1.6);
-    [[.25,2.75],[2.95,5.3],[5.5,6.2]].forEach(([a,e])=>{arc(.235,x=>.235+th(x),a,e,.085,[1,1,1,.8],[.22,.72,0]);arc(.228,.231,a,e,.085,[.6,.95,1,.7],[.22,.4,0])});
-    arc(.262,.268,0,6.2832,0,[.6,.9,1,.5],[0,.6,1]);arc(.25,.262,0,6.2832,0,[.6,.9,1,.12],[0,.6,1]);
+    const th=a=>.004+.011*Math.pow(.5+.5*Math.cos(a-.3),1.6);
+    [[.25,2.75],[2.95,5.3],[5.5,6.2]].forEach(([a,e])=>{arc(.2,x=>.2+th(x),a,e,.045,[1,1,1,.8],[.22,.72,0]);arc(.194,.1965,a,e,.045,[.6,.95,1,.7],[.22,.4,0])});
+    arc(.208,.212,0,6.2832,0,[.6,.9,1,.5],[0,.6,1]);arc(.2,.208,0,6.2832,0,[.6,.9,1,.12],[0,.6,1]);
     BF.rib=mesh('rib',r,[['a',3],['c',4],['m',3]]);
     const g=[],nx=30,ny=8;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const A=[i/nx*2-1,j/ny],B=[(i+1)/nx*2-1,(j+1)/ny];g.push(A[0],A[1],B[0],A[1],B[0],B[1],A[0],A[1],B[0],B[1],A[0],B[1])}BF.grid=mesh('grid',g,[['a',2]]);
     const q=[],spr=(p,w,h,al,ph,k)=>[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(c=>q.push(...p,...c,w,h,al,ph,k));
-    spr([0,0,0],.62,.2,.55,0,.75);spr([0,.5,-.2],.55,.75,.2,1,.2);[[-.27,.62,-.5,.3],[.42,.42,-.45,.42],[.78,.66,-.6,.26],[-.6,.5,-.6,.24]].forEach(([x,y,z,h],i)=>{spr([x,y,z],.02,h,.85,i*2.1,0);spr([x,y,z],.06,h*.8,.28,i*2.1,0)});
+    spr([0,0,0],.3,.1,.6,0,.75);spr([0,.5,-.2],.55,.75,.2,1,.2);[[-.27,.62,-.5,.3],[.42,.42,-.45,.42],[.78,.66,-.6,.26],[-.6,.5,-.6,.24]].forEach(([x,y,z,h],i)=>{spr([x,y,z],.02,h,.85,i*2.1,0);spr([x,y,z],.06,h*.8,.28,i*2.1,0)});
     BF.glow=mesh('glow',q,[['a',3],['q',2],['s',4],['k',1]]);
-    const s=[];for(let i=0;i<110;i++){const t=R()*6.283,rr=.1+R()*.26;s.push(Math.cos(t)*rr,R(),Math.sin(t)*rr,.6+R()*1.6,R()<.25?2.6:1.5)}for(let i=0;i<110;i++){const t=R()*6.283,rr=.35+Math.sqrt(R())*.75;s.push(Math.cos(t)*rr,.004+R()*.05,Math.sin(t)*rr,0,R()<.3?2.6:1.5)}
+    const s=[];for(let i=0;i<110;i++){const t=R()*6.283,rr=.08+R()*.16;s.push(Math.cos(t)*rr,R(),Math.sin(t)*rr,.6+R()*1.6,R()<.25?2.6:1.5)}for(let i=0;i<110;i++){const t=R()*6.283,rr=.24+Math.sqrt(R())*.5;s.push(Math.cos(t)*rr,.004+R()*.05,Math.sin(t)*rr,0,R()<.3?2.6:1.5)}
     BF.pts=mesh('pt',s,[['a',4],['z',1]]);
   }
   function size(){const hr=hero.getBoundingClientRect(),bw=svg.parentNode.getBoundingClientRect();if(!hr.width||!bw.width)return;dpr=Math.min(2,window.devicePixelRatio||1);W=hr.width;H=hr.height;const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -929,7 +951,7 @@ const Body3D=(()=>{
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);
     const go=(m,mode)=>{gl.bindVertexArray(m.vao);gl.drawArrays(mode,0,m.n)};
     gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    const u=use('body',t,col,lv);gl.uniform1f(u.uA,.006+sl*.022);go(BF.body,gl.TRIANGLES);gl.disable(gl.CULL_FACE);
+    const u=use('body',t,col,lv);gl.uniform1f(u.uA,.006+sl*.022);{const T=60/(Body3D.bpm||60),q=(t%T)/T;gl.uniform1f(u.uB,Body3D.bpm?.25+1.1*(Math.exp(-q*9)+.55*Math.exp(-Math.abs(q-.28)*16)):0)}go(BF.body,gl.TRIANGLES);gl.disable(gl.CULL_FACE);
     gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
     use('grid',t,col,lv);go(BF.grid,gl.TRIANGLES);use('glow',t,col,lv);go(BF.glow,gl.TRIANGLES);use('rib',t,col,lv);go(BF.rib,gl.TRIANGLES);
     let w=use('pt',t,col,lv);gl.uniform1f(w.uD,dpr);gl.uniform1f(w.uM,1);go(BF.dots,gl.POINTS);gl.uniform1f(w.uM,0);go(BF.pts,gl.POINTS);
@@ -941,7 +963,7 @@ const Body3D=(()=>{
     const h=svg.parentNode;h.addEventListener('pointerdown',e=>{drag={x:e.clientX,t:performance.now()};vy=0;auto=0;try{h.setPointerCapture(e.pointerId)}catch(x){}});
     h.addEventListener('pointermove',e=>{if(!drag)return;const n=performance.now(),dx=e.clientX-drag.x;yaw+=dx*.011;vy=.6*vy+.4*(dx*.011/Math.max(.008,(n-drag.t)/1000));drag={x:e.clientX,t:n}});
     const up=()=>{if(drag&&performance.now()-drag.t>90)vy=0;drag=null};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}
-  return{draw,get on(){return ok},get busy(){return!!drag||Math.abs(vy)>.05},set yaw(v){yaw=v}};
+  return{bpm:0,draw,get on(){return ok},get busy(){return!!drag||Math.abs(vy)>.05},set yaw(v){yaw=v}};
 })();
 
 function step(now){
@@ -984,6 +1006,7 @@ function render(){
   document.querySelectorAll('.goal').forEach(b=>b.setAttribute('aria-pressed',done.includes(b.dataset.id)));
   renderWeek();
   if(typeof drawChart==='function')drawChart();
+  renderHL();
   if(tab==='tar'&&typeof renderTar==='function')renderTar();
 }
 
@@ -1284,7 +1307,7 @@ $('test').addEventListener('click',()=>{
   setTimeout(()=>{notify('PRUEBA · ALERTA: se acerca una derrota y un gran dolor.');openAlarm('mediodia')},3000);
 });
 $('test2').addEventListener('click',()=>{$('testMsg').textContent='El aviso de prueba sale en 3 segundos.';$('testMsg').hidden=false;setTimeout(()=>{notify('PRUEBA · Falta poco para el mediodía y no has cumplido ninguno de tus objetivos.');openAlarm('antes')},3000)});
-window.onAndroidResume=light=>{if(AND&&AND.loadBlob){try{const a=JSON.parse(AND.loadBlob('tareas')||'null');if(Array.isArray(a)){TAR=a.map(cleanTask).filter(Boolean);writeLS('cuerpo-tareas',TAR)}}catch(e){}}if(AND&&AND.loadBlob){try{const a=JSON.parse(AND.loadBlob('recordatorios')||'null');if(Array.isArray(a))REC=a.map(cleanRec).filter(Boolean)}catch(e){}}if(tab==='aj'&&!light)renderAj();render();if(tab==='asi')renderAsi()};
+window.onAndroidResume=light=>{if(AND&&AND.loadBlob){try{const a=JSON.parse(AND.loadBlob('tareas')||'null');if(Array.isArray(a)){TAR=a.map(cleanTask).filter(Boolean);writeLS('cuerpo-tareas',TAR)}}catch(e){}}if(AND&&AND.loadBlob){try{const a=JSON.parse(AND.loadBlob('recordatorios')||'null');if(Array.isArray(a))REC=a.map(cleanRec).filter(Boolean)}catch(e){}}if(tab==='aj'&&!light)renderAj();render();askHL();if(tab==='asi')renderAsi()};
 
 /* =====================================================================
    Tareas por hora · Proyectos · Asistente con cara que narra
@@ -1411,7 +1434,7 @@ $('pList').addEventListener('change',e=>{const i=e.target.closest('[data-pf]');i
 
 /* ---------- Copia de seguridad ---------- */
 (()=>{
-  const KEYS=['cuerpo-recordatorios','cuerpo-pacho','cuerpo-asistente','cuerpo-horas','cuerpo-ajustes','cuerpo-avisos'];
+  const KEYS=['cuerpo-estres','cuerpo-recordatorios','cuerpo-pacho','cuerpo-asistente','cuerpo-horas','cuerpo-ajustes','cuerpo-avisos'];
   const msg=t=>{const m=$('bkMsg');m.textContent=t;m.hidden=false};
   let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
   const build=()=>{const ls={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)ls[k]=v});
@@ -1610,6 +1633,7 @@ function pacho(raw){
       let hit=REC.filter(r=>r.on&&!recPast(r)&&(all?((r.k==='alarma')===al):w.length&&w.every(x=>plain(r.t).includes(x))));if(!all){const same=hit.filter(r=>(r.k==='alarma')===al);if(same.length)hit=same}
       if(!hit.length)return Voice.say(['No encontré ese recordatorio. Míralos en la lista de abajo y los apagas con el botón.']);
       hit.forEach(r=>{r.on=false});saveList('recordatorios');renderRec();return Voice.say([hit.length===1?'Listo, apagué: '+hit[0].t+'.':'Listo, apagué '+hit.length+'. Si te arrepientes, los activas en la lista.'])}
+    if(/\b(corazon|pulso|estres|ejercicios?|salud)\b/.test(q)&&!/\b(recuerd|avis|acuerd|alarma|tarea)/.test(q)){const l=linesSalud();return Voice.say(l.length?l:['Aún no tengo datos de tu reloj. Conéctalo en Hoy, en Mi cuerpo físico.'])}
     if(/\b(proyectos?)\b/.test(q)&&!/\b(recuerd|avis|acuerd|alarma|tarea)/.test(q))return Voice.say(linesPro());
     if(/\b(objetivos?|me falta|metas?)\b/.test(q)&&!/\b(recuerd|avis|acuerd|alarma)/.test(q))return Voice.say(linesEsp());
     if(/\b(que tengo|mis tareas|tareas de hoy|pendientes?|que sigue)\b/.test(q)&&!/\b(recuerd|avis|acuerd|alarma|agrega)/.test(q))return Voice.say(linesTar().concat(linesRec()));
@@ -1648,7 +1672,30 @@ function openPacho(title,x,tid){
   $('alarmov').classList.add('warn','pac');$('alK').textContent='Pacho te avisa';$('alT').textContent=x;$('alM').textContent=title+' · '+t12(new Date().getHours(),new Date().getMinutes());
   $('alGo').textContent='Listo';$('alGo').dataset.p=tid||'1';$('alMute').textContent='Apagar';$('alarmov').hidden=false;$('alGo').focus({preventScroll:true});startSiren(false);speak(title+'. '+x);if(DK&&DK.window)DK.window.show().catch(()=>{})}
 
-function resumen(){return[greet()+' '+nowTxt()].concat(linesEsp(),linesTar(),linesRec(),linesPro(),['Ánimo. Cada objetivo que cumples llena tu cuerpo de luz.'])}
+/* ---------- Mi cuerpo físico: corazón y ejercicio (Health Connect) y estrés anotado ---------- */
+let HL=null,EST=readLS('cuerpo-estres',{})||{};
+const estOf=k=>{const v=+EST[k];return v>=1&&v<=100?Math.round(v):0},estN=v=>v<30?'Relajado':v<60?'Leve':v<80?'Moderado':'Alto';
+const hm12=ms=>{const d=new Date(ms);return t12(d.getHours(),d.getMinutes())};
+function renderHL(){
+  let st='';try{st=AND&&AND.healthStatus?AND.healthStatus():''}catch(e){}
+  const today=sel===todayKey(),r=today&&HL&&HL.hr,x=today&&HL&&HL.ex||[];
+  $('hCor').innerHTML=r?(+r.last)+'<i>lpm</i>':'—';$('hCor2').textContent=r?(hm12(+r.at)+(r.min?' · '+(+r.min)+'–'+(+r.max):'')+(r.rest?' · reposo '+(+r.rest):'')):today?'Sin datos':'Solo hoy';
+  const m=x.reduce((s,e)=>s+(+e.min||0),0);
+  $('hEje').innerHTML=x.length?m+'<i>min</i>':today&&HL?'0<i>min</i>':'—';$('hEje2').textContent=x.length?x.map(e=>String(e.t)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).join(', '):today?(HL?'Aún nada hoy':'Sin datos'):'Solo hoy';
+  const e=estOf(sel);$('hEst').innerHTML=e||'—';$('hEst2').textContent=e?estN(e):'Toca para anotar';
+  $('hSrc').textContent=st==='ok'?'Desde tu reloj':AND?(st==='no'?'Necesita Android 14':''):'Se conecta en el celular';
+  $('hCon').hidden=st!=='conectar';
+  if(typeof Body3D==='object')Body3D.bpm=r&&Date.now()-r.at<36e5*6?Math.min(200,Math.max(35,+r.last)):0;
+}
+window.onHealth=d=>{HL=d&&typeof d==='object'?d:null;if(HL&&HL.error)toast('No pude leer Health Connect. Revisa los permisos.');renderHL()};
+const askHL=()=>{try{if(AND&&AND.healthRead&&AND.healthStatus()==='ok')AND.healthRead()}catch(e){}};
+$('hCon').addEventListener('click',()=>{try{AND.healthConnect()}catch(e){}});
+$('hEstB').addEventListener('click',()=>{const f=$('hForm');f.hidden=!f.hidden;$('hEstB').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden){$('hIn').value=estOf(sel)||'';$('hIn').focus()}});
+$('hForm').addEventListener('submit',e=>{e.preventDefault();const v=+$('hIn').value;if(!(v>=1&&v<=100)){toast('Escribe un número de 1 a 100.');return}EST[sel]=Math.round(v);writeLS('cuerpo-estres',EST);$('hForm').hidden=true;$('hEstB').setAttribute('aria-expanded','false');renderHL();if(v>=80&&sel===todayKey())toast('Estrés alto. Respira hondo un momento y ora con calma.')});
+function linesSalud(){const o=[],r=HL&&HL.hr,x=HL&&HL.ex||[],e=estOf(todayKey());if(r)o.push('Tu último pulso fue de '+r.last+' latidos por minuto.');if(x.length)o.push('Hoy llevas '+x.reduce((s,k)=>s+(+k.min||0),0)+' minutos de ejercicio.');if(e)o.push('Tu estrés de hoy es '+e+', '+estN(e).toLowerCase()+'.');return o}
+setInterval(askHL,300000);setTimeout(askHL,1200);
+
+function resumen(){return[greet()+' '+nowTxt()].concat(linesEsp(),linesTar(),linesRec(),linesPro(),linesSalud(),['Ánimo. Cada objetivo que cumples llena tu cuerpo de luz.'])}
 $('aAll').addEventListener('click',()=>Voice.say(resumen()));
 $('aStop').addEventListener('click',()=>Voice.stop());
 document.querySelector('.achips').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;

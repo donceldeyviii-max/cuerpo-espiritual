@@ -150,6 +150,9 @@ public final class Store {
         } catch (Exception e) { return false; }
     }
 
+    public static boolean flag(Context c, String k) { return prefs(c).getBoolean("f_" + k, false); }
+    public static void setFlag(Context c, String k) { prefs(c).edit().putBoolean("f_" + k, true).apply(); }
+
     /** Último aviso programado: sirve para no perderlo si el teléfono lo retrasa. */
     public static long pendingAt(Context c) { return prefs(c).getLong("evAt", 0); }
     public static String pendingData(Context c) { return prefs(c).getString("evData", null); }

@@ -1,0 +1,118 @@
+package com.deyvid.cuerpoespiritual;
+
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.health.connect.HealthConnectException;
+import android.health.connect.HealthConnectManager;
+import android.health.connect.ReadRecordsRequestUsingFilters;
+import android.health.connect.ReadRecordsResponse;
+import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.ExerciseSessionType;
+import android.health.connect.datatypes.HeartRateRecord;
+import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.RestingHeartRateRecord;
+import android.os.OutcomeReceiver;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Lee pulso y ejercicios de hoy desde Health Connect (Android 14 o superior). Solo lectura. */
+@TargetApi(34)
+final class Health {
+    static final String[] PERMS = {
+            "android.permission.health.READ_HEART_RATE",
+            "android.permission.health.READ_RESTING_HEART_RATE",
+            "android.permission.health.READ_EXERCISE"};
+
+    private Health() {}
+
+    private static boolean has(Activity a, int i) {
+        return a.checkSelfPermission(PERMS[i]) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean connected(Activity a) { return has(a, 0) || has(a, 2); }
+
+    static void connect(Activity a) {
+        // Si ya se negó antes, Android no vuelve a preguntar: se abren los ajustes de Health Connect
+        boolean asked = Store.flag(a, "saludPedida");
+        if (asked && !a.shouldShowRequestPermissionRationale(PERMS[0])) {
+            try {
+                a.startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
+                return;
+            } catch (Exception ignored) {}
+        }
+        Store.setFlag(a, "saludPedida");
+        a.requestPermissions(PERMS, 7);
+    }
+
+    private static <T extends Record> void read(Activity a, boolean ok, Class<T> k, Instant from, JSONObject out, Consumer<List<T>> use, Runnable next) {
+        HealthConnectManager hc = a.getSystemService(HealthConnectManager.class);
+        if (!ok || hc == null) { next.run(); return; }
+        try {
+            ReadRecordsRequestUsingFilters<T> q = new ReadRecordsRequestUsingFilters.Builder<>(k)
+                    .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(Instant.now()).build())
+                    .setAscending(false).setPageSize(3000).build();
+            hc.readRecords(q, a.getMainExecutor(), new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
+                @Override public void onResult(ReadRecordsResponse<T> r) {
+                    try { use.accept(r.getRecords()); } catch (Exception ignored) {}
+                    next.run();
+                }
+                @Override public void onError(HealthConnectException e) {
+                    try { out.put("error", true); } catch (Exception ignored) {}
+                    next.run();
+                }
+            });
+        } catch (Exception e) { next.run(); }
+    }
+
+    static void read(Activity a, Consumer<String> done) {
+        final JSONObject out = new JSONObject();
+        final Instant day = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();
+        final JSONObject hr = new JSONObject();
+        read(a, has(a, 0), HeartRateRecord.class, day, out, list -> {
+            long last = 0, at = 0, min = 999, max = 0;
+            for (HeartRateRecord r : list) for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
+                long b = s.getBeatsPerMinute(), t = s.getTime().toEpochMilli();
+                if (b <= 0) continue;
+                if (t > at) { at = t; last = b; }
+                if (b < min) min = b;
+                if (b > max) max = b;
+            }
+            if (at > 0) put(out, "hr", put(put(put(put(hr, "last", last), "at", at), "min", min), "max", max));
+        }, () -> read(a, has(a, 1), RestingHeartRateRecord.class, day, out, list -> {
+            if (!list.isEmpty()) put(hr, "rest", list.get(0).getBeatsPerMinute());
+        }, () -> read(a, has(a, 2), ExerciseSessionRecord.class, day, out, list -> {
+            JSONArray x = new JSONArray();
+            for (ExerciseSessionRecord e : list)
+                x.put(put(put(new JSONObject(), "t", name(e)), "min", Math.max(1, Duration.between(e.getStartTime(), e.getEndTime()).toMinutes())));
+            put(out, "ex", x);
+        }, () -> done.accept(out.toString()))));
+    }
+
+    private static JSONObject put(JSONObject o, String k, Object v) {
+        try { o.put(k, v); } catch (Exception ignored) {}
+        return o;
+    }
+
+    private static String name(ExerciseSessionRecord e) {
+        switch (e.getExerciseType()) {
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING: return "Correr";
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_WALKING: return "Caminar";
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_BIKING: return "Bicicleta";
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_HIKING: return "Senderismo";
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_YOGA: return "Yoga";
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING: return "Fuerza";
+            default: return e.getTitle() != null && e.getTitle().length() > 0 ? e.getTitle().toString() : "Ejercicio";
+        }
+    }
+}

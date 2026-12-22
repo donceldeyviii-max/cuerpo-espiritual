@@ -134,6 +134,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
         @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
 
+        /** "no" (Android menor a 14), "conectar" u "ok". */
+        @JavascriptInterface public String healthStatus() {
+            if (Build.VERSION.SDK_INT < 34) return "no";
+            return Health.connected(a) ? "ok" : "conectar";
+        }
+        @JavascriptInterface public void healthConnect() {
+            if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.connect(a));
+        }
+        @JavascriptInterface public void healthRead() {
+            if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.read(a, json -> {
+                WebView w = ((MainActivity) a).web;
+                if (w != null) w.evaluateJavascript("window.onHealth&&window.onHealth(" + json + ")", null);
+            }));
+        }
+
         @JavascriptInterface public String status() {
             JSONObject o = new JSONObject();
             try {
