@@ -587,6 +587,18 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
 .mood .oj{transform-origin:24px 20px;animation:ojo 4.4s infinite}
 @keyframes moodF{50%{transform:translateY(-4px)}}
 @keyframes ojo{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+
+.bkc{display:grid;gap:10px;padding:16px;border-radius:24px;border:1px solid rgba(90,175,255,.3);background:linear-gradient(180deg,rgba(18,52,130,.6),rgba(8,24,68,.75))}
+.bks{display:flex;gap:12px;align-items:center;margin-bottom:4px}.bks b{display:block;font:600 16px/1.3 Inter,sans-serif;color:#fff}.bks div span{display:block;font:400 13.500px/1.45 Inter,sans-serif;color:#b7c7e6;margin-top:2px}
+.bki{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,200,90,.16);color:#ffd27a}.bki.ok{background:rgba(61,255,110,.14);color:#6dff93}
+.bkp,.bkq{min-height:50px;border-radius:999px;font:600 15px Inter,sans-serif;padding:0 18px;width:100%}
+.bkp{border:0;background:#9fe2ff;color:#04122e}.bkq{border:1px solid rgba(120,190,255,.4);background:none;color:#cfe6ff}.bkq[hidden]{display:none}
+.bkv{display:grid;gap:6px;padding:14px;border-radius:18px;background:rgba(4,14,42,.7);border:1px solid rgba(120,190,255,.35)}.bkv[hidden]{display:none}
+.bkv>b{font:600 16px Inter,sans-serif;color:#fff}.bkv>span,.bkv p{font:400 13.500px/1.5 Inter,sans-serif;color:#b7c7e6;margin:0}
+.bkv ul{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.bkv li{font:400 13.500px Inter,sans-serif;color:#cfe0ff}.bkv li b{font:300 24px Inter,sans-serif;color:#fff;margin-right:3px}
+.bkv>div{display:flex;gap:8px;margin-top:6px}
+.bko summary{min-height:44px;display:flex;align-items:center;font:500 14px Inter,sans-serif;color:#a9c4ff;cursor:pointer}.bko label{display:block;font:600 13px Inter,sans-serif;color:#b7c7e6;margin-bottom:6px}
+.bko textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(120,175,255,.35);background:rgba(4,14,42,.7);color:#e9f4ff;font:13px/1.4 ui-monospace,monospace;padding:10px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -677,7 +689,7 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
         <div class="hc eje"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/></svg></span><em>Ejercicio</em><b id="hEje">—</b><small id="hEje2">Sin datos</small></div>
         <button class="hc est" id="hEstB" type="button" aria-expanded="false" aria-controls="hForm"><span class="hi2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3.500 11L15 8l1.800 4H21"/></svg></span><em>Estrés</em><b id="hEst">—</b><small id="hEst2">Toca para anotar</small></button>
       </div>
-      <form class="hform" id="hForm" autocomplete="off" hidden><label for="hIn">Tu estrés según el reloj (1 a 100)</label><div><input id="hIn" type="number" inputmode="numeric" min="1" max="100" placeholder="Ej. 35"><button type="submit">Guardar</button></div></form>
+      <form class="hform" id="hForm" autocomplete="off" hidden><label for="hIn">Número exacto que muestra tu reloj (1 a 100)</label><div><input id="hIn" type="number" inputmode="numeric" min="1" max="100" placeholder="Vacío: automático"><button type="submit">Guardar</button></div></form>
       <button class="hcon" id="hCon" type="button" hidden>Conectar mi reloj</button>
       <div class="alert hud" id="alert">
         <div class="ai" id="aIcon"></div>
@@ -776,16 +788,17 @@ body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(60% 45% a
       <div class="times" id="times"></div>
       <div class="tests"><button class="test" id="test">Probar alarma de mediodía</button><button class="test alt" id="test2">Probar aviso de antes del mediodía</button></div>
       <p class="hint" id="testMsg" hidden></p>
-       <div class="sec"><h2>Copia de seguridad</h2><span>Tus días, tareas y proyectos</span></div>
-       <div class="note hud bk">Al instalar una versión nueva de la app tus datos se quedan en el teléfono. Guarda una copia por si cambias de celular o desinstalas la app.</div>
-       <div class="tests"><button class="test" id="bkSave">Guardar copia</button><button class="test alt" id="bkLoad" aria-expanded="false" aria-controls="bkBox">Restaurar copia</button></div>
-       <div class="bkbox" id="bkBox" hidden>
-         <label for="bkTxt">Pega aquí el texto completo de tu copia</label>
-         <textarea id="bkTxt" rows="4" spellcheck="false" autocomplete="off"></textarea>
-         <label class="bkfile" id="bkFileL">o elige el archivo de la copia <input type="file" id="bkFile" accept=".json,application/json,text/plain"></label>
-         <button class="test" id="bkGo">Restaurar ahora</button>
+       <div class="sec"><h2>Copia de seguridad</h2></div>
+       <div class="bkc">
+         <div class="bks"><span class="bki" id="bkI"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 11a3.800 3.800 0 0 1-.5 7.500"/><path d="M12 20v-7M9.200 15.500 12 12.700l2.800 2.800"/></svg></span><div><b id="bkT">Aún no tienes copia</b><span id="bkD"></span></div></div>
+         <button class="bkp" id="bkSave" type="button">Guardar copia</button>
+         <button class="bkq" id="bkLoad" type="button">Restaurar una copia</button>
+         <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+         <div class="bkv" id="bkV" hidden><b>¿Restaurar esta copia?</b><span id="bkVd"></span><ul id="bkVl"></ul><p>Tus días se suman a los que ya tienes. Las tareas, proyectos y recordatorios de ahora se cambian por los de la copia.</p><div><button class="bkp" id="bkGo" type="button">Restaurar</button><button class="bkq" id="bkNo" type="button">Cancelar</button></div></div>
+         <button class="bkq" id="bkUndo" type="button" hidden>Deshacer la última restauración</button>
+         <details class="bko"><summary>Tengo una copia en texto</summary><label for="bkTxt">Pega el texto completo</label><textarea id="bkTxt" rows="4" spellcheck="false" autocomplete="off"></textarea><button class="bkq" id="bkRead" type="button">Revisar copia</button></details>
+         <p class="hint" id="bkMsg" role="status" hidden></p>
        </div>
-       <p class="hint" id="bkMsg" role="status" hidden></p>
      </section>
     <p class="sync" id="sync">Guardando en este dispositivo.</p>
   </div>
@@ -1270,6 +1283,7 @@ const ANDP=[
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const row=(t,d,right)=>'<div class="perm"><div><b>'+t+'</b><span>'+d+'</span></div>'+right+'</div>';
 async function renderAj(){
+  if(window.renderBk)window.renderBk();
   const T=getTimes();$('ajAntes').textContent=T[1];
   let h='';
   if(AND){
@@ -1443,31 +1457,49 @@ $('pList').addEventListener('change',e=>{const i=e.target.closest('[data-pf]');i
 /* ---------- Copia de seguridad ---------- */
 (()=>{
   const KEYS=['cuerpo-estres','cuerpo-recordatorios','cuerpo-pacho','cuerpo-asistente','cuerpo-horas','cuerpo-ajustes','cuerpo-avisos'];
-  const msg=t=>{const m=$('bkMsg');m.textContent=t;m.hidden=false};
+  const msg=t=>{const m=$('bkMsg');m.textContent=t;m.hidden=!t};
   let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
-  const build=()=>{const ls={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)ls[k]=v});
-    return JSON.stringify({app:'mi-cuerpo-espiritual',v:1,fecha:new Date().toISOString(),dias:days,tareas:TAR,proyectos:PRO,ls})};
-  $('bkSave').addEventListener('click',()=>{const j=build();
-    if(AND&&AND.shareText){try{AND.shareText(j);msg('Elige dónde guardarla: Drive, WhatsApp o tus notas.')}catch(e){msg('No se pudo abrir el menú de compartir. Intenta de nuevo.')}return}
-    const fn='mi-cuerpo-espiritual-'+todayKey()+'.json';
-    if(DL){DL.save({filename:fn,data:j}).then(()=>msg('Copia guardada en tu equipo.')).catch(()=>msg('No se guardó la copia. Puedes intentarlo otra vez.'));return}
-    if(window.claude){msg('Guardar archivos no está disponible aquí. Usa "Restaurar copia" en otro equipo pegando el texto.');return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=fn;
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Copia descargada en tu equipo.')});
-  $('bkLoad').addEventListener('click',()=>{const b=$('bkBox');b.hidden=!b.hidden;$('bkLoad').setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('bkTxt').focus()});
-  if(AND)$('bkFileL').hidden=true;
-  $('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(t=>{$('bkTxt').value=t;msg('Archivo cargado. Toca "Restaurar ahora".')})});
-  let armed=0;
-  $('bkGo').addEventListener('click',()=>{
-    let d;try{d=JSON.parse($('bkTxt').value.trim())}catch(e){msg('Ese texto no es una copia completa. Pega todo el texto que guardaste, desde la primera llave hasta la última.');return}
-    if(!d||d.app!=='mi-cuerpo-espiritual'){msg('Ese texto no es una copia de Mi cuerpo espiritual.');return}
-    if(!armed){armed=setTimeout(()=>{armed=0;$('bkGo').textContent='Restaurar ahora'},6000);$('bkGo').textContent='Toca otra vez para restaurar';msg('La copia se sumará a tus días y reemplazará tus tareas y proyectos.');return}
-    clearTimeout(armed);armed=0;$('bkGo').textContent='Restaurar ahora';
-    let n=0;Object.keys(d.dias||{}).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){days[k]=valid(d.dias[k]);persist(k);n++}});saveLocal();
+  const build=()=>{const ls={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)ls[k]=v});ls['cuerpo-recordatorios']=JSON.stringify(REC);
+    return JSON.stringify({app:'mi-cuerpo-espiritual',v:2,fecha:new Date().toISOString(),dias:days,tareas:TAR,proyectos:PRO,ls})};
+  const info=()=>{if(AND&&AND.backupInfo){try{return JSON.parse(AND.backupInfo())}catch(e){}}return readLS('cuerpo-copia',{})||{}};
+  const when=ms=>{const k=keyOf(new Date(ms)),t=todayKey();return(k===t?'hoy':k===addDays(t,-1)?'ayer':'el '+fLong.format(new Date(ms)))+' a las '+hm12(ms)};
+  function paint(){const f=info(),ok=+f.at>0,old=ok&&Date.now()-f.at>7*864e5;
+    $('bkT').textContent=ok?'Última copia: '+when(+f.at):'Aún no tienes copia';
+    $('bkD').textContent=f.auto?'Se actualiza sola cada día en el mismo archivo.':ok?(old?'Ya tiene más de una semana. Guarda una nueva.':'Guarda otra cuando quieras.'):AND?'Elige una vez dónde guardarla, por ejemplo Drive. Luego se actualiza sola cada día.':'Guarda un archivo con tus días, tareas, proyectos y recordatorios.';
+    $('bkI').classList.toggle('ok',ok&&!old);$('bkSave').textContent=f.auto?'Actualizar copia ahora':'Guardar copia';
+    const u=readLS('cuerpo-antes',null);$('bkUndo').hidden=!(u&&Date.now()-u.at<3*864e5)}
+  window.renderBk=paint;
+  window.onBackup=s=>{msg(s==='saved'?'Copia guardada.':s==='auto'?'':s==='cancel'?'No se guardó la copia.':'No se pudo guardar. Toca "Guardar copia" y elige otra vez el lugar.');paint()};
+  const fn=()=>'mi-cuerpo-espiritual-'+todayKey()+'.json',done=()=>{writeLS('cuerpo-copia',{at:Date.now()});msg('Copia guardada en tu equipo.');paint()};
+  $('bkSave').addEventListener('click',()=>{const j=build();msg('');
+    if(AND&&AND.backupSave){try{if(info().auto)AND.backupAuto(j,true);else AND.backupSave(j,'mi-cuerpo-espiritual.json')}catch(e){msg('No se pudo guardar la copia.')}return}
+    if(DL){DL.save({filename:fn(),data:j}).then(done).catch(()=>msg('No se guardó la copia. Puedes intentarlo otra vez.'));return}
+    if(window.claude){msg('Aquí no se pueden guardar archivos. Prueba desde la app instalada.');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=fn();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done()});
+  let CP=null;
+  function review(t){let d=null;try{d=JSON.parse(String(t).trim())}catch(e){}
+    if(!d||d.app!=='mi-cuerpo-espiritual'||typeof d.dias!=='object'){CP=null;$('bkV').hidden=true;msg('Ese archivo no es una copia de Mi cuerpo espiritual, o está incompleto.');return}
+    msg('');CP=d;const len=a=>Array.isArray(a)?a.length:0,rc=(()=>{try{return len(JSON.parse((d.ls||{})['cuerpo-recordatorios']||'[]'))}catch(e){return 0}})(),n=Object.values(d.dias||{}).filter(x=>len(x)).length,ms=Date.parse(d.fecha);
+    $('bkVd').textContent=ms?'Guardada '+when(ms):'';$('bkVl').textContent='';
+    [[n,'día','días'],[len(d.tareas),'tarea','tareas'],[len(d.proyectos),'proyecto','proyectos'],[rc,'recordatorio','recordatorios']].forEach(([c,s,p])=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=c;li.append(b,' '+(c===1?s:p));$('bkVl').append(li)});
+    $('bkV').hidden=false;$('bkV').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  window.onBackupFile=review;
+  function apply(d,all){
+    if(all)Object.keys(days).forEach(k=>{if(!(d.dias||{})[k]){days[k]=[];persist(k)}});
+    Object.keys(d.dias||{}).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const v=valid(d.dias[k]);days[k]=all?v:[...new Set(doneOf(k).concat(v))];persist(k)}});saveLocal();
     if(Array.isArray(d.tareas)){TAR=d.tareas.map(cleanTask).filter(Boolean);saveList('tareas')}
     if(Array.isArray(d.proyectos)){PRO=d.proyectos.map(cleanProj).filter(Boolean);saveList('proyectos')}
-    Object.entries(d.ls||{}).forEach(([k,v])=>{if(KEYS.includes(k)&&typeof v==='string'){try{localStorage.setItem(k,v);if(AND&&AND.saveBlob&&(k==='cuerpo-recordatorios'||k==='cuerpo-pacho'))AND.saveBlob(k.slice(7),v)}catch(e){}}});
-    msg('Copia restaurada: '+n+' días, '+TAR.length+' tareas y '+PRO.length+' proyectos. Recargando…');setTimeout(()=>location.reload(),1600)});
+    Object.entries(d.ls||{}).forEach(([k,v])=>{if(KEYS.includes(k)&&typeof v==='string'){try{localStorage.setItem(k,v);if(k==='cuerpo-pacho'&&AND&&AND.saveBlob)AND.saveBlob('pacho',v)}catch(e){}}});
+    const r=(d.ls||{})['cuerpo-recordatorios'];if(r){try{REC=JSON.parse(r).map(cleanRec).filter(Boolean);saveList('recordatorios')}catch(e){}}
+    setTimeout(()=>location.reload(),1500)}
+  $('bkLoad').addEventListener('click',()=>{msg('');if(AND&&AND.backupOpen){try{AND.backupOpen()}catch(e){msg('No se pudo abrir el selector de archivos.')}return}$('bkFile').value='';$('bkFile').click()});
+  $('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(review)});
+  $('bkRead').addEventListener('click',()=>review($('bkTxt').value));
+  $('bkNo').addEventListener('click',()=>{CP=null;$('bkV').hidden=true});
+  $('bkGo').addEventListener('click',()=>{if(!CP)return;const d=CP;CP=null;writeLS('cuerpo-antes',{at:Date.now(),d:build()});$('bkV').hidden=true;msg('Copia restaurada. Abriendo la app…');apply(d,false)});
+  $('bkUndo').addEventListener('click',()=>{const u=readLS('cuerpo-antes',null);if(!u)return;try{const d=JSON.parse(u.d);localStorage.removeItem('cuerpo-antes');msg('Listo, volviste a como estabas antes.');apply(d,true)}catch(e){msg('No se pudo deshacer.')}});
+  const auto=()=>{const f=info();if(AND&&AND.backupAuto&&f.auto&&Date.now()-f.at>20*36e5){try{AND.backupAuto(build(),false)}catch(e){}}};
+  setTimeout(auto,8000);setInterval(auto,6e5);setTimeout(paint,0);
 })();
 /* ---------- Cara holográfica: busto 3D del usuario (modelo Meshy "Commander's Legacy") en puntos ---------- */
 const Face=(()=>{
@@ -1683,6 +1715,9 @@ function openPacho(title,x,tid){
 /* ---------- Mi cuerpo físico: corazón y ejercicio (Health Connect) y estrés anotado ---------- */
 let HL=null,EST=readLS('cuerpo-estres',{})||{};
 const estOf=k=>{const v=+EST[k];return v>=1&&v<=100?Math.round(v):0},estN=v=>v<30?'Relajado':v<60?'Leve':v<80?'Moderado':'Alto';
+/* aproximación con el pulso: cuánto está por encima del pulso en reposo; no cuenta después de ejercicio */
+function estAuto(){const r=HL&&HL.hr;if(sel!==todayKey()||!r||!r.rec||Date.now()-r.at>3*36e5)return 0;const b=+r.rest||+r.low;if(!b||(HL.ex||[]).some(e=>e.fin&&r.at-e.fin<45*6e4&&r.at>=e.fin-6e4))return 0;return Math.max(1,Math.min(99,Math.round(15+(r.rec-b)/b*130)))}
+const estVal=()=>estOf(sel)||estAuto();
 const hm12=ms=>{const d=new Date(ms);return t12(d.getHours(),d.getMinutes())};
 function renderHL(){
   renderCara();
@@ -1691,7 +1726,7 @@ function renderHL(){
   $('hCor').innerHTML=r?(+r.last)+'<i>lpm</i>':'—';$('hCor2').textContent=r?(hm12(+r.at)+(r.min?' · '+(+r.min)+'–'+(+r.max):'')+(r.rest?' · reposo '+(+r.rest):'')):today?'Sin datos':'Solo hoy';
   const m=x.reduce((s,e)=>s+(+e.min||0),0);
   $('hEje').innerHTML=x.length?m+'<i>min</i>':today&&HL?'0<i>min</i>':'—';$('hEje2').textContent=x.length?x.map(e=>String(e.t)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).join(', '):today?(HL?'Aún nada hoy':'Sin datos'):'Solo hoy';
-  const e=estOf(sel);$('hEst').innerHTML=e||'—';$('hEst2').textContent=e?estN(e):'Toca para anotar';
+  const em=estOf(sel),e=estVal();$('hEst').innerHTML=e?(em?'':'<i>≈</i>')+e:'—';$('hEst2').textContent=e?estN(e)+(em?'':' · según tu pulso'):'Toca para anotar';
   $('hSrc').textContent=st==='ok'?'Desde tu reloj':AND?(st==='no'?'Necesita Android 14':''):'Se conecta en el celular';
   $('hCon').hidden=st!=='conectar';
   if(typeof Body3D==='object')Body3D.bpm=r&&Date.now()-r.at<36e5*6?Math.min(200,Math.max(35,+r.last)):0;
@@ -1701,15 +1736,15 @@ const CARA={feliz:['Feliz','#3dff6e','<path d="M14 20q3-4 6 0M28 20q3-4 6 0"/><p
   tenso:['Tenso','#ffd23f','<path class="oj" d="M17 19v2.500M31 19v2.500"/><path d="M13.500 15l6 1M34.500 15l-6 1M16 31h16"/>'],
   mal:['Estresado','#ff5a6c','<path d="M13 15l7 3M35 15l-7 3"/><path class="oj" d="M17.500 21.500v2M30.500 21.500v2"/><path d="M15 33l3.500-3.500 3.500 3.500 3.500-3.500 3.500 3.500 3.500-3.500"/>'],
   triste:['Triste','#ff8a5c','<path class="oj" d="M17 19v3M31 19v3"/><path d="M13 16l6-2M35 16l-6-2M16 33q8-7 16 0"/>']};
-function renderCara(){const e=estOf(sel),c=doneOf(sel).length,k=e?(e<30?'feliz':e<60?'tranquilo':e<80?'tenso':'mal'):c===N?'feliz':c/N>=.5?'tranquilo':'triste',[n,col,d]=CARA[k],m=$('mood');
+function renderCara(){const e=estVal(),c=doneOf(sel).length,k=e?(e<30?'feliz':e<60?'tranquilo':e<80?'tenso':'mal'):c===N?'feliz':c/N>=.5?'tranquilo':'triste',[n,col,d]=CARA[k],m=$('mood');
   if(m.dataset.k!==k){m.dataset.k=k;$('mdP').innerHTML=d;$('mdT').textContent=n;m.style.color=col}
   m.setAttribute('aria-label','Ánimo: '+n+(e?', estrés '+e:', según tus objetivos'))}
 window.onHealth=d=>{HL=d&&typeof d==='object'?d:null;if(HL&&HL.error)toast('No pude leer Health Connect. Revisa los permisos.');renderHL()};
 const askHL=()=>{try{if(AND&&AND.healthRead&&AND.healthStatus()==='ok')AND.healthRead()}catch(e){}};
 $('hCon').addEventListener('click',()=>{try{AND.healthConnect()}catch(e){}});
 $('hEstB').addEventListener('click',()=>{const f=$('hForm');f.hidden=!f.hidden;$('hEstB').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden){$('hIn').value=estOf(sel)||'';$('hIn').focus()}});
-$('hForm').addEventListener('submit',e=>{e.preventDefault();const v=+$('hIn').value;if(!(v>=1&&v<=100)){toast('Escribe un número de 1 a 100.');return}EST[sel]=Math.round(v);writeLS('cuerpo-estres',EST);$('hForm').hidden=true;$('hEstB').setAttribute('aria-expanded','false');renderHL();if(v>=80&&sel===todayKey())toast('Estrés alto. Respira hondo un momento y ora con calma.')});
-function linesSalud(){const o=[],r=HL&&HL.hr,x=HL&&HL.ex||[],e=estOf(todayKey());if(r)o.push('Tu último pulso fue de '+r.last+' latidos por minuto.');if(x.length)o.push('Hoy llevas '+x.reduce((s,k)=>s+(+k.min||0),0)+' minutos de ejercicio.');if(e)o.push('Tu estrés de hoy es '+e+', '+estN(e).toLowerCase()+'.');return o}
+$('hForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('hIn').value.trim(),v=+raw;if(!raw){delete EST[sel];writeLS('cuerpo-estres',EST);$('hForm').hidden=true;$('hEstB').setAttribute('aria-expanded','false');renderHL();return}if(!(v>=1&&v<=100)){toast('Escribe un número de 1 a 100.');return}EST[sel]=Math.round(v);writeLS('cuerpo-estres',EST);$('hForm').hidden=true;$('hEstB').setAttribute('aria-expanded','false');renderHL();if(v>=80&&sel===todayKey())toast('Estrés alto. Respira hondo un momento y ora con calma.')});
+function linesSalud(){const o=[],r=HL&&HL.hr,x=HL&&HL.ex||[],e=estOf(todayKey())||(sel===todayKey()?estAuto():0);if(r)o.push('Tu último pulso fue de '+r.last+' latidos por minuto.');if(x.length)o.push('Hoy llevas '+x.reduce((s,k)=>s+(+k.min||0),0)+' minutos de ejercicio.');if(e)o.push('Tu estrés de hoy es '+e+', '+estN(e).toLowerCase()+'.');return o}
 setInterval(askHL,300000);setTimeout(askHL,1200);
 
 function resumen(){return[greet()+' '+nowTxt()].concat(linesEsp(),linesTar(),linesRec(),linesPro(),linesSalud(),['Ánimo. Cada objetivo que cumples llena tu cuerpo de luz.'])}

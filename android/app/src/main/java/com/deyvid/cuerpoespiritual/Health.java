@@ -81,20 +81,31 @@ final class Health {
         final JSONObject hr = new JSONObject();
         read(a, has(a, 0), HeartRateRecord.class, day, out, list -> {
             long last = 0, at = 0, min = 999, max = 0;
+            java.util.ArrayList<long[]> all = new java.util.ArrayList<>();
             for (HeartRateRecord r : list) for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
                 long b = s.getBeatsPerMinute(), t = s.getTime().toEpochMilli();
                 if (b <= 0) continue;
+                all.add(new long[]{t, b});
                 if (t > at) { at = t; last = b; }
                 if (b < min) min = b;
                 if (b > max) max = b;
             }
+            if (at > 0) {
+                // Promedio de la última media hora y pulso bajo del día, para aproximar el estrés
+                long sum = 0, n = 0;
+                java.util.ArrayList<Long> v = new java.util.ArrayList<>();
+                for (long[] q : all) { v.add(q[1]); if (q[0] > at - 1800000L) { sum += q[1]; n++; } }
+                java.util.Collections.sort(v);
+                put(hr, "rec", Math.round(sum / (double) n));
+                put(hr, "low", v.get(v.size() / 20));
+            }
             if (at > 0) put(out, "hr", put(put(put(put(hr, "last", last), "at", at), "min", min), "max", max));
-        }, () -> read(a, has(a, 1), RestingHeartRateRecord.class, day, out, list -> {
+        }, () -> read(a, has(a, 1), RestingHeartRateRecord.class, day.minus(Duration.ofDays(3)), out, list -> {
             if (!list.isEmpty()) put(hr, "rest", list.get(0).getBeatsPerMinute());
         }, () -> read(a, has(a, 2), ExerciseSessionRecord.class, day, out, list -> {
             JSONArray x = new JSONArray();
             for (ExerciseSessionRecord e : list)
-                x.put(put(put(new JSONObject(), "t", name(e)), "min", Math.max(1, Duration.between(e.getStartTime(), e.getEndTime()).toMinutes())));
+                x.put(put(put(put(new JSONObject(), "t", name(e)), "fin", e.getEndTime().toEpochMilli()), "min", Math.max(1, Duration.between(e.getStartTime(), e.getEndTime()).toMinutes())));
             put(out, "ex", x);
         }, () -> done.accept(out.toString()))));
     }

@@ -93,6 +93,19 @@ public class CuerpoWidget extends AppWidgetProvider {
         }
     }
 
+    private static final int[] BODY = {R.drawable.cuerpo_0, R.drawable.cuerpo_1, R.drawable.cuerpo_2, R.drawable.cuerpo_3,
+            R.drawable.cuerpo_4, R.drawable.cuerpo_5, R.drawable.cuerpo_6};
+
+    /** Días seguidos con todos los objetivos cumplidos (hoy cuenta si ya está completo). */
+    private static int streak(Context c) {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        Calendar d = Calendar.getInstance();
+        if (Store.doneOn(c, f.format(d.getTime())).size() < Store.IDS.length) d.add(Calendar.DAY_OF_YEAR, -1);
+        int n = 0;
+        while (n < 999 && Store.doneOn(c, f.format(d.getTime())).size() >= Store.IDS.length) { n++; d.add(Calendar.DAY_OF_YEAR, -1); }
+        return n;
+    }
+
     static RemoteViews build(Context c, AppWidgetManager m, int id, boolean withChart) {
         int count = Store.countToday(c);
         int total = Store.IDS.length;
@@ -100,7 +113,10 @@ public class CuerpoWidget extends AppWidgetProvider {
         int col = levelColor(count);
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_cuerpo);
-        v.setTextViewText(R.id.w_pct, String.valueOf(pct));
+        v.setTextViewText(R.id.w_pct, pct + "%");
+        v.setImageViewResource(R.id.w_body, BODY[Math.min(count, BODY.length - 1)]);
+        int st = streak(c);
+        v.setTextViewText(R.id.w_streak, st == 0 ? "Llena tu cuerpo hoy" : st == 1 ? "1 día seguro" : st + " días seguros seguidos");
         v.setTextViewText(R.id.w_count, count + "/" + total + " objetivos");
         String chip;
         int bg, bgDim;
@@ -123,8 +139,9 @@ public class CuerpoWidget extends AppWidgetProvider {
         int hDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
         if (wDp <= 0) wDp = 300;
         if (hDp <= 0) hDp = 200;
-        int chartWdp = Math.max(120, wDp - 28);
-        int chartHdp = Math.max(56, hDp - 28 - 52 - 66 - 6);
+        int chartWdp = Math.max(110, wDp - 126);
+        int chartHdp = Math.max(48, hDp - 24 - 62 - 72);
+        v.setViewVisibility(R.id.w_chart, hDp < 190 ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
         // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
         chartHdp = Math.min(chartHdp, 260);
         float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
@@ -176,7 +193,7 @@ public class CuerpoWidget extends AppWidgetProvider {
             day.add(Calendar.DAY_OF_MONTH, 1);
         }
 
-        float left = 26 * s, right = w - 12 * s, top = 22 * s, bottom = h - 20 * s;
+        float left = 24 * s, right = w - 12 * s, top = (h > 80 * s ? 20 : 12) * s, bottom = h - 18 * s;
         if (bottom - top < 20 * s) top = Math.max(4 * s, bottom - 20 * s);
 
         Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);

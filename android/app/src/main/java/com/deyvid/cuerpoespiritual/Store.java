@@ -150,6 +150,11 @@ public final class Store {
         } catch (Exception e) { return false; }
     }
 
+    /** Archivo de la copia de seguridad que eligió la persona. */
+    public static String backupUri(Context c) { return prefs(c).getString("bkUri", null); }
+    public static long backupAt(Context c) { return prefs(c).getLong("bkAt", 0); }
+    public static void setBackup(Context c, String uri, long at) { prefs(c).edit().putString("bkUri", uri).putLong("bkAt", at).apply(); }
+
     public static boolean flag(Context c, String k) { return prefs(c).getBoolean("f_" + k, false); }
     public static void setFlag(Context c, String k) { prefs(c).edit().putBoolean("f_" + k, true).apply(); }
 

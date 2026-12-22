@@ -92,6 +92,31 @@ public class MainActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
     }
 
+    private String pendingBackup;
+
+    void js(String call) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(call, null); });
+    }
+
+    void saveBackup(Uri u, String json, String ok) {
+        new Thread(() -> js("window.onBackup&&window.onBackup('" + (Backup.write(this, u, json) ? ok : "error") + "')")).start();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        if (code == Backup.SAVE) {
+            String json = pendingBackup;
+            pendingBackup = null;
+            if (u == null || json == null) { js("window.onBackup&&window.onBackup('cancel')"); return; }
+            Backup.keep(this, u);
+            saveBackup(u, json, "saved");
+        } else if (code == Backup.OPEN && u != null) {
+            new Thread(() -> js("window.onBackupFile&&window.onBackupFile(" + JSONObject.quote(Backup.read(this, u)) + ")")).start();
+        }
+    }
+
     /** Al cerrar la cortina de notificaciones, recarga lo que se marcó desde allí. */
     @Override
     public void onWindowFocusChanged(boolean has) {
@@ -133,6 +158,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopSpeak() { if (a instanceof MainActivity) ((MainActivity) a).stopSpeak(); }
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
         @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
+
+        @JavascriptInterface public String backupInfo() {
+            JSONObject o = new JSONObject();
+            try { o.put("auto", Store.backupUri(a) != null).put("at", Store.backupAt(a)); } catch (Exception ignored) {}
+            return o.toString();
+        }
+        @JavascriptInterface public void backupSave(String json, String name) {
+            a.runOnUiThread(() -> {
+                ((MainActivity) a).pendingBackup = json;
+                try { Backup.askSave(a, name); }
+                catch (Exception e) { ((MainActivity) a).js("window.onBackup&&window.onBackup('error')"); }
+            });
+        }
+        @JavascriptInterface public void backupOpen() {
+            a.runOnUiThread(() -> { try { Backup.askOpen(a); } catch (Exception ignored) {} });
+        }
+        /** Vuelve a escribir la copia en el mismo archivo. Si ya no se puede, se olvida ese archivo. */
+        @JavascriptInterface public void backupAuto(String json, boolean asked) {
+            String u = Store.backupUri(a);
+            if (u == null || json == null) return;
+            new Thread(() -> {
+                boolean ok = Backup.write(a, Uri.parse(u), json);
+                if (!ok) Store.setBackup(a, null, Store.backupAt(a));
+                ((MainActivity) a).js("window.onBackup&&window.onBackup('" + (ok ? (asked ? "saved" : "auto") : "error") + "')");
+            }).start();
+        }
 
         /** "no" (Android menor a 14), "conectar" u "ok". */
         @JavascriptInterface public String healthStatus() {
