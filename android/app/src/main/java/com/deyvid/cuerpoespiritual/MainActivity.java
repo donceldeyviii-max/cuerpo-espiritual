@@ -191,15 +191,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getAlarmMode() { return Store.alarmMode(a); }
         @JavascriptInterface public void setAlarmMode(String m) { Store.setAlarmMode(a, m); }
 
-        @JavascriptInterface public String bankStatus() {
-            String on = Settings.Secure.getString(a.getContentResolver(), "enabled_notification_listeners");
-            return on != null && on.contains(a.getPackageName() + "/") ? "ok" : "no";
-        }
+        @JavascriptInterface public String bankStatus() { return "off"; } // esta versión no lee notificaciones
         @JavascriptInterface public void openBank() { open(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
         @JavascriptInterface public void openAppInfo() {
             open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())));
         }
-        @JavascriptInterface public String takeBank() { return BankListener.take(a); }
+        @JavascriptInterface public String takeBank() { String s = Store.loadBlob(a, "bancarias"); Store.saveBlob(a, "bancarias", "[]"); return s == null ? "[]" : s; }
 
         @JavascriptInterface public String coroList() { return Coros.list(a); }
         @JavascriptInterface public String coroState() { return MusicService.state(a); }
