@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
         /** "no" (Android menor a 14), "conectar" u "ok". */
         @JavascriptInterface public String healthStatus() {
             if (Build.VERSION.SDK_INT < 34) return "no";
-            return Health.connected(a) ? "ok" : "conectar";
+            return !Health.connected(a) ? "conectar" : Health.oxygen(a) ? "ok" : "falta";
         }
         @JavascriptInterface public void healthConnect() {
             if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.connect(a));

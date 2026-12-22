@@ -12,6 +12,7 @@ import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.ExerciseSessionType;
 import android.health.connect.datatypes.HeartRateRecord;
+import android.health.connect.datatypes.OxygenSaturationRecord;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.RestingHeartRateRecord;
 import android.os.OutcomeReceiver;
@@ -32,7 +33,8 @@ final class Health {
     static final String[] PERMS = {
             "android.permission.health.READ_HEART_RATE",
             "android.permission.health.READ_RESTING_HEART_RATE",
-            "android.permission.health.READ_EXERCISE"};
+            "android.permission.health.READ_EXERCISE",
+            "android.permission.health.READ_OXYGEN_SATURATION"};
 
     private Health() {}
 
@@ -40,18 +42,20 @@ final class Health {
         return a.checkSelfPermission(PERMS[i]) == PackageManager.PERMISSION_GRANTED;
     }
 
-    static boolean connected(Activity a) { return has(a, 0) || has(a, 2); }
+    static boolean connected(Activity a) { return has(a, 0) || has(a, 2) || has(a, 3); }
+
+    static boolean oxygen(Activity a) { return has(a, 3); }
 
     static void connect(Activity a) {
         // Si ya se negó antes, Android no vuelve a preguntar: se abren los ajustes de Health Connect
-        boolean asked = Store.flag(a, "saludPedida");
+        boolean asked = Store.flag(a, "saludPedida2");
         if (asked && !a.shouldShowRequestPermissionRationale(PERMS[0])) {
             try {
                 a.startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
                 return;
             } catch (Exception ignored) {}
         }
-        Store.setFlag(a, "saludPedida");
+        Store.setFlag(a, "saludPedida2");
         a.requestPermissions(PERMS, 7);
     }
 
@@ -107,7 +111,11 @@ final class Health {
             for (ExerciseSessionRecord e : list)
                 x.put(put(put(put(new JSONObject(), "t", name(e)), "fin", e.getEndTime().toEpochMilli()), "min", Math.max(1, Duration.between(e.getStartTime(), e.getEndTime()).toMinutes())));
             put(out, "ex", x);
-        }, () -> done.accept(out.toString()))));
+        }, () -> read(a, has(a, 3), OxygenSaturationRecord.class, day.minus(Duration.ofHours(12)), out, list -> {
+            OxygenSaturationRecord best = null;
+            for (OxygenSaturationRecord r : list) if (best == null || r.getTime().isAfter(best.getTime())) best = r;
+            if (best != null) put(out, "ox", put(put(new JSONObject(), "v", best.getPercentage().getValue()), "at", best.getTime().toEpochMilli()));
+        }, () -> done.accept(out.toString())))));
     }
 
     private static JSONObject put(JSONObject o, String k, Object v) {

@@ -15,7 +15,7 @@ public class PrivacyActivity extends Activity {
         t.setTextSize(17);
         t.setTextColor(0xFFEAF2FF);
         t.setBackgroundColor(0xFF061130);
-        t.setText("Mi cuerpo espiritual lee tu ritmo cardíaco y tus ejercicios de hoy solo para mostrártelos en la app.\n\nLos datos se quedan en este teléfono: no se envían ni se comparten con nadie. Puedes quitar el permiso cuando quieras en Health Connect.\n\nEs una guía personal, no un control médico.");
+        t.setText("Mi cuerpo espiritual lee tu ritmo cardíaco, tu oxígeno en la sangre y tus ejercicios solo para mostrártelos en la app.\n\nLos datos se quedan en este teléfono: no se envían ni se comparten con nadie. Puedes quitar el permiso cuando quieras en Health Connect.\n\nEs una guía personal, no un control médico.");
         setContentView(t);
     }
 }
