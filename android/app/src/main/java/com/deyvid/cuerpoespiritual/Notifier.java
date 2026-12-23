@@ -177,6 +177,43 @@ public final class Notifier {
         }
     }
 
+    public static final int ID_MORNING = 30, ID_FOCUS = 31;
+    private static final String CH_MORNING = "despertar", CH_FOCUS = "concentracion";
+
+    /** Deja mi foto lista para cuando se encienda la pantalla. No suena, no vibra. */
+    @SuppressWarnings("deprecation")
+    static void morning(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CH_MORNING, "Mi foto al despertar", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        Intent i = new Intent(c, MorningActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        PendingIntent p = PendingIntent.getActivity(c, 4, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String t = MorningActivity.config(c).optString("txt", "Buenos días");
+        Notification.Builder b = builder(c, CH_MORNING).setSmallIcon(R.drawable.ic_stat).setContentTitle("Buenos días").setContentText(t)
+                .setStyle(new Notification.BigTextStyle().bigText(t)).setCategory(Notification.CATEGORY_ALARM)
+                .setFullScreenIntent(p, true).setContentIntent(p).setAutoCancel(true).setColor(0xFF2D6CF0);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+        try { nm.notify(ID_MORNING, b.build()); } catch (SecurityException ignored) {}
+        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c)) try { c.startActivity(i); } catch (Exception ignored) {}
+    }
+
+    /** Contador en la barra de notificaciones mientras dura la concentración. */
+    @SuppressWarnings("deprecation")
+    static void focus(Context c, long end, String label) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CH_FOCUS, "Modo concentración", NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder b = builder(c, CH_FOCUS).setSmallIcon(R.drawable.ic_stat).setContentTitle("Modo concentración").setContentText(label)
+                .setContentIntent(openApp(c)).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(true).setWhen(end).setUsesChronometer(true).setColor(0xFF2D6CF0);
+        if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(Math.max(1000, end - System.currentTimeMillis() + 60000));
+        try { nm.notify(ID_FOCUS, b.build()); } catch (SecurityException ignored) {}
+    }
+
     public static void cancelAlarm(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         nm.cancel(ID_ALARM);

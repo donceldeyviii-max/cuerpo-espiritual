@@ -64,6 +64,32 @@ public final class Scheduler {
             setExact(c, cal.getTimeInMillis(), pi(c, KINDS[k], 100 + k), k == 2);
         }
         scheduleNextTask(c);
+        scheduleMorning(c);
+    }
+
+    /** Programa mi foto de la mañana a la hora elegida. */
+    static void scheduleMorning(Context c) {
+        org.json.JSONObject o = MorningActivity.config(c);
+        PendingIntent p = pi(c, "despertar", 400);
+        if (!o.optBoolean("on")) { ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(p); return; }
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, o.optInt("h", 4));
+        cal.set(Calendar.MINUTE, o.optInt("m"));
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        if (cal.getTimeInMillis() <= System.currentTimeMillis() + 1000) cal.add(Calendar.DAY_OF_YEAR, 1);
+        setExact(c, cal.getTimeInMillis(), p, false);
+    }
+
+    static void focus(Context c, long end, String label) {
+        Store.saveBlob(c, "concentracion", label);
+        setExact(c, end, pi(c, "foco", 401), false);
+        Notifier.focus(c, end, label);
+    }
+
+    static void stopFocus(Context c) {
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(pi(c, "foco", 401));
+        Notifier.cancel(c, Notifier.ID_FOCUS);
     }
 
     private static void addEvent(java.util.TreeMap<Long, org.json.JSONArray> map, long now, long when,

@@ -34,6 +34,17 @@ public class AlarmReceiver extends BroadcastReceiver {
                 Notifier.cancel(c, intent.getIntExtra("nid", 0));
                 Scheduler.snooze(c, intent.getStringExtra("t"), intent.getStringExtra("x"), false, intent.getStringExtra("id"));
                 break;
+            case "despertar":
+                if (!MorningActivity.seenToday(c)) Notifier.morning(c);
+                break;
+            case "foco":
+                Notifier.cancel(c, Notifier.ID_FOCUS);
+                // Con la app abierta el aviso lo da la misma pantalla del contador
+                if (!MainActivity.visible) {
+                    String f = Store.loadBlob(c, "concentracion");
+                    Notifier.fireAlarm(c, "Terminó tu tiempo", f == null || f.isEmpty() ? "Concentración" : f, "");
+                }
+                break;
             case "manana":
                 if (done < total) {
                     Notifier.remind(c, "Empieza el día con Dios",
