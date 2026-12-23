@@ -40,5 +40,5 @@ android {
 
     lint { abortOnError false; checkReleaseBuilds false }
 }
-android { testOptions { unitTests { includeAndroidResources = true } } }
+android { testOptions { unitTests { includeAndroidResources = true; all { systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'; systemProperty 'robolectric.dependency.repo.id', 'gcs' } } } }
 dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.13' }
