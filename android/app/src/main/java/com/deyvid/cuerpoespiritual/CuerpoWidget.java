@@ -123,9 +123,10 @@ public class CuerpoWidget extends AppWidgetProvider {
         boolean blink = count * 2 < total;
         v.setTextViewText(R.id.w_chip, chip);
         v.setTextViewText(R.id.w_chip2, chip);
-        v.setTextColor(R.id.w_chip, col);
+        int ink = blink ? 0xFFFF8593 : col; // rojo más claro para que se lea sobre el fondo
+        v.setTextColor(R.id.w_chip, ink);
         // Si no hay peligro las dos caras son iguales y no parpadea
-        v.setTextColor(R.id.w_chip2, blink ? (col & 0x00FFFFFF) | 0x59000000 : col);
+        v.setTextColor(R.id.w_chip2, blink ? (ink & 0x00FFFFFF) | 0x59000000 : ink);
         v.setImageViewResource(R.id.w_glow, count >= total ? R.drawable.glow_verde : blink ? R.drawable.glow_rojo : R.drawable.glow_amarillo);
         java.util.List<String> done = Store.doneOn(c, Store.today());
         int lit = count >= total ? R.drawable.goal_verde : blink ? R.drawable.goal_rojo : R.drawable.goal_amarillo;
