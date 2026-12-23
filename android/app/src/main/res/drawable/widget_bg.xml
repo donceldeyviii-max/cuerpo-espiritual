@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:angle="315" android:startColor="#12306E" android:centerColor="#0C1440" android:endColor="#1A0B38" /></shape></item>
-    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="0.0" android:centerY="0.0" android:startColor="#A62C7BE0" android:endColor="#002C7BE0" /></shape></item>
-    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="200dp" android:centerX="1.0" android:centerY="0.0" android:startColor="#997B3FE0" android:endColor="#007B3FE0" /></shape></item>
-    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="1.0" android:centerY="1.0" android:startColor="#73B0308F" android:endColor="#00B0308F" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:angle="315" android:startColor="#1A4DB0" android:centerColor="#0A1B4E" android:endColor="#08143A" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="0.0" android:centerY="0.0" android:startColor="#A62F7DF0" android:endColor="#002F7DF0" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="200dp" android:centerX="1.0" android:centerY="0.0" android:startColor="#991F5AD6" android:endColor="#001F5AD6" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="1.0" android:centerY="1.0" android:startColor="#731187C4" android:endColor="#001187C4" /></shape></item>
 </layer-list>

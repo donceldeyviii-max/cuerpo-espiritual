@@ -109,8 +109,8 @@ public class CuerpoWidget extends AppWidgetProvider {
     private static final int[] CHECK = {R.id.k_0, R.id.k_1, R.id.k_2, R.id.k_3, R.id.k_4, R.id.k_5};
     private static final int[] TILE = {R.drawable.tile_biblia, R.drawable.tile_vivencias, R.drawable.tile_orar, R.drawable.tile_meditacion, R.drawable.tile_coros, R.drawable.tile_iglesia};
     private static final int[] ICON = {R.drawable.g_biblia, R.drawable.g_vivencias, R.drawable.g_orar, R.drawable.g_meditacion, R.drawable.g_coros, R.drawable.g_iglesia};
-    private static final int[] DEEP = {0xFF3F72F0, 0xFFF0802F, 0xFF8A55EE, 0xFFE8476F, 0xFFCB3BB4, 0xFF16A899};
-    private static final int[] SOFT = {0xFF8DBBFF, 0xFFFFC48A, 0xFFCDB0FF, 0xFFFFA3B4, 0xFFFFA5E8, 0xFF7FEAD6};
+    private static final int[] DEEP = {0xFF3F72F0, 0xFFF0802F, 0xFF1F9BD0, 0xFFE8476F, 0xFFCB3BB4, 0xFF16A899};
+    private static final int[] SOFT = {0xFF8DBBFF, 0xFFFFC48A, 0xFF9BE4FA, 0xFFFFA3B4, 0xFFFFA5E8, 0xFF7FEAD6};
     private static final String[] WORDS = {"biblia", "vivencia", "\\bora(r|cion)\\b", "meditac|testimoni", "\\bcoros?\\b|alabanza", "iglesia|culto"};
 
     /** Objetivo al que se parece una tarea por su nombre, o -1. */
@@ -296,7 +296,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         area.close();
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setShader(new LinearGradient(0, top, 0, bottom, 0x739C8CFF, 0x009C8CFF, Shader.TileMode.CLAMP));
+        fill.setShader(new LinearGradient(0, top, 0, bottom, 0x736FB0FF, 0x006FB0FF, Shader.TileMode.CLAMP));
         cv.drawPath(area, fill);
 
         Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -304,11 +304,11 @@ public class CuerpoWidget extends AppWidgetProvider {
         glow.setStrokeJoin(Paint.Join.ROUND);
         glow.setStrokeCap(Paint.Cap.ROUND);
         glow.setStrokeWidth(7 * s);
-        glow.setColor(0x409C8CFF);
+        glow.setColor(0x406FB0FF);
         cv.drawPath(line, glow);
         Paint ln = new Paint(glow);
         ln.setStrokeWidth(2.2f * s);
-        ln.setColor(0xFFCFD6FF);
+        ln.setColor(0xFFD3E4FF);
         cv.drawPath(line, ln);
 
         Paint dotF = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -316,7 +316,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         Paint dotS = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotS.setStyle(Paint.Style.STROKE);
         dotS.setStrokeWidth(1.8f * s);
-        dotS.setColor(0xFFCFD6FF);
+        dotS.setColor(0xFFD3E4FF);
         for (int i = 0; i < 6; i++) {
             cv.drawCircle(xs[i], ys[i], 3.2f * s, dotF);
             cv.drawCircle(xs[i], ys[i], 3.2f * s, dotS);
