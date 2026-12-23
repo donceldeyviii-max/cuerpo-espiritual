@@ -56,17 +56,30 @@ public class MorningActivity extends Activity {
     @SuppressWarnings("deprecation")
     static boolean savePhoto(Context c, Uri u) {
         try {
-            Bitmap b;
-            if (Build.VERSION.SDK_INT >= 28) {
-                b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.getContentResolver(), u), (d, info, s) -> {
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            try (InputStream in = c.getContentResolver().openInputStream(u)) {
+                byte[] k = new byte[65536];
+                int n;
+                while ((n = in.read(k)) > 0 && all.size() < 60000000) all.write(k, 0, n);
+            }
+            byte[] raw = all.toByteArray();
+            Bitmap b = null;
+            if (Build.VERSION.SDK_INT >= 28) try { // endereza la foto según cómo se tomó
+                b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(raw)), (d, info, s) -> {
                     d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                     float k = 1600f / Math.max(info.getSize().getWidth(), info.getSize().getHeight());
                     if (k < 1) d.setTargetSize(Math.max(1, Math.round(info.getSize().getWidth() * k)), Math.max(1, Math.round(info.getSize().getHeight() * k)));
                 });
-            } else {
+            } catch (Exception ignored) {}
+            if (b == null) {
                 BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = 2;
-                try (InputStream in = c.getContentResolver().openInputStream(u)) { b = BitmapFactory.decodeStream(in, null, o); }
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+                int s = 1;
+                while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= 1200) s *= 2;
+                o.inJustDecodeBounds = false;
+                o.inSampleSize = s;
+                b = BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
             }
             if (b == null) return false;
             try (FileOutputStream o = new FileOutputStream(photo(c))) { return b.compress(Bitmap.CompressFormat.JPEG, 90, o); }
