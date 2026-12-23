@@ -101,6 +101,7 @@ final class Coros {
         File[] old = dir(c).listFiles();
         if (old != null) for (File x : old) x.delete();
         write(c, a);
+        MusicService.forget(c);
     }
 
     /** true si el mp3 trae una carátula que ya lleva escrito el número y el título. */
@@ -143,7 +144,7 @@ final class Coros {
     }
 
     private static File file(Context c) { return new File(c.getFilesDir(), "coros.json"); }
-    private static File dir(Context c) { File d = new File(c.getCacheDir(), "caratulas"); d.mkdirs(); return d; }
+    private static File dir(Context c) { File d = new File(c.getCacheDir(), "caratulas2"); d.mkdirs(); return d; }
     private static JSONArray cache;
 
     private static synchronized void write(Context c, JSONArray a) {
@@ -184,6 +185,36 @@ final class Coros {
         return o.toByteArray();
     }
 
+    /** Lee la imagen directamente del mp3, por si el teléfono no la reconoce. */
+    private static byte[] id3(Context c, Uri u) {
+        try (InputStream in = c.getContentResolver().openInputStream(u)) {
+            byte[] b = bytes(in, 400000);
+            if (b.length < 20 || b[0] != 'I' || b[1] != 'D' || b[2] != '3') return null;
+            for (int p = 10; p + 20 < b.length; p++) {
+                if (b[p] != 'A' || b[p + 1] != 'P' || b[p + 2] != 'I' || b[p + 3] != 'C') continue;
+                int size = (b[p + 4] & 255) << 24 | (b[p + 5] & 255) << 16 | (b[p + 6] & 255) << 8 | (b[p + 7] & 255), end = Math.min(b.length, p + 10 + size);
+                for (int q = p + 10; q + 3 < end; q++)
+                    if ((b[q] & 255) == 0xFF && (b[q + 1] & 255) == 0xD8 && (b[q + 2] & 255) == 0xFF) return java.util.Arrays.copyOfRange(b, q, end);
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    /** Todos los coros en orden, para empezar a tocar desde el widget sin abrir la app. */
+    static JSONArray queue(Context c) {
+        JSONArray a = all(c);
+        List<JSONObject> l = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) {
+            String n = a.optJSONObject(i).optString("n"), k = num(n);
+            String t = n.replaceAll("\\.[A-Za-z0-9]{2,4}$", "").replaceFirst("(?i)^(?:coro\\s*)?\\d{1,3}\\s*[-–.)]*\\s*", "").trim();
+            try { l.add(new JSONObject().put("i", i).put("k", n).put("n", k == null ? 0 : Integer.parseInt(k.substring(1))).put("t", t.isEmpty() ? n : t)); } catch (Exception ignored) {}
+        }
+        java.util.Collections.sort(l, (x, y) -> (x.optInt("n") == 0 ? 9999 : x.optInt("n")) - (y.optInt("n") == 0 ? 9999 : y.optInt("n")));
+        JSONArray r = new JSONArray();
+        for (JSONObject o : l) r.put(o);
+        return r;
+    }
+
     /** Carátula reducida: imagen de la carpeta o la que trae el propio audio. null si no hay. */
     static byte[] cover(Context c, int i) {
         JSONObject x = all(c).optJSONObject(i);
@@ -199,7 +230,8 @@ final class Coros {
                 try (InputStream in = c.getContentResolver().openInputStream(Uri.parse(x.optString("c")))) { raw = bytes(in, 20000000); }
             if (raw == null) {
                 MediaMetadataRetriever r = new MediaMetadataRetriever();
-                try { r.setDataSource(c, Uri.parse(x.optString("u"))); raw = r.getEmbeddedPicture(); } finally { r.release(); }
+                try { r.setDataSource(c, Uri.parse(x.optString("u"))); raw = r.getEmbeddedPicture(); } catch (Exception ignored) {} finally { r.release(); }
+                if (raw == null) raw = id3(c, Uri.parse(x.optString("u")));
             }
             Bitmap b = null;
             if (raw != null) {

@@ -54,18 +54,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient() {
-            /** Las carátulas salen del teléfono: esta dirección no existe en internet. */
-            @Override
-            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
-                Uri u = r.getUrl();
-                if (!"coros.local".equals(u.getHost())) return null;
-                byte[] b = null;
-                try { b = Coros.cover(MainActivity.this, Integer.parseInt(u.getLastPathSegment())); } catch (Exception ignored) {}
-                return new android.webkit.WebResourceResponse("image/jpeg", null, b == null ? 404 : 200, b == null ? "No" : "OK",
-                        java.util.Collections.singletonMap("Cache-Control", "max-age=86400"), new java.io.ByteArrayInputStream(b == null ? new byte[0] : b));
-            }
-        });
+        web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(this), "Android");
         tts = new TextToSpeech(this, status -> {
@@ -199,6 +188,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String takeBank() { String s = Store.loadBlob(a, "bancarias"); Store.saveBlob(a, "bancarias", "[]"); return s == null ? "[]" : s; }
 
         @JavascriptInterface public String coroList() { return Coros.list(a); }
+        @JavascriptInterface public String coroCover(int i) {
+            byte[] b = Coros.cover(a, i);
+            return b == null ? "" : android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+        }
         @JavascriptInterface public String coroState() { return MusicService.state(a); }
         @JavascriptInterface public void coroFind() { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).findCoros(); }); }
         @JavascriptInterface public void coroPick() {

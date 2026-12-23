@@ -140,8 +140,9 @@ public class CuerpoWidget extends AppWidgetProvider {
         if (wDp <= 0) wDp = 300;
         if (hDp <= 0) hDp = 200;
         int chartWdp = Math.max(110, wDp - 126);
-        int chartHdp = Math.max(48, hDp - 24 - 62 - 72);
-        v.setViewVisibility(R.id.w_chart, hDp < 190 ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        int strip = player(c, v) ? 42 : 0;
+        int chartHdp = Math.max(48, hDp - 24 - 62 - 72 - strip);
+        v.setViewVisibility(R.id.w_chart, hDp < 190 + strip ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
         // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
         chartHdp = Math.min(chartHdp, 260);
         float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
@@ -155,6 +156,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_root, pOpen);
         v.setOnClickPendingIntent(R.id.w_chart, pOpen);
         v.setOnClickPendingIntent(R.id.w_empty, pOpen);
+        v.setOnClickPendingIntent(R.id.m_text, pOpen);
         // Tareas una por una: se agregan dentro del ViewFlipper (sin servicio, funciona en Xiaomi)
         v.removeAllViews(R.id.w_flip);
         java.util.List<TaskItems.Item> items = TaskItems.load(c);
@@ -176,6 +178,40 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         return v;
+    }
+
+    /** Fila del reproductor. Devuelve false (y queda oculta) si no hay coros en el teléfono. */
+    private static boolean player(Context c, RemoteViews v) {
+        org.json.JSONObject x = null;
+        try { x = MusicService.now(c); } catch (Exception ignored) {}
+        v.setViewVisibility(R.id.m_row, x == null ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (x == null) return false;
+        boolean on = MusicService.isPlaying();
+        String t = x.optString("t"), one = (x.optInt("n") > 0 ? "Coro " + x.optInt("n") + "  ·  " : "") + t + "      ♪      ";
+        StringBuilder s = new StringBuilder(one);
+        while (s.length() < 75) s.append(one); // llena la cinta para que no quede un hueco
+        v.setTextViewText(R.id.m_t1, s);
+        v.setTextViewText(R.id.m_t2, s);
+        v.setTextViewText(R.id.m_still, t);
+        v.setViewVisibility(R.id.m_flip, on ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.m_still, on ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (on) v.setDisplayedChild(R.id.m_flip, 1); // arranca a deslizar de una vez
+        v.setImageViewResource(R.id.m_play, on ? R.drawable.m_pause : R.drawable.m_play);
+        Bitmap b = null;
+        try {
+            byte[] art = Coros.cover(c, x.optInt("i", -1));
+            if (art != null) {
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inSampleSize = 4;
+                b = android.graphics.BitmapFactory.decodeByteArray(art, 0, art.length, o);
+            }
+        } catch (Exception ignored) {}
+        v.setViewVisibility(R.id.m_cover, b == null ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (b != null) v.setImageViewBitmap(R.id.m_cover, b);
+        v.setOnClickPendingIntent(R.id.m_prev, MusicService.button(c, "prev", 71));
+        v.setOnClickPendingIntent(R.id.m_play, MusicService.button(c, "toggle", 72));
+        v.setOnClickPendingIntent(R.id.m_next, MusicService.button(c, "next", 73));
+        return true;
     }
 
     /** Gráfica de pico de los últimos 7 días, con el estilo azul de la app. */

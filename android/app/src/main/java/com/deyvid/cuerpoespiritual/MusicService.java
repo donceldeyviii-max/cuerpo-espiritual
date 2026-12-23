@@ -107,9 +107,59 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         String a = i == null ? null : i.getAction();
         front();
         if ("play".equals(a)) { errors = 0; load(); }
-        else if (a == null || mp == null) quit();
+        else if (a == null || "stop".equals(a)) quit();
+        else if (mp == null) { // desde el widget, con el reproductor cerrado
+            errors = 0;
+            restore(this);
+            if ("next".equals(a)) go(1); else if ("prev".equals(a)) go(-1); else load();
+        }
         else run(a, 0);
         return START_NOT_STICKY;
+    }
+
+    /** Recupera la última lista que sonó; si no hay, usa todos los coros. */
+    private static void restore(Context c) {
+        if (queue.length() > 0) return;
+        try {
+            JSONObject o = new JSONObject(Store.loadBlob(c, "cola"));
+            queue = o.getJSONArray("q");
+            at = o.getInt("at");
+        } catch (Exception e) { queue = new JSONArray(); }
+        JSONObject x = queue.optJSONObject(at), f = x == null ? null : Coros.all(c).optJSONObject(x.optInt("i", -1));
+        // Si volvió a buscar los coros, los números de la lista vieja ya no sirven
+        if (f == null || !f.optString("n").equals(x.optString("k"))) { queue = Coros.queue(c); at = 0; }
+    }
+
+    /** Lo que muestra el widget: null si todavía no hay coros en el teléfono. */
+    static JSONObject now(Context c) {
+        restore(c);
+        return queue.optJSONObject(at);
+    }
+
+    static void forget(Context c) {
+        if (isPlaying()) return;
+        queue = new JSONArray();
+        at = 0;
+        Store.saveBlob(c, "cola", "");
+        CuerpoWidget.refreshAll(c);
+    }
+
+    static boolean isPlaying() { return me != null && me.playing; }
+
+    static PendingIntent button(Context c, String a, int code) {
+        Intent i = new Intent(c, MusicService.class).setAction(a);
+        int f = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, code, i, f) : PendingIntent.getService(c, code, i, f);
+    }
+
+    private static String shown = "";
+
+    /** Solo redibuja el widget cuando cambia el coro o la pausa, para no cortar el texto deslizante. */
+    private static void widget(Context c) {
+        String s = at + "|" + queue.length() + "|" + isPlaying();
+        if (s.equals(shown)) return;
+        shown = s;
+        CuerpoWidget.refreshAll(c);
     }
 
     private void run(String k, int v) {
@@ -133,6 +183,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         JSONObject x = queue.optJSONObject(at);
         Uri u = x == null ? null : Coros.uri(this, x.optInt("i", -1));
         if (u == null) { quit(); return; }
+        try { Store.saveBlob(this, "cola", new JSONObject().put("q", queue).put("at", at).toString()); } catch (Exception ignored) {}
         ready = false;
         if (mp != null) mp.release();
         mp = new MediaPlayer();
@@ -240,6 +291,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private void show() {
         try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NID, build()); } catch (Exception ignored) {}
         if (!playing && Build.VERSION.SDK_INT >= 24) stopForeground(Service.STOP_FOREGROUND_DETACH);
+        widget(this);
     }
 
     private void quit() {
@@ -263,6 +315,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         ready = false;
         am.abandonAudioFocus(this);
         session.release();
+        widget(this);
         super.onDestroy();
     }
 }

@@ -160,4 +160,84 @@
             android:textColor="#04122E"
             android:textSize="32sp" />
     </LinearLayout>
+    <!-- Reproductor de coros -->
+    <LinearLayout
+        android:id="@+id/m_row"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:visibility="gone">
+        <ImageView
+            android:id="@+id/m_cover"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:contentDescription="Carátula"
+            android:scaleType="centerCrop" />
+        <FrameLayout
+            android:id="@+id/m_text"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1">
+            <ViewFlipper
+                android:id="@+id/m_flip"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoStart="true"
+                android:flipInterval="14000"
+                android:inAnimation="@anim/w_ticker">
+            <TextView
+                android:id="@+id/m_t1"
+                android:layout_width="560dp"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/m_t2"
+                android:layout_width="560dp"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+            </ViewFlipper>
+            <TextView
+                android:id="@+id/m_still"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="#B8C8EC"
+                android:textSize="13sp" />
+        </FrameLayout>
+        <ImageView
+            android:id="@+id/m_prev"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="Coro anterior"
+            android:padding="7dp"
+            android:src="@drawable/m_prev" />
+        <ImageView
+            android:id="@+id/m_play"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="Reproducir o pausar"
+            android:padding="7dp"
+            android:src="@drawable/m_play" />
+        <ImageView
+            android:id="@+id/m_next"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="Coro siguiente"
+            android:padding="7dp"
+            android:src="@drawable/m_next" />
+    </LinearLayout>
 </LinearLayout>
