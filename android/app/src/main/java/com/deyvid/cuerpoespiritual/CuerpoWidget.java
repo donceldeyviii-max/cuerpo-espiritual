@@ -106,6 +106,8 @@ public class CuerpoWidget extends AppWidgetProvider {
         return n;
     }
 
+    private static final int[] GOAL = {R.id.g_0, R.id.g_1, R.id.g_2, R.id.g_3, R.id.g_4, R.id.g_5};
+
     static RemoteViews build(Context c, AppWidgetManager m, int id, boolean withChart) {
         int count = Store.countToday(c);
         int total = Store.IDS.length;
@@ -116,21 +118,22 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_pct, pct + "%");
         v.setImageViewResource(R.id.w_body, BODY[Math.min(count, BODY.length - 1)]);
         int st = streak(c);
-        v.setTextViewText(R.id.w_streak, st == 0 ? "Llena tu cuerpo hoy" : st == 1 ? "1 día seguro" : st + " días seguros seguidos");
-        v.setTextViewText(R.id.w_count, count + "/" + total + " objetivos");
-        String chip;
-        int bg, bgDim;
-        if (count >= total) { chip = "Seguro"; bg = R.drawable.chip_green; bgDim = R.drawable.chip_green; }
-        else if (count * 2 >= total) { chip = "Estado débil"; bg = R.drawable.chip_yellow; bgDim = R.drawable.chip_yellow; }
-        else { chip = "Posible fracaso"; bg = R.drawable.chip_red; bgDim = R.drawable.chip_red_dim; }
+        v.setTextViewText(R.id.w_streak, st == 0 ? count + " de " + total + " objetivos" : st == 1 ? "1 día seguro" : st + " días seguros seguidos");
+        String chip = count >= total ? "Seguro" : count * 2 >= total ? "Estado débil" : "Posible fracaso";
         boolean blink = count * 2 < total;
-        v.setTextViewText(R.id.w_chip, "● " + chip);
+        v.setTextViewText(R.id.w_chip, chip);
+        v.setTextViewText(R.id.w_chip2, chip);
         v.setTextColor(R.id.w_chip, col);
-        v.setInt(R.id.w_chip, "setBackgroundResource", bg);
-        // Luz apagada del parpadeo; si no hay peligro las dos caras son iguales y no parpadea
-        v.setTextViewText(R.id.w_chip2, (blink ? "○ " : "● ") + chip);
-        v.setTextColor(R.id.w_chip2, blink ? (col & 0x00FFFFFF) | 0x88000000 : col);
-        v.setInt(R.id.w_chip2, "setBackgroundResource", bgDim);
+        // Si no hay peligro las dos caras son iguales y no parpadea
+        v.setTextColor(R.id.w_chip2, blink ? (col & 0x00FFFFFF) | 0x59000000 : col);
+        v.setImageViewResource(R.id.w_glow, count >= total ? R.drawable.glow_verde : blink ? R.drawable.glow_rojo : R.drawable.glow_amarillo);
+        java.util.List<String> done = Store.doneOn(c, Store.today());
+        int lit = count >= total ? R.drawable.goal_verde : blink ? R.drawable.goal_rojo : R.drawable.goal_amarillo;
+        for (int i = 0; i < total; i++) {
+            boolean ok = done.contains(Store.IDS[i]);
+            v.setInt(GOAL[i], "setBackgroundResource", ok ? lit : R.drawable.goal_no);
+            v.setInt(GOAL[i], "setColorFilter", ok ? 0xFF1B1036 : 0xFFAEBBE4);
+        }
 
         // Tamaño real del widget para dibujar la gráfica nítida
         Bundle o = m.getAppWidgetOptions(id);
@@ -139,14 +142,21 @@ public class CuerpoWidget extends AppWidgetProvider {
         int hDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
         if (wDp <= 0) wDp = 300;
         if (hDp <= 0) hDp = 200;
-        int chartWdp = Math.max(110, wDp - 126);
-        int strip = player(c, v) ? 42 : 0;
-        int chartHdp = Math.max(48, hDp - 24 - 62 - 72 - strip);
-        v.setViewVisibility(R.id.w_chart, hDp < 190 + strip ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        int chartWdp = Math.max(110, wDp - 24 - 86 - 12);
+        boolean music = player(c, v);
+        // Alto que queda arriba del reproductor: porcentaje 46, objetivos 36, tarea 48
+        int room = hDp - 24 - (music ? 56 : 0);
+        boolean tasks = room >= 94, goals = room >= 130;
+        int chartHdp = room - 46 - 36 - 48 - 6;
+        boolean chartOn = chartHdp >= 44;
+        v.setViewVisibility(R.id.w_tasks, tasks ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.w_goals, goals ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.w_chart, chartOn ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
+        chartHdp = Math.max(44, chartHdp);
         // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
         chartHdp = Math.min(chartHdp, 260);
         float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
-        if (withChart) {
+        if (withChart && chartOn) {
             Bitmap chart = drawChart(c, Math.round(chartWdp * scale), Math.round(chartHdp * scale), scale, col);
             v.setImageViewBitmap(R.id.w_chart, chart);
         }
@@ -166,8 +176,8 @@ public class CuerpoWidget extends AppWidgetProvider {
             RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_task);
             r.setTextViewText(R.id.t_when, t.when);
             r.setTextViewText(R.id.t_title, t.title);
-            r.setTextColor(R.id.t_dot, t.color);
-            r.setTextColor(R.id.t_when, t.done ? 0xFF3DFF6E : (t.when.contains("Atrasada") ? 0xFFFF8A95 : 0xFF8FB2FF));
+            r.setInt(R.id.t_dot, "setColorFilter", t.color);
+            r.setTextColor(R.id.t_when, t.done ? 0xFF3DFF6E : (t.when.contains("Atrasada") ? 0xFFFF8A95 : 0xFFB9CBFF));
             r.setTextColor(R.id.t_title, t.done ? 0xFF9FB3DA : Color.WHITE);
             r.setTextViewText(R.id.t_num, (i + 1) + "/" + n);
             r.setOnClickPendingIntent(R.id.t_root, pOpen);
@@ -180,6 +190,21 @@ public class CuerpoWidget extends AppWidgetProvider {
         return v;
     }
 
+    /** Carátula con esquinas redondeadas. */
+    private static Bitmap round(Bitmap b) {
+        int s = 108;
+        Bitmap o = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        android.graphics.BitmapShader sh = new android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        float k = s / (float) Math.min(b.getWidth(), b.getHeight());
+        m.setScale(k, k);
+        sh.setLocalMatrix(m);
+        p.setShader(sh);
+        new Canvas(o).drawRoundRect(0, 0, s, s, 36, 36, p);
+        return o;
+    }
+
     /** Fila del reproductor. Devuelve false (y queda oculta) si no hay coros en el teléfono. */
     private static boolean player(Context c, RemoteViews v) {
         org.json.JSONObject x = null;
@@ -187,12 +212,13 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.m_row, x == null ? android.view.View.GONE : android.view.View.VISIBLE);
         if (x == null) return false;
         boolean on = MusicService.isPlaying();
-        String t = x.optString("t"), one = (x.optInt("n") > 0 ? "Coro " + x.optInt("n") + "  ·  " : "") + t + "      ♪      ";
+        String t = x.optString("t"), one = t + "      ♪      ";
         StringBuilder s = new StringBuilder(one);
-        while (s.length() < 75) s.append(one); // llena la cinta para que no quede un hueco
+        while (s.length() < 90) s.append(one); // llena la cinta para que no quede un hueco
         v.setTextViewText(R.id.m_t1, s);
         v.setTextViewText(R.id.m_t2, s);
         v.setTextViewText(R.id.m_still, t);
+        v.setTextViewText(R.id.m_sub, (x.optInt("n") > 0 ? "Coro " + x.optInt("n") + " · " : "") + (on ? "Sonando" : "En pausa"));
         v.setViewVisibility(R.id.m_flip, on ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.m_still, on ? android.view.View.GONE : android.view.View.VISIBLE);
         if (on) v.setDisplayedChild(R.id.m_flip, 1); // arranca a deslizar de una vez
@@ -202,12 +228,12 @@ public class CuerpoWidget extends AppWidgetProvider {
             byte[] art = Coros.cover(c, x.optInt("i", -1));
             if (art != null) {
                 android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-                o.inSampleSize = 4;
+                o.inSampleSize = 2;
                 b = android.graphics.BitmapFactory.decodeByteArray(art, 0, art.length, o);
             }
         } catch (Exception ignored) {}
         v.setViewVisibility(R.id.m_cover, b == null ? android.view.View.GONE : android.view.View.VISIBLE);
-        if (b != null) v.setImageViewBitmap(R.id.m_cover, b);
+        if (b != null) v.setImageViewBitmap(R.id.m_cover, round(b));
         v.setOnClickPendingIntent(R.id.m_prev, MusicService.button(c, "prev", 71));
         v.setOnClickPendingIntent(R.id.m_play, MusicService.button(c, "toggle", 72));
         v.setOnClickPendingIntent(R.id.m_next, MusicService.button(c, "next", 73));
@@ -259,7 +285,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         area.close();
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setShader(new LinearGradient(0, top, 0, bottom, 0x804D86FF, 0x084D86FF, Shader.TileMode.CLAMP));
+        fill.setShader(new LinearGradient(0, top, 0, bottom, 0x739C8CFF, 0x009C8CFF, Shader.TileMode.CLAMP));
         cv.drawPath(area, fill);
 
         Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -267,19 +293,19 @@ public class CuerpoWidget extends AppWidgetProvider {
         glow.setStrokeJoin(Paint.Join.ROUND);
         glow.setStrokeCap(Paint.Cap.ROUND);
         glow.setStrokeWidth(7 * s);
-        glow.setColor(0x407FA6FF);
+        glow.setColor(0x409C8CFF);
         cv.drawPath(line, glow);
         Paint ln = new Paint(glow);
         ln.setStrokeWidth(2.2f * s);
-        ln.setColor(0xFFA9C4FF);
+        ln.setColor(0xFFCFD6FF);
         cv.drawPath(line, ln);
 
         Paint dotF = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dotF.setColor(0xFF0B1A3A);
+        dotF.setColor(0xFF17205A);
         Paint dotS = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotS.setStyle(Paint.Style.STROKE);
         dotS.setStrokeWidth(1.8f * s);
-        dotS.setColor(0xFFA9C4FF);
+        dotS.setColor(0xFFCFD6FF);
         for (int i = 0; i < 6; i++) {
             cv.drawCircle(xs[i], ys[i], 3.2f * s, dotF);
             cv.drawCircle(xs[i], ys[i], 3.2f * s, dotS);

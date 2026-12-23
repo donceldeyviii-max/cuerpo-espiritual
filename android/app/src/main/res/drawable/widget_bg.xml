@@ -1,34 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <gradient android:angle="270" android:startColor="#0B1F52" android:centerColor="#06143A" android:endColor="#030A1E" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <gradient android:type="radial" android:gradientRadius="170dp" android:centerX="0.18" android:centerY="0.6" android:startColor="#8C1470FF" android:endColor="#001470FF" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <gradient android:type="radial" android:gradientRadius="190dp" android:centerX="1.0" android:centerY="0.0" android:startColor="#6B7A4BFF" android:endColor="#007A4BFF" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <gradient android:type="radial" android:gradientRadius="170dp" android:centerX="0.75" android:centerY="1.05" android:startColor="#4014AAFF" android:endColor="#0014AAFF" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <solid android:color="#00000000" />
-            <stroke android:width="1dp" android:color="#665AB4FF" />
-        </shape>
-    </item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:angle="315" android:startColor="#12306E" android:centerColor="#0C1440" android:endColor="#1A0B38" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="0.0" android:centerY="0.0" android:startColor="#A62C7BE0" android:endColor="#002C7BE0" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="200dp" android:centerX="1.0" android:centerY="0.0" android:startColor="#997B3FE0" android:endColor="#007B3FE0" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:type="radial" android:gradientRadius="190dp" android:centerX="1.0" android:centerY="1.0" android:startColor="#73B0308F" android:endColor="#00B0308F" /></shape></item>
 </layer-list>
