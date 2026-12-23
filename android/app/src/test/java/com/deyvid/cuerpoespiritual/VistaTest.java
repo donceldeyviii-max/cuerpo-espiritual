@@ -64,4 +64,23 @@ public class VistaTest {
         File zip = new File(c.getCacheDir(), "t.zip"); try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new FileOutputStream(zip))) { z.putNextEntry(new java.util.zip.ZipEntry("012.jpg")); z.write(jpg); z.closeEntry(); z.putNextEntry(new java.util.zip.ZipEntry("carpeta/007.jpg")); z.write(jpg); z.closeEntry(); }
         Assert.assertEquals(2, Coros.importArt(c, android.net.Uri.fromFile(zip))); Assert.assertNotNull("zip", Coros.cover(c, 1)); Assert.assertTrue(Coros.list(c).contains("\"b\":true"));
     }
+    @Test public void despertar() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        java.util.Calendar n = java.util.Calendar.getInstance(); int at = Math.max(0, n.get(java.util.Calendar.HOUR_OF_DAY) * 60 + n.get(java.util.Calendar.MINUTE) - 1);
+        Assert.assertFalse(MorningActivity.due(c));
+        Store.saveBlob(c, "despertar", new JSONObject().put("on", true).put("h", at / 60).put("m", at % 60).put("txt", "No sigas así. Pídele a Dios un cambio drástico.").toString());
+        Assert.assertTrue(MorningActivity.due(c));
+        Bitmap b = Bitmap.createBitmap(3000, 4000, Bitmap.Config.ARGB_8888); Canvas x = new Canvas(b); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setShader(new LinearGradient(0, 0, 3000, 4000, 0xFFF2C48D, 0xFF5C8FB8, Shader.TileMode.CLAMP)); x.drawPaint(p); p.setShader(null); p.setColor(0xFFFFFFFF); x.drawCircle(1500, 1500, 700, p);
+        File f = new File(c.getCacheDir(), "f.jpg"); try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.JPEG, 90, o); }
+        Assert.assertTrue("foto", MorningActivity.savePhoto(c, android.net.Uri.fromFile(f))); Assert.assertTrue(MorningActivity.mini(c).length() > 1000);
+        new AlarmReceiver().onReceive(c, new android.content.Intent().putExtra("kind", "despertar"));
+        android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        Assert.assertNotNull("aviso", Shadows.shadowOf(nm).getNotification(Notifier.ID_MORNING).fullScreenIntent);
+        MorningActivity m = Robolectric.buildActivity(MorningActivity.class).setup().get();
+        View v = m.view(); int W = 1200, H = 2580; v.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY)); v.layout(0, 0, W, H);
+        Bitmap o = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); v.draw(new Canvas(o)); new File("/tmp/vista").mkdirs(); try (OutputStream s = new FileOutputStream("/tmp/vista/despertar.png")) { o.compress(Bitmap.CompressFormat.PNG, 100, s); }
+        m.onBackPressed(); Assert.assertTrue("visto", MorningActivity.seenToday(c)); Assert.assertFalse(MorningActivity.due(c));
+        Scheduler.focus(c, System.currentTimeMillis() + 60000, "Leer"); Assert.assertNotNull(Shadows.shadowOf(nm).getNotification(Notifier.ID_FOCUS));
+        MainActivity.visible = false; new AlarmReceiver().onReceive(c, new android.content.Intent().putExtra("kind", "foco")); Assert.assertNull(Shadows.shadowOf(nm).getNotification(Notifier.ID_FOCUS)); Assert.assertNotNull("fin", Shadows.shadowOf(nm).getNotification(Notifier.ID_ALARM));
+    }
 }
