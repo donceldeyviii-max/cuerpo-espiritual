@@ -27,10 +27,7 @@
                     </ViewFlipper>
                     <TextView android:id="@+id/w_streak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="11sp" android:textColor="#C9D4F2" android:text="Tu día de hoy" android:layout_marginTop="3dp" />
                 </LinearLayout>
-                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1">
-                    <ImageView android:id="@+id/w_chart" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Gráfica de los últimos 7 días" android:scaleType="fitXY" />
-                    <ImageView android:id="@+id/w_mic2" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|end" android:visibility="gone" android:background="@drawable/widget_mic" android:padding="9dp" android:src="@drawable/g_mic" android:contentDescription="Dictar una nota, un recordatorio o una tarea" />
-                </FrameLayout>
+                <ImageView android:id="@+id/w_chart" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1" android:contentDescription="Gráfica de los últimos 7 días" android:scaleType="fitXY" />
             </LinearLayout>
 
             <!-- Los 6 objetivos: a color y con chulito es cumplido -->
@@ -60,7 +57,8 @@
     </LinearLayout>
 
     <!-- Reproductor de coros -->
-    <LinearLayout android:id="@+id/m_row" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp" android:background="@drawable/w_dock" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp" android:visibility="gone">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+    <LinearLayout android:id="@+id/m_row" android:layout_width="0dp" android:layout_height="44dp" android:layout_marginTop="6dp" android:layout_weight="1" android:background="@drawable/w_dock" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp" android:visibility="gone">
         <ImageView android:id="@+id/m_cover" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="10dp" android:contentDescription="Carátula" android:scaleType="fitCenter" />
         <LinearLayout android:id="@+id/m_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <FrameLayout android:layout_width="match_parent" android:layout_height="19dp">
@@ -75,5 +73,7 @@
         <ImageView android:id="@+id/m_prev" android:layout_width="34dp" android:layout_height="34dp" android:padding="7dp" android:src="@drawable/m_prev" android:contentDescription="Coro anterior" />
         <ImageView android:id="@+id/m_play" android:layout_width="34dp" android:layout_height="34dp" android:padding="7dp" android:background="@drawable/w_play" android:src="@drawable/m_play" android:contentDescription="Reproducir o pausar" />
         <ImageView android:id="@+id/m_next" android:layout_width="34dp" android:layout_height="34dp" android:padding="7dp" android:src="@drawable/m_next" android:contentDescription="Coro siguiente" />
+    </LinearLayout>
+    <ImageView android:id="@+id/w_mic2" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="6dp" android:layout_marginTop="6dp" android:background="@drawable/widget_mic_r" android:padding="10dp" android:src="@drawable/g_mic" android:contentDescription="Dictar una nota, un recordatorio o una tarea" />
     </LinearLayout>
 </LinearLayout>

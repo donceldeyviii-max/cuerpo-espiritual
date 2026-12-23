@@ -161,7 +161,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         boolean music = player(c, v);
         // La gráfica va siempre; si falta alto se quita primero la tarea y después los objetivos
         int room = hDp - 24 - (music ? 50 : 0);
-        boolean tasks = room >= 46 + 36 + 46, goals = room >= 46 + 36;
+        boolean tasks = room >= (music ? 46 + 36 + 46 : 118), goals = room >= 46 + 36;
         int chartHdp = Math.max(40, room - (tasks ? 46 : 0) - (goals ? 36 : 0));
         v.setViewVisibility(R.id.w_tasks, tasks ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.w_goals, goals ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -206,8 +206,10 @@ public class CuerpoWidget extends AppWidgetProvider {
         PendingIntent pMic = PendingIntent.getActivity(c, 14, mic, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.w_mic, pMic);
         v.setOnClickPendingIntent(R.id.w_mic2, pMic);
-        v.setViewVisibility(R.id.w_mic2, tasks ? android.view.View.GONE : android.view.View.VISIBLE);
-        v.setViewVisibility(R.id.w_add, wDp < 290 ? android.view.View.GONE : android.view.View.VISIBLE); // angosto: queda el micrófono, que también deja escribir
+        // Va al lado del reproductor; sin coros, al lado del +
+        v.setViewVisibility(R.id.w_mic2, music || !tasks ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.w_mic, music ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setViewVisibility(R.id.w_add, !music && wDp < 290 ? android.view.View.GONE : android.view.View.VISIBLE); // angosto: queda el micrófono, que también deja escribir
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         return v;
