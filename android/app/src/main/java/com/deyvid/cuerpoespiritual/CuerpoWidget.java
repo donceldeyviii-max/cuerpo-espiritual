@@ -106,6 +106,20 @@ public class CuerpoWidget extends AppWidgetProvider {
         return n;
     }
 
+    private static final int[] CHECK = {R.id.k_0, R.id.k_1, R.id.k_2, R.id.k_3, R.id.k_4, R.id.k_5};
+    private static final int[] TILE = {R.drawable.tile_biblia, R.drawable.tile_vivencias, R.drawable.tile_orar, R.drawable.tile_meditacion, R.drawable.tile_coros, R.drawable.tile_iglesia};
+    private static final int[] ICON = {R.drawable.g_biblia, R.drawable.g_vivencias, R.drawable.g_orar, R.drawable.g_meditacion, R.drawable.g_coros, R.drawable.g_iglesia};
+    private static final int[] DEEP = {0xFF3F72F0, 0xFFF0802F, 0xFF8A55EE, 0xFFE8476F, 0xFFCB3BB4, 0xFF16A899};
+    private static final int[] SOFT = {0xFF8DBBFF, 0xFFFFC48A, 0xFFCDB0FF, 0xFFFFA3B4, 0xFFFFA5E8, 0xFF7FEAD6};
+    private static final String[] WORDS = {"biblia", "vivencia", "\\bora(r|cion)\\b", "meditac|testimoni", "\\bcoros?\\b|alabanza", "iglesia|culto"};
+
+    /** Objetivo al que se parece una tarea por su nombre, o -1. */
+    private static int kind(String title) {
+        String q = java.text.Normalizer.normalize(title == null ? "" : title, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        for (int i = 0; i < WORDS.length; i++) if (java.util.regex.Pattern.compile(WORDS[i]).matcher(q).find()) return i;
+        return -1;
+    }
+
     private static final int[] GOAL = {R.id.g_0, R.id.g_1, R.id.g_2, R.id.g_3, R.id.g_4, R.id.g_5};
 
     static RemoteViews build(Context c, AppWidgetManager m, int id, boolean withChart) {
@@ -129,11 +143,11 @@ public class CuerpoWidget extends AppWidgetProvider {
         v.setTextColor(R.id.w_chip2, blink ? (ink & 0x00FFFFFF) | 0x59000000 : ink);
         v.setImageViewResource(R.id.w_glow, count >= total ? R.drawable.glow_verde : blink ? R.drawable.glow_rojo : R.drawable.glow_amarillo);
         java.util.List<String> done = Store.doneOn(c, Store.today());
-        int lit = count >= total ? R.drawable.goal_verde : blink ? R.drawable.goal_rojo : R.drawable.goal_amarillo;
         for (int i = 0; i < total; i++) {
             boolean ok = done.contains(Store.IDS[i]);
-            v.setInt(GOAL[i], "setBackgroundResource", ok ? lit : R.drawable.goal_no);
-            v.setInt(GOAL[i], "setColorFilter", ok ? 0xFF1B1036 : 0xFFAEBBE4);
+            v.setInt(GOAL[i], "setBackgroundResource", ok ? TILE[i] : R.drawable.goal_no);
+            v.setInt(GOAL[i], "setColorFilter", ok ? Color.WHITE : SOFT[i]);
+            v.setViewVisibility(CHECK[i], ok ? android.view.View.VISIBLE : android.view.View.GONE);
         }
 
         // Tamaño real del widget para dibujar la gráfica nítida
@@ -143,21 +157,19 @@ public class CuerpoWidget extends AppWidgetProvider {
         int hDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
         if (wDp <= 0) wDp = 300;
         if (hDp <= 0) hDp = 200;
-        int chartWdp = Math.max(110, wDp - 24 - 86 - 12);
+        int chartWdp = Math.max(70, wDp - 24 - 86 - 12 - 98 - 6);
         boolean music = player(c, v);
-        // Alto que queda arriba del reproductor: porcentaje 46, objetivos 36, tarea 48
-        int room = hDp - 24 - (music ? 56 : 0);
-        boolean tasks = room >= 94, goals = room >= 130;
-        int chartHdp = room - 46 - 36 - 48 - 6;
-        boolean chartOn = chartHdp >= 44;
+        // La gráfica va siempre; si falta alto se quita primero la tarea y después los objetivos
+        int room = hDp - 24 - (music ? 50 : 0);
+        boolean tasks = room >= 46 + 36 + 46, goals = room >= 46 + 36;
+        int chartHdp = Math.max(40, room - (tasks ? 46 : 0) - (goals ? 36 : 0));
         v.setViewVisibility(R.id.w_tasks, tasks ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.w_goals, goals ? android.view.View.VISIBLE : android.view.View.GONE);
-        v.setViewVisibility(R.id.w_chart, chartOn ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
-        chartHdp = Math.max(44, chartHdp);
+        v.setViewVisibility(R.id.w_streak, chartHdp >= 64 ? android.view.View.VISIBLE : android.view.View.GONE);
         // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
         chartHdp = Math.min(chartHdp, 260);
         float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
-        if (withChart && chartOn) {
+        if (withChart) {
             Bitmap chart = drawChart(c, Math.round(chartWdp * scale), Math.round(chartHdp * scale), scale, col);
             v.setImageViewBitmap(R.id.w_chart, chart);
         }
@@ -177,7 +189,10 @@ public class CuerpoWidget extends AppWidgetProvider {
             RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_task);
             r.setTextViewText(R.id.t_when, t.when);
             r.setTextViewText(R.id.t_title, t.title);
-            r.setInt(R.id.t_dot, "setColorFilter", t.color);
+            int kind = kind(t.title);
+            r.setInt(R.id.t_dot, "setColorFilter", kind < 0 ? t.color : DEEP[kind]);
+            r.setImageViewResource(R.id.t_ic, kind < 0 ? R.drawable.g_tarea : ICON[kind]);
+            if (kind < 0 && Color.luminance(t.color) > .5f) r.setInt(R.id.t_ic, "setColorFilter", 0xFF1B1036);
             r.setTextColor(R.id.t_when, t.done ? 0xFF3DFF6E : (t.when.contains("Atrasada") ? 0xFFFF8A95 : 0xFFB9CBFF));
             r.setTextColor(R.id.t_title, t.done ? 0xFF9FB3DA : Color.WHITE);
             r.setTextViewText(R.id.t_num, (i + 1) + "/" + n);
@@ -256,20 +271,15 @@ public class CuerpoWidget extends AppWidgetProvider {
             day.add(Calendar.DAY_OF_MONTH, 1);
         }
 
-        float left = 24 * s, right = w - 12 * s, top = (h > 80 * s ? 20 : 12) * s, bottom = h - 18 * s;
+        float left = 8 * s, right = w - 11 * s, top = 11 * s, bottom = h - 17 * s;
         if (bottom - top < 20 * s) top = Math.max(4 * s, bottom - 20 * s);
 
         Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);
         grid.setColor(0x22A9C4FF);
         grid.setStrokeWidth(1 * s);
-        Paint axis = new Paint(Paint.ANTI_ALIAS_FLAG);
-        axis.setColor(0xFF8FA6D8);
-        axis.setTextSize(9 * s);
         for (int g = 0; g <= 2; g++) {
             float y = bottom - (bottom - top) * g / 2f;
             cv.drawLine(left, y, right, y, grid);
-            String t = g == 0 ? "0" : g == 1 ? "50" : "100";
-            cv.drawText(t, 2 * s, y + 3 * s, axis);
         }
 
         float[] xs = new float[7], ys = new float[7];
@@ -323,15 +333,6 @@ public class CuerpoWidget extends AppWidgetProvider {
         ring.setStrokeWidth(1.6f * s);
         ring.setColor(Color.WHITE);
         cv.drawCircle(xs[6], ys[6], 4.6f * s, ring);
-
-        Paint big = new Paint(Paint.ANTI_ALIAS_FLAG);
-        big.setColor(Color.WHITE);
-        big.setTextSize(11 * s);
-        big.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        big.setTextAlign(Paint.Align.RIGHT);
-        String pctTxt = Math.round(val[6] * 100) + "%";
-        float ty = Math.max(top - 6 * s + 11 * s, ys[6] - 11 * s);
-        cv.drawText(pctTxt, xs[6] + 4 * s, ty, big);
 
         Paint dl = new Paint(Paint.ANTI_ALIAS_FLAG);
         dl.setTextSize(10 * s);
