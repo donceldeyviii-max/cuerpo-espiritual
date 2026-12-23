@@ -51,4 +51,17 @@ public class VistaTest {
         Store.saveDay(c, Store.today(), "biblia"); shot(c, 340, 220, "rojo");
         Store.saveDay(c, Store.today(), "biblia,vivencias,orar,meditacion,coros,iglesia"); shot(c, 340, 220, "verde");
     }
+    @Test public void caratulas() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        ByteArrayOutputStream j = new ByteArrayOutputStream(); Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, j); byte[] jpg = j.toByteArray();
+        File mp3 = new File(c.getCacheDir(), "07 - Prueba.mp3"); ByteArrayOutputStream m = new ByteArrayOutputStream(); byte[] fr = ("\0image/jpeg\0\3\0").getBytes("ISO-8859-1"); int n = fr.length + jpg.length, t = n + 10;
+        m.write(new byte[]{'I','D','3',3,0,0,(byte)(t>>21&127),(byte)(t>>14&127),(byte)(t>>7&127),(byte)(t&127),'A','P','I','C',(byte)(n>>24),(byte)(n>>16),(byte)(n>>8),(byte)n,0,0}); m.write(fr); m.write(jpg); m.write(new byte[4000]);
+        try (FileOutputStream o = new FileOutputStream(mp3)) { o.write(m.toByteArray()); }
+        String sin = "file:///no/existe.mp3";
+        try (FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), "coros.json"))) { o.write(new JSONArray().put(new JSONObject().put("n", "07 - Prueba.mp3").put("u", android.net.Uri.fromFile(mp3).toString()).put("c", "")).put(new JSONObject().put("n", "Coro 12 Otro.mp3").put("u", sin).put("c", "")).toString().getBytes("UTF-8")); }
+        set(Coros.class, null, "cache", null);
+        Assert.assertNotNull("mp3", Coros.cover(c, 0)); Assert.assertNull("sin", Coros.cover(c, 1));
+        File zip = new File(c.getCacheDir(), "t.zip"); try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new FileOutputStream(zip))) { z.putNextEntry(new java.util.zip.ZipEntry("012.jpg")); z.write(jpg); z.closeEntry(); z.putNextEntry(new java.util.zip.ZipEntry("carpeta/007.jpg")); z.write(jpg); z.closeEntry(); }
+        Assert.assertEquals(2, Coros.importArt(c, android.net.Uri.fromFile(zip))); Assert.assertNotNull("zip", Coros.cover(c, 1)); Assert.assertTrue(Coros.list(c).contains("\"b\":true"));
+    }
 }
