@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.deyvid.cuerpoespiritual.VistaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T22:37:07" hostname="runnervmee2he" time="10.44">
+  <properties/>
+  <testcase name="caratulas" classname="com.deyvid.cuerpoespiritual.VistaTest" time="5.589"/>
+  <testcase name="vista" classname="com.deyvid.cuerpoespiritual.VistaTest" time="3.905"/>
+  <testcase name="despertar" classname="com.deyvid.cuerpoespiritual.VistaTest" time="0.946"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
