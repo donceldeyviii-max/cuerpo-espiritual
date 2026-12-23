@@ -112,6 +112,9 @@ public class MainActivity extends Activity {
             if (u == null || json == null) { js("window.onBackup&&window.onBackup('cancel')"); return; }
             Backup.keep(this, u);
             saveBackup(u, json, "saved");
+        } else if (code == Voz.DICTA) {
+            java.util.ArrayList<String> r = result == RESULT_OK && data != null ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;
+            js("window.onDictado&&window.onDictado(" + JSONObject.quote(r == null || r.isEmpty() ? "" : r.get(0)) + ")");
         } else if (code == MorningActivity.PICK) {
             if (u != null) new Thread(() -> js("window.onFoto&&window.onFoto(" + MorningActivity.savePhoto(this, u) + ")")).start();
         } else if (code == Coros.ART) {
@@ -131,6 +134,9 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         visible = false;
+        js("window.onVozFin&&window.onVozFin()");
+        Pulso.stop();
+        js("window.onPulso&&window.onPulso('fin',0)");
     }
 
     /** Si el teléfono no dejó salir la foto sobre el bloqueo, aparece al abrir la app. */
@@ -153,6 +159,10 @@ public class MainActivity extends Activity {
         if (has && web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume(true)", null);
     }
 
+    void pulso() {
+        Pulso.start(this, (st, v) -> js("window.onPulso&&window.onPulso('" + st + "'," + v + ")"));
+    }
+
     void findCoros() {
         if (checkSelfPermission(Coros.permission()) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Coros.permission()}, Coros.ASK);
@@ -164,6 +174,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        if (code == Pulso.ASK) {
+            if (Pulso.allowed(this)) pulso(); else js("window.onPulso&&window.onPulso('permiso',0)");
+            return;
+        }
+        if (code == Voz.ASK) {
+            js("window.onVozPermiso&&window.onVozPermiso(" + (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) + ")");
+            return;
+        }
         if (code == Coros.ASK) {
             if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) findCoros(); else js("window.onCoros&&window.onCoros('nop')");
             return;
@@ -246,6 +264,20 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void coroCmd(String k, int v) { a.runOnUiThread(() -> MusicService.cmd(k, v)); }
 
+        @JavascriptInterface public String vozInicia(String id) { return Voz.start(a, id); }
+        @JavascriptInterface public int vozNivel() { return Voz.level(); }
+        @JavascriptInterface public int vozPara() { return Voz.stop(a); }
+        @JavascriptInterface public void vozCancela() { Voz.cancel(a); }
+        @JavascriptInterface public boolean vozToca(String id) { return Voz.play(a, id); }
+        @JavascriptInterface public void vozPausa() { Voz.pause(); }
+        @JavascriptInterface public String vozEstado() { return Voz.state(); }
+        @JavascriptInterface public void vozBorra(String id) { Voz.delete(a, id); }
+        @JavascriptInterface public String vozLee(String id) { return Voz.read(a, id); }
+        @JavascriptInterface public void vozGuarda(String id, String b64) { Voz.restore(a, id, b64); }
+        @JavascriptInterface public void vozDicta() {
+            a.runOnUiThread(() -> { if (!Voz.dictate(a)) ((MainActivity) a).js("window.onDictado&&window.onDictado('!no')"); });
+        }
+
         @JavascriptInterface public String backupInfo() {
             JSONObject o = new JSONObject();
             try { o.put("auto", Store.backupUri(a) != null).put("at", Store.backupAt(a)); } catch (Exception ignored) {}
@@ -288,11 +320,15 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void healthRead() {
-            if (Build.VERSION.SDK_INT >= 34) a.runOnUiThread(() -> Health.read(a, json -> {
-                WebView w = ((MainActivity) a).web;
-                if (w != null) w.evaluateJavascript("window.onHealth&&window.onHealth(" + json + ")", null);
-            }));
+            if (Build.VERSION.SDK_INT >= 34) Health.read(a, json -> ((MainActivity) a).js("window.onSalud&&window.onSalud(" + json + ")"));
         }
+        /** Solo el último pulso, para mirar seguido sin gastar batería. */
+        @JavascriptInterface public void healthLast() {
+            if (Build.VERSION.SDK_INT >= 34) Health.last(a, json -> ((MainActivity) a).js("window.onSalud&&window.onSalud(" + json + ")"));
+        }
+        @JavascriptInterface public void pulsoVivo() { a.runOnUiThread(() -> ((MainActivity) a).pulso()); }
+        @JavascriptInterface public void pulsoPara() { a.runOnUiThread(Pulso::stop); }
+        @JavascriptInterface public void openBluetooth() { open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
 
         @JavascriptInterface public String status() {
             JSONObject o = new JSONObject();

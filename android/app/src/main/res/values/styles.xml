@@ -8,4 +8,12 @@
         <item name="android:colorAccent">#7FA8FF</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
     </style>
+    <style name="DictaTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:navigationBarColor">#0D2A42</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
 </resources>

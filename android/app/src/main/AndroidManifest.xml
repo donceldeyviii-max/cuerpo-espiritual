@@ -8,6 +8,13 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Solo para grabar notas de voz; la app no tiene internet y los audios se quedan en el teléfono -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Pulso en vivo: solo para leer el reloj por Bluetooth, no para ubicación -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- Solo música: para encontrar los coros guardados en el teléfono -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -92,6 +99,16 @@
             android:taskAffinity="com.deyvid.cuerpoespiritual.agregar"
             android:theme="@style/AddTaskTheme"
             android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <activity
+            android:name=".DictaActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="Dictar"
+            android:taskAffinity="com.deyvid.cuerpoespiritual.dictar"
+            android:theme="@style/DictaTheme"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
 
         <receiver android:name=".CuerpoWidget" android:exported="true" android:label="Mi cuerpo espiritual">
             <intent-filter>

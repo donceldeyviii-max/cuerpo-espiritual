@@ -201,6 +201,13 @@ public class CuerpoWidget extends AppWidgetProvider {
         }
         v.setViewVisibility(R.id.w_empty, n == 0 ? android.view.View.VISIBLE : android.view.View.GONE);
         Intent add = new Intent(c, AddTaskActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        // Micrófono: abre el dictado para crear una nota, un recordatorio o una tarea
+        Intent mic = new Intent(c, DictaActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pMic = PendingIntent.getActivity(c, 14, mic, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        v.setOnClickPendingIntent(R.id.w_mic, pMic);
+        v.setOnClickPendingIntent(R.id.w_mic2, pMic);
+        v.setViewVisibility(R.id.w_mic2, tasks ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setViewVisibility(R.id.w_add, wDp < 290 ? android.view.View.GONE : android.view.View.VISIBLE); // angosto: queda el micrófono, que también deja escribir
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 13, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         return v;

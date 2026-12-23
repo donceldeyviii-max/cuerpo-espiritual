@@ -27,7 +27,10 @@
                     </ViewFlipper>
                     <TextView android:id="@+id/w_streak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="11sp" android:textColor="#C9D4F2" android:text="Tu día de hoy" android:layout_marginTop="3dp" />
                 </LinearLayout>
-                <ImageView android:id="@+id/w_chart" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1" android:contentDescription="Gráfica de los últimos 7 días" android:scaleType="fitXY" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1">
+                    <ImageView android:id="@+id/w_chart" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Gráfica de los últimos 7 días" android:scaleType="fitXY" />
+                    <ImageView android:id="@+id/w_mic2" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|end" android:visibility="gone" android:background="@drawable/widget_mic" android:padding="9dp" android:src="@drawable/g_mic" android:contentDescription="Dictar una nota, un recordatorio o una tarea" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- Los 6 objetivos: a color y con chulito es cumplido -->
@@ -50,6 +53,7 @@
                     <ViewFlipper android:id="@+id/w_flip" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="4500" android:inAnimation="@anim/w_in" android:outAnimation="@anim/w_out" />
                     <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="13sp" android:textColor="#C9D4F2" android:text="Sin tareas para hoy" android:background="@drawable/w_soft" android:gravity="center" android:visibility="gone" />
                 </FrameLayout>
+                <ImageView android:id="@+id/w_mic" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/widget_mic" android:padding="9dp" android:src="@drawable/g_mic" android:contentDescription="Dictar una nota, un recordatorio o una tarea" />
                 <TextView android:id="@+id/w_add" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/widget_plus" android:contentDescription="Agregar tarea" android:fontFamily="sans-serif-light" android:gravity="center" android:includeFontPadding="false" android:text="+" android:textColor="#0B1C44" android:textSize="26sp" />
             </LinearLayout>
         </LinearLayout>

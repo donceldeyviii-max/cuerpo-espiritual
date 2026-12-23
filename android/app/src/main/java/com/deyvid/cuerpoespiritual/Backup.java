@@ -52,7 +52,7 @@ final class Backup {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[16384];
             int n;
-            while ((n = in.read(b)) > 0 && o.size() < 8000000) o.write(b, 0, n);
+            while ((n = in.read(b)) > 0 && o.size() < 40000000) o.write(b, 0, n);
             return new String(o.toByteArray(), StandardCharsets.UTF_8);
         } catch (Exception e) { return ""; }
     }
