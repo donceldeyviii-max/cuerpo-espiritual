@@ -112,7 +112,7 @@ public class MorningActivity extends Activity {
 
     View view() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF2D6CF0, 0xFF08143A}));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF2A669F, 0xFF050E15}));
         Bitmap b = BitmapFactory.decodeFile(photo(this).getPath());
         if (b != null) {
             ImageView img = new ImageView(this);
