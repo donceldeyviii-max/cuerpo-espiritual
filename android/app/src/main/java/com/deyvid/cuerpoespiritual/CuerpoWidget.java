@@ -165,7 +165,7 @@ public class CuerpoWidget extends AppWidgetProvider {
         int chartHdp = Math.max(40, room - (tasks ? 46 : 0) - (goals ? 36 : 0));
         v.setViewVisibility(R.id.w_tasks, tasks ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.w_goals, goals ? android.view.View.VISIBLE : android.view.View.GONE);
-        v.setViewVisibility(R.id.w_streak, chartHdp >= 64 ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.w_streak, chartHdp >= 78 ? android.view.View.VISIBLE : android.view.View.GONE);
         // Imagen pequeña (máx. ~100 mil píxeles) para no pasar el límite de memoria de los widgets
         chartHdp = Math.min(chartHdp, 260);
         float scale = (float) Math.min(d, Math.sqrt(100000.0 / (chartWdp * (double) chartHdp)));
