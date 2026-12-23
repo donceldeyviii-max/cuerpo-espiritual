@@ -112,6 +112,8 @@ public class MainActivity extends Activity {
             if (u == null || json == null) { js("window.onBackup&&window.onBackup('cancel')"); return; }
             Backup.keep(this, u);
             saveBackup(u, json, "saved");
+        } else if (code == Coros.ART) {
+            if (u != null) new Thread(() -> { int n = Coros.importArt(this, u); CuerpoWidget.refreshAll(this); js("window.onCoros&&window.onCoros('tapas'," + n + ")"); }).start();
         } else if (code == Coros.PICK) {
             if (u == null) { js("window.onCoros&&window.onCoros('cancel')"); return; }
             try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
@@ -194,6 +196,9 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String coroState() { return MusicService.state(a); }
         @JavascriptInterface public void coroFind() { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).findCoros(); }); }
+        @JavascriptInterface public void coroTapas() {
+            a.runOnUiThread(() -> { try { Coros.pickArt(a); } catch (Exception ignored) {} });
+        }
         @JavascriptInterface public void coroPick() {
             a.runOnUiThread(() -> { try { Coros.pick(a); } catch (Exception ignored) {} });
         }

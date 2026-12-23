@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 
 /** Biblioteca de coros: lee la carpeta que eligió la persona. Los archivos no se copian ni se suben. */
 final class Coros {
-    static final int PICK = 43, ASK = 44;
+    static final int PICK = 43, ASK = 44, ART = 45;
     private static final String ALBUM = "Coros de Alabanza";
     private static final Pattern NUM = Pattern.compile("^(?:coro\\s*)?(\\d{1,3})(?!\\d)", Pattern.CASE_INSENSITIVE);
 
@@ -166,7 +166,7 @@ final class Coros {
             for (int i = 0; i < a.length(); i++) {
                 JSONObject x = a.getJSONObject(i);
                 r.put(new JSONObject().put("i", i).put("n", x.getString("n"))
-                        .put("b", x.optBoolean("b")).put("img", Integer.toHexString(x.getString("u").hashCode())));
+                        .put("b", x.optBoolean("b") || art(c, x.optString("n")) != null).put("img", Integer.toHexString(x.getString("u").hashCode())));
             }
             return new JSONObject().put("l", r).toString();
         } catch (Exception e) { return "{}"; }
@@ -183,6 +183,40 @@ final class Coros {
         int n;
         while ((n = in.read(b)) > 0 && o.size() < max) o.write(b, 0, n);
         return o.toByteArray();
+    }
+
+    private static File artDir(Context c) { File d = new File(c.getFilesDir(), "caratulas"); d.mkdirs(); return d; }
+
+    /** Carátula que la persona cargó desde el archivo zip, por número de coro. */
+    private static File art(Context c, String name) {
+        String k = num(name);
+        File f = k == null ? null : new File(artDir(c), k.substring(1) + ".jpg");
+        return f != null && f.exists() ? f : null;
+    }
+
+    static void pickArt(Activity a) {
+        a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"}), ART);
+    }
+
+    /** Guarda en la app las carátulas del zip (001.jpg, 002.jpg…). Devuelve cuántas puso. */
+    static int importArt(Context c, Uri u) {
+        int n = 0;
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(c.getContentResolver().openInputStream(u))) {
+            java.util.zip.ZipEntry e;
+            while ((e = z.getNextEntry()) != null && n < 1000) {
+                String name = e.getName().substring(e.getName().lastIndexOf('/') + 1), k = num(name);
+                if (e.isDirectory() || k == null || !ext(name).matches("jpe?g|png|webp")) continue;
+                byte[] b = bytes(z, 5000000);
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(b, 0, b.length, o);
+                if (o.outWidth <= 0 || o.outWidth > 2000) continue;
+                try (FileOutputStream f = new FileOutputStream(new File(artDir(c), k.substring(1) + ".jpg"))) { f.write(b); }
+                n++;
+            }
+        } catch (Exception ignored) {}
+        return n;
     }
 
     /** Lee la imagen directamente del mp3, por si el teléfono no la reconoce. */
@@ -219,6 +253,8 @@ final class Coros {
     static byte[] cover(Context c, int i) {
         JSONObject x = all(c).optJSONObject(i);
         if (x == null) return null;
+        File own = art(c, x.optString("n"));
+        if (own != null) try (InputStream in = new FileInputStream(own)) { return bytes(in, 4000000); } catch (Exception ignored) {}
         File f = new File(dir(c), Integer.toHexString(x.optString("u").hashCode()) + ".jpg");
         try {
             if (f.exists()) {
