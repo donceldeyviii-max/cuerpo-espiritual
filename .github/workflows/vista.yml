@@ -1,0 +1,20 @@
+name: Vista del widget
+on: { push: { branches: [vista] } }
+permissions: { contents: write }
+jobs:
+  vista:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - working-directory: android
+        run: gradle testDebugUnitTest --stacktrace 2>&1 | tee ../build.log; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: |
+          mkdir -p salida; cp /tmp/vista/* salida/ 2>/dev/null || true; tail -c 60000 build.log > salida/log.txt
+          for f in android/app/build/test-results/testDebugUnitTest/*.xml; do [ -f "$f" ] && head -c 60000 "$f" > salida/pruebas.xml; done
+          git config user.name vista; git config user.email vista@users.noreply.github.com
+          git checkout -q --orphan vista-salida; git rm -rqf --cached .; git add -f salida; git commit -qm "Vista"; git push -qf origin vista-salida
