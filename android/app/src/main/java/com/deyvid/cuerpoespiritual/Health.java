@@ -50,6 +50,11 @@ final class Health {
         // Si ya se negó antes, Android no vuelve a preguntar: se abren los ajustes de Health Connect
         boolean asked = Store.flag(a, "saludPedida2");
         if (asked && !a.shouldShowRequestPermissionRationale(PERMS[0])) {
+            // Directo a los permisos de esta app
+            try {
+                a.startActivity(new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, a.getPackageName()));
+                return;
+            } catch (Exception ignored) {}
             try {
                 a.startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));
                 return;
@@ -59,32 +64,50 @@ final class Health {
         a.requestPermissions(PERMS, 7);
     }
 
-    private static <T extends Record> void read(Activity a, boolean ok, Class<T> k, Instant from, JSONObject out, Consumer<List<T>> use, Runnable next) {
-        HealthConnectManager hc = a.getSystemService(HealthConnectManager.class);
-        if (!ok || hc == null) { next.run(); return; }
+    /** Las lecturas se procesan aparte para no trabar la pantalla. */
+    private static final java.util.concurrent.ExecutorService BG = java.util.concurrent.Executors.newFixedThreadPool(3);
+
+    private static <T extends Record> void read(Activity a, int perm, Class<T> k, Instant from, int page, Consumer<List<T>> use, Consumer<String> emit) {
+        if (!has(a, perm)) return;
         try {
+            HealthConnectManager hc = a.getSystemService(HealthConnectManager.class);
+            if (hc == null) return;
             ReadRecordsRequestUsingFilters<T> q = new ReadRecordsRequestUsingFilters.Builder<>(k)
                     .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(Instant.now()).build())
-                    .setAscending(false).setPageSize(3000).build();
-            hc.readRecords(q, a.getMainExecutor(), new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
+                    .setAscending(false).setPageSize(page).build();
+            hc.readRecords(q, BG, new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
                 @Override public void onResult(ReadRecordsResponse<T> r) {
                     try { use.accept(r.getRecords()); } catch (Exception ignored) {}
-                    next.run();
                 }
-                @Override public void onError(HealthConnectException e) {
-                    try { out.put("error", true); } catch (Exception ignored) {}
-                    next.run();
-                }
+                @Override public void onError(HealthConnectException e) { emit.accept("{\"error\":true}"); }
             });
-        } catch (Exception e) { next.run(); }
+        } catch (Exception e) { emit.accept("{\"error\":true}"); }
     }
 
-    static void read(Activity a, Consumer<String> done) {
-        final JSONObject out = new JSONObject();
+    /** Solo el último pulso: pide pocas lecturas y responde casi de inmediato. */
+    static void last(Activity a, Consumer<String> emit) {
+        read(a, 0, HeartRateRecord.class, Instant.now().minus(Duration.ofHours(24)), 15, list -> {
+            long last = 0, at = 0;
+            for (HeartRateRecord r : list) for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
+                long t = s.getTime().toEpochMilli();
+                if (s.getBeatsPerMinute() > 0 && t > at) { at = t; last = s.getBeatsPerMinute(); }
+            }
+            JSONObject o = put(new JSONObject(), "rapido", true);
+            if (at > 0) {
+                Store.setSource(a, list.get(0).getMetadata().getDataOrigin().getPackageName());
+                put(o, "hr", put(put(new JSONObject(), "last", last), "at", at));
+            }
+            emit.accept(o.toString());
+        }, emit);
+    }
+
+    /** Todo lo de hoy. Cada dato llega apenas está listo, sin esperar a los demás. */
+    static void read(Activity a, Consumer<String> emit) {
         final Instant day = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant();
-        final JSONObject hr = new JSONObject();
-        final double[][] hh = new double[24][4], ho = new double[24][4];
-        read(a, has(a, 0), HeartRateRecord.class, day, out, list -> {
+        last(a, emit);
+        read(a, 0, HeartRateRecord.class, day, 3000, list -> {
+            final double[][] hh = new double[24][4];
+            final JSONObject hr = new JSONObject();
             long last = 0, at = 0, min = 999, max = 0;
             java.util.ArrayList<long[]> all = new java.util.ArrayList<>();
             for (HeartRateRecord r : list) for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
@@ -104,25 +127,27 @@ final class Health {
                 java.util.Collections.sort(v);
                 put(hr, "rec", Math.round(sum / (double) n));
                 put(hr, "low", v.get(v.size() / 20));
-            }
-            if (at > 0) {
                 put(hr, "h", hours(hh));
-                Store.setSource(a, list.get(0).getMetadata().getDataOrigin().getPackageName());
+                put(put(put(put(hr, "last", last), "at", at), "min", min), "max", max);
             }
-            if (at > 0) put(out, "hr", put(put(put(put(hr, "last", last), "at", at), "min", min), "max", max));
-        }, () -> read(a, has(a, 1), RestingHeartRateRecord.class, day.minus(Duration.ofDays(3)), out, list -> {
-            if (!list.isEmpty()) put(hr, "rest", list.get(0).getBeatsPerMinute());
-        }, () -> read(a, has(a, 2), ExerciseSessionRecord.class, day, out, list -> {
+            emit.accept(put(new JSONObject(), "hr", hr).toString());
+        }, emit);
+        read(a, 1, RestingHeartRateRecord.class, day.minus(Duration.ofDays(3)), 5, list -> {
+            if (!list.isEmpty()) emit.accept(put(new JSONObject(), "hr", put(new JSONObject(), "rest", list.get(0).getBeatsPerMinute())).toString());
+        }, emit);
+        read(a, 2, ExerciseSessionRecord.class, day, 100, list -> {
             JSONArray x = new JSONArray();
             for (ExerciseSessionRecord e : list)
                 x.put(put(put(put(new JSONObject(), "t", name(e)), "fin", e.getEndTime().toEpochMilli()), "min", Math.max(1, Duration.between(e.getStartTime(), e.getEndTime()).toMinutes())));
-            put(out, "ex", x);
-        }, () -> read(a, has(a, 3), OxygenSaturationRecord.class, day.minus(Duration.ofHours(12)), out, list -> {
+            emit.accept(put(new JSONObject(), "ex", x).toString());
+        }, emit);
+        read(a, 3, OxygenSaturationRecord.class, day.minus(Duration.ofHours(12)), 1000, list -> {
+            final double[][] ho = new double[24][4];
             OxygenSaturationRecord best = null;
             for (OxygenSaturationRecord r : list) hour(ho, r.getTime().toEpochMilli(), r.getPercentage().getValue());
             for (OxygenSaturationRecord r : list) if (best == null || r.getTime().isAfter(best.getTime())) best = r;
-            if (best != null) put(out, "ox", put(put(put(new JSONObject(), "h", hours(ho)), "v", best.getPercentage().getValue()), "at", best.getTime().toEpochMilli()));
-        }, () -> done.accept(out.toString())))));
+            if (best != null) emit.accept(put(new JSONObject(), "ox", put(put(put(new JSONObject(), "h", hours(ho)), "v", best.getPercentage().getValue()), "at", best.getTime().toEpochMilli())).toString());
+        }, emit);
     }
 
     /** Suma cada lectura en su hora del día: [suma, cantidad, mínimo, máximo]. */
