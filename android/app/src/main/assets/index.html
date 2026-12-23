@@ -926,7 +926,7 @@ body:has(.coros.on) .toast{bottom:auto;top:calc(92px + env(safe-area-inset-top))
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const GOALS=[
-  {id:'iglesia',t:'Ir a la iglesia',d:'Congregarme',lb:'Iglesia',a:[138,465],ly:446,ic:'<path d="M12 2v5M10 4h4M5 21V11l7-4 7 4v10zM10 21v-5h4v5"/>'},
+  {id:'iglesia',t:'Ir a la iglesia',d:'Congregarme',lb:'Iglesia',a:[138,465],ly:446,ic:'<path d="M6 21V9.500l6-5.500 6 5.500V21M6 13l-4 2.500V21h20v-5.500L18 13M10 21v-3.500a2 2 0 0 1 4 0V21"/><circle cx="12" cy="10.800" r="1.500"/>'},
   {id:'coros',t:'Escuchar coros',d:'Alabanza',lb:'Coros',a:[126,300],ly:338,ic:'<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>'},
   {id:'meditacion',t:'Ver meditaciones o testimonios',d:'Edificar mi fe',lb:'Meditaciones',a:[104,200],ly:226,ic:'<rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M10.2 8.4l4.6 2.6-4.6 2.6z"/><path d="M8 21h8M12 17.5V21"/>'},
   {id:'orar',t:'Orar',d:'Hablar con Dios',lb:'Oración',a:[122,118],ly:120,ic:'<g transform="scale(.09375)" fill="currentColor" stroke="none"><path d="M235.32,180l-36.24-36.25L162.62,23.46A21.76,21.76,0,0,0,128,12.93,21.76,21.76,0,0,0,93.38,23.46L56.92,143.76,20.68,180a16,16,0,0,0,0,22.62l32.69,32.69a16,16,0,0,0,22.63,0L124.28,187a40.68,40.68,0,0,0,3.72-4.29,40.68,40.68,0,0,0,3.72,4.29L180,235.32a16,16,0,0,0,22.63,0l32.69-32.69A16,16,0,0,0,235.32,180ZM64.68,224,32,191.32l12.69-12.69,32.69,32.69ZM120,158.75a23.85,23.85,0,0,1-7,17L88.68,200,56,167.32l13.65-13.66a8,8,0,0,0,2-3.34l37-122.22A5.78,5.78,0,0,1,120,29.78Zm23,17a23.85,23.85,0,0,1-7-17v-129a5.78,5.78,0,0,1,11.31-1.68l37,122.22a8,8,0,0,0,2,3.34l14.49,14.49-33.4,32ZM191.32,224l-12.56-12.57,33.39-32L224,191.32Z"/></g>'},
@@ -1052,7 +1052,7 @@ const Body3D=(()=>{
     BF.rib=mesh('rib',r,[['a',3],['c',4],['m',3]]);
     const g=[],nx=30,ny=8;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const A=[i/nx*2-1,j/ny],B=[(i+1)/nx*2-1,(j+1)/ny];g.push(A[0],A[1],B[0],A[1],B[0],B[1],A[0],A[1],B[0],B[1],A[0],B[1])}BF.grid=mesh('grid',g,[['a',2]]);
     const q=[],spr=(p,w,h,al,ph,k)=>[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(c=>q.push(...p,...c,w,h,al,ph,k));
-    spr([0,0,0],.3,.1,.6,0,.75);spr([0,.5,-.2],.55,.75,.2,1,.2);[[-.27,.62,-.5,.3],[.42,.42,-.45,.42],[.78,.66,-.6,.26],[-.6,.5,-.6,.24]].forEach(([x,y,z,h],i)=>{spr([x,y,z],.02,h,.85,i*2.1,0);spr([x,y,z],.06,h*.8,.28,i*2.1,0)});
+    spr([0,0,0],.3,.1,.6,0,.75);spr([0,.5,-.2],.55,.75,.2,1,.2);
     BF.glow=mesh('glow',q,[['a',3],['q',2],['s',4],['k',1]]);
     const s=[];for(let i=0;i<110;i++){const t=R()*6.283,rr=.08+R()*.16;s.push(Math.cos(t)*rr,R(),Math.sin(t)*rr,.6+R()*1.6,R()<.25?2.6:1.5)}for(let i=0;i<110;i++){const t=R()*6.283,rr=.24+Math.sqrt(R())*.5;s.push(Math.cos(t)*rr,.004+R()*.05,Math.sin(t)*rr,0,R()<.3?2.6:1.5)}
     BF.pts=mesh('pt',s,[['a',4],['z',1]]);
