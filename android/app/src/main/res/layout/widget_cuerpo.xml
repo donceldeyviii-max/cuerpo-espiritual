@@ -50,7 +50,7 @@
                     <ViewFlipper android:id="@+id/w_flip" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="4500" android:inAnimation="@anim/w_in" android:outAnimation="@anim/w_out" />
                     <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="13sp" android:textColor="#C9D4F2" android:text="Sin tareas para hoy" android:background="@drawable/w_soft" android:gravity="center" android:visibility="gone" />
                 </FrameLayout>
-                <TextView android:id="@+id/w_add" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/widget_plus" android:contentDescription="Agregar tarea" android:fontFamily="sans-serif-light" android:gravity="center" android:includeFontPadding="false" android:text="+" android:textColor="#241046" android:textSize="26sp" />
+                <TextView android:id="@+id/w_add" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/widget_plus" android:contentDescription="Agregar tarea" android:fontFamily="sans-serif-light" android:gravity="center" android:includeFontPadding="false" android:text="+" android:textColor="#0B1C44" android:textSize="26sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

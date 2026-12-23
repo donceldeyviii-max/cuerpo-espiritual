@@ -112,6 +112,8 @@ public class MainActivity extends Activity {
             if (u == null || json == null) { js("window.onBackup&&window.onBackup('cancel')"); return; }
             Backup.keep(this, u);
             saveBackup(u, json, "saved");
+        } else if (code == MorningActivity.PICK) {
+            if (u != null) new Thread(() -> js("window.onFoto&&window.onFoto(" + MorningActivity.savePhoto(this, u) + ")")).start();
         } else if (code == Coros.ART) {
             if (u != null) new Thread(() -> { int n = Coros.importArt(this, u); CuerpoWidget.refreshAll(this); js("window.onCoros&&window.onCoros('tapas'," + n + ")"); }).start();
         } else if (code == Coros.PICK) {
@@ -121,6 +123,22 @@ public class MainActivity extends Activity {
         } else if (code == Backup.OPEN && u != null) {
             new Thread(() -> js("window.onBackupFile&&window.onBackupFile(" + JSONObject.quote(Backup.read(this, u)) + ")")).start();
         }
+    }
+
+    static boolean visible;
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        visible = false;
+    }
+
+    /** Si el teléfono no dejó salir la foto sobre el bloqueo, aparece al abrir la app. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        if (MorningActivity.due(this)) startActivity(new Intent(this, MorningActivity.class));
     }
 
     @Override
@@ -165,7 +183,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getTimes() { return Store.times(a); }
         @JavascriptInterface public void setTimes(String csv) { Store.setTimes(a, csv); Scheduler.scheduleAll(a); }
         @JavascriptInterface public void testAlarm() { Scheduler.scheduleTest(a, 10); }
-        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key) || "recordatorios".equals(key) || "pacho".equals(key)) Scheduler.scheduleNextTask(a); if ("tareas".equals(key)) CuerpoWidget.refreshAll(a); }
+        @JavascriptInterface public void saveBlob(String key, String json) { Store.saveBlob(a, key, json); if ("tareas".equals(key) || "recordatorios".equals(key) || "pacho".equals(key)) Scheduler.scheduleNextTask(a); if ("tareas".equals(key)) CuerpoWidget.refreshAll(a); if ("despertar".equals(key)) Scheduler.scheduleMorning(a); }
+        @JavascriptInterface public void fotoPick() {
+            a.runOnUiThread(() -> { try { a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), MorningActivity.PICK); } catch (Exception ignored) {} });
+        }
+        @JavascriptInterface public String fotoMini() { return MorningActivity.mini(a); }
+        @JavascriptInterface public void fotoVer() { open(new Intent(a, MorningActivity.class).putExtra("prueba", true)); }
+        @JavascriptInterface public void focoStart(double end, String label) { Scheduler.focus(a, (long) end, label == null ? "" : label); }
+        @JavascriptInterface public void focoStop() { Scheduler.stopFocus(a); }
+        @JavascriptInterface public void keepOn(boolean on) {
+            a.runOnUiThread(() -> {
+                if (on) a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else a.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
         @JavascriptInterface public String loadBlob(String key) { return Store.loadBlob(a, key); }
         /** Abre el menú de compartir para guardar la copia de seguridad (Drive, WhatsApp, notas...). */
         @JavascriptInterface public void shareText(String text) {
