@@ -37,7 +37,7 @@ public class VistaTest {
         String[] days = {"biblia,orar,coros", "biblia,vivencias,orar,coros", "biblia,vivencias,orar,meditacion,coros", "biblia,vivencias,orar,meditacion,coros,iglesia", "biblia,orar,coros", "biblia,orar,coros,iglesia", "biblia,orar"};
         for (String s : days) { Store.saveDay(c, f.format(k.getTime()), s); k.add(java.util.Calendar.DAY_OF_YEAR, -1); }
         int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-        Store.saveBlob(c, "tareas", new JSONArray().put(new JSONObject().put("id", "a").put("d", Store.today()).put("h", h).put("t", "Leer la Biblia").put("c", "#5b8dff")).put(new JSONObject().put("id", "b").put("d", Store.today()).put("h", h).put("t", "Orar").put("c", "#3dff6e")).toString());
+        Store.saveBlob(c, "tareas", new JSONArray().put(new JSONObject().put("id", "a").put("d", Store.today()).put("h", h).put("t", "Leer la Biblia").put("c", "#5b8dff")).put(new JSONObject().put("id", "b").put("d", Store.today()).put("h", h == 23 ? 22 : h).put("t", "Llamar a mi mamá").put("c", "#3dff6e")).toString());
         shot(c, 340, 220, "sin_coros");
         String u = "content://media/external/audio/media/1";
         try (FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), "coros.json"))) { o.write(new JSONArray().put(new JSONObject().put("n", "03 - Alaba, alma mía, a Jehová.mp3").put("u", u).put("c", "").put("b", true)).toString().getBytes("UTF-8")); }
@@ -47,7 +47,7 @@ public class VistaTest {
         try (FileOutputStream o = new FileOutputStream(new File(dir, Integer.toHexString(u.hashCode()) + ".jpg"))) { cv.compress(Bitmap.CompressFormat.JPEG, 90, o); }
         shot(c, 340, 220, "pausa");
         MusicService s = Robolectric.buildService(MusicService.class).create().get(); set(MusicService.class, s, "playing", true);
-        shot(c, 340, 220, "normal"); shot(c, 340, 310, "alto"); shot(c, 300, 180, "bajo"); shot(c, 300, 150, "minimo");
+        shot(c, 340, 220, "normal"); shot(c, 340, 310, "alto"); shot(c, 300, 180, "bajo"); shot(c, 300, 150, "minimo"); shot(c, 320, 200, "medio");
         Store.saveDay(c, Store.today(), "biblia"); shot(c, 340, 220, "rojo");
         Store.saveDay(c, Store.today(), "biblia,vivencias,orar,meditacion,coros,iglesia"); shot(c, 340, 220, "verde");
     }
