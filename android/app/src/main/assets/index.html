@@ -881,6 +881,10 @@ body{background:#03090f}
 @media(prefers-reduced-motion:reduce){.vozc p i{animation:none}}
 
 .vayu{margin-top:12px;padding:14px 16px;border-radius:20px;background:rgba(3,18,30,.45);color:#d9eefa;font-size:14.500px;line-height:1.5}.vayu b{font-weight:600;color:#fff}.vayu .chy2{margin-top:12px!important}
+
+/* ===== días contados ===== */
+.dct{border-radius:26px;padding:16px;background:var(--s1);box-shadow:var(--luz)}.dct .seg{margin-bottom:12px}#dcS .sg{color:#cfe6f3}#dcS .sg[aria-pressed=true]{color:var(--tinta)}.dcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dcg button{padding:14px 15px;border:0;border-radius:20px;background:rgba(3,18,30,.42);color:#fff;text-align:left}.dcg button[aria-pressed=true]{box-shadow:inset 0 0 0 1.500px var(--dc)}.dcg b{display:block;font:300 40px/1.05 Inter,sans-serif;letter-spacing:-.04em;color:var(--dc);font-variant-numeric:tabular-nums}.dcg span{display:block;margin-top:5px;font-size:14.500px;line-height:1.3;color:#e3f1f9}
+.dcl{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.dcl[hidden]{display:none}.dcl button{min-height:42px;padding:0 13px;border:0;border-radius:14px;background:rgba(150,210,240,.16);color:#fff;font:500 14px Inter,sans-serif}.dcl span{align-self:center;font-size:14px;color:var(--mute)}.dct p{margin:12px 2px 0;font-size:13.500px;line-height:1.45;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -972,6 +976,13 @@ body{background:#03090f}
             <div><span id="cPrevL">vs anterior</span><b id="cTrend">—</b></div>
           </div>
 </div>
+      <div class="sec"><h2>Tus días contados</h2><span id="dcD"></span></div>
+      <div class="dct">
+        <div class="seg" id="dcS"><button type="button" class="sg" data-dp="todo" aria-pressed="true">Todo</button><button type="button" class="sg" data-dp="ano" aria-pressed="false">Este año</button><button type="button" class="sg" data-dp="mes" aria-pressed="false">Este mes</button></div>
+        <div class="dcg" id="dcG"></div>
+        <div class="dcl" id="dcL" hidden></div>
+        <p id="dcN"></p>
+      </div>
       <div class="alert hud" id="alert">
         <div class="ai" id="aIcon"></div>
         <div><h3 id="aTitle"></h3><p id="aMsg"></p><div class="m" id="aMore"></div></div>
@@ -1475,7 +1486,7 @@ function render(){
   $('next').disabled=sel>=todayKey();
   document.querySelectorAll('.goal,.gs').forEach(b=>b.setAttribute('aria-pressed',done.includes(b.dataset.id)));
   renderWeek();
-  if(typeof drawChart==='function')drawChart();
+  if(typeof drawChart==='function')drawChart();try{renderDias()}catch(e){}
   renderHL();
   if(tab==='tar'&&typeof renderTar==='function')renderTar();
 }
@@ -2629,6 +2640,27 @@ const Reloj=(()=>{
   const para=()=>{if(vivo||est){try{AND.pulsoPara()}catch(e){}window.onPulso('fin',0)}},alterna=()=>{if(vivo||est){para();return}msg='';hasta=0;try{AND.pulsoVivo()}catch(e){}};
   return{hace,pide,alterna,para,todo,vuelve(){lf=0;todo();if(!hasta)hasta=Date.now()+30e3;else hasta=Math.max(hasta,Date.now()+60e3);antes=at()},get vivo(){return vivo},get est(){return est},get msg(){return msg}};
 })();
+/* ---------- Tus días contados: al 100 %, de iglesia, bajo 50 % y en 0 ---------- */
+let dcP='todo',dcK='';
+const DCT=[['full','Días al 100 %','#4dffa0',(c)=>c===N],['igl','Días de iglesia','#8fe3ff',(c,d)=>d.includes('iglesia')],['bajo','Días bajo 50 %','#ffb347',(c)=>c>0&&c/N<.5],['cero','Días en 0 %','#ff8a9b',(c)=>c===0]];
+function contarDias(p){
+  const t=todayKey(),f=firstKey(),ini=p==='mes'?t.slice(0,8)+'01':p==='ano'?t.slice(0,5)+'01-01':f,o={n:0,desde:ini<f?f:ini,full:[],igl:[],bajo:[],cero:[],medio:0};
+  /* un día sin marcar nada vale 0; hoy todavía no cuenta como día bajo porque no ha terminado */
+  for(let k=o.desde;k<=t;k=addDays(k,1)){const d=doneOf(k),c=d.length,hoy=k===t;if(!hoy||c===N)o.n++;DCT.forEach(([id,,,ok])=>{if(ok(c,d)&&!(hoy&&(id==='bajo'||id==='cero')))o[id].unshift(k)});if(!hoy&&c<N&&c/N>=.5)o.medio++}
+  return o}
+function renderDias(){
+  const o=contarDias(dcP),fd=parse(o.desde);
+  $('dcD').textContent='Desde '+fd.getDate()+' '+MES[fd.getMonth()].slice(0,3)+(fd.getFullYear()!==new Date().getFullYear()?' '+fd.getFullYear():'');
+  document.querySelectorAll('[data-dp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dp===dcP));
+  $('dcG').innerHTML=DCT.map(([id,n,col])=>'<button type="button" data-dk="'+id+'" aria-pressed="'+(dcK===id)+'" style="--dc:'+col+'"><b>'+o[id].length+'</b><span>'+n+'</span></button>').join('');
+  const L=dcK?o[dcK]:[],box=$('dcL');box.hidden=!dcK;
+  if(dcK){const y=new Date().getFullYear();box.innerHTML=L.length?L.slice(0,60).map(k=>{const d=parse(k);return '<button type="button" data-dd="'+k+'">'+DSEM[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MES[d.getMonth()].slice(0,3)+(d.getFullYear()!==y?' '+d.getFullYear():'')+'</button>'}).join('')+(L.length>60?'<span>y '+(L.length-60)+' más</span>':''):'<span>Ningún día en este tiempo.</span>'}
+  $('dcN').textContent=(o.n===0?'Aún no hay días terminados en este tiempo.':'De '+o.n+(o.n===1?' día':' días')+(o.medio?', '+o.medio+(o.medio===1?' quedó':' quedaron')+' entre 50 % y 99 %':'')+'.')+' Hoy cuenta como día bajo o en 0 solo cuando termine.';
+}
+setTimeout(renderDias,0);
+$('dcS').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(b){dcP=b.dataset.dp;renderDias()}});
+$('dcG').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(b){dcK=dcK===b.dataset.dk?'':b.dataset.dk;renderDias()}});
+$('dcL').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(b){sel=b.dataset.dd;render();$('scroll').scrollTo({top:0,behavior:reduce?'auto':'smooth'})}});
 /* ---------- Cerebro (mente) y corazón (pulso) ---------- */
 const Vida=(()=>{
   const RX=/\b(estud\w*|leer|lectura|libros?|clases?|cursos?|universidad|colegio|sena|examen\w*|parcial\w*|quiz|taller\w*|investig\w*|aprend\w*|ingles|idioma\w*|matematic\w*|exposicion\w*|tesis|ensayo|memoriz\w*|repas\w*|practicar|program(ar|acion)|diplomado|certifica\w*|academi\w*|no pensar|concentra\w*)\b/;
